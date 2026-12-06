@@ -14,10 +14,17 @@
   html, body { margin: 0; height: 100%; font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
   button { font: inherit; color: inherit; }
   header { position: fixed; inset: 0 0 auto 0; height: var(--head); display: flex; align-items: center; gap: 18px; padding: 0 24px; background: rgba(255,255,255,.88); backdrop-filter: saturate(180%) blur(18px); border-bottom: 1px solid rgba(0,0,0,.06); z-index: 20; }
-  header .logo { font-weight: 900; letter-spacing: .22em; font-size: 16px; }
+  header .logo { font-weight: 900; letter-spacing: .22em; font-size: 16px; border: 0; background: none; padding: 0; cursor: pointer; }
+  header nav { display: flex; gap: 4px; } header nav button { border: 0; background: none; padding: 8px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--sub); cursor: pointer; white-space: nowrap; }
+  header nav button.on { color: var(--ink); background: var(--bg); } header nav button:hover { color: var(--ink); }
+  .ad { position: relative; height: 40px; width: 400px; max-width: 46vw; overflow: hidden; border-radius: 10px; cursor: pointer; flex: 0 0 auto; }
+  .ad > div { position: absolute; inset: 0; display: flex; align-items: center; gap: 10px; padding: 0 14px; transform: translateY(100%); opacity: 0; transition: transform .6s cubic-bezier(.2,.7,.2,1), opacity .6s; }
+  .ad > div.on { transform: none; opacity: 1; } .ad > div.prev { transform: translateY(-100%); opacity: 0; }
+  .ad b { font-size: 13px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ad small { font-size: 12px; font-weight: 600; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ad .tagad { font-size: 9px; font-weight: 900; letter-spacing: .05em; border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; opacity: .6; flex: 0 0 auto; }
   header .tag { font-size: 13px; color: var(--sub); }
   header .sp { flex: 1; }
-  header .hp { font-weight: 800; font-size: 15px; }
+
   main { position: fixed; inset: var(--head) 0 0 0; display: grid; grid-template-columns: minmax(0, 1fr) 440px; }
   /* 왼쪽: 제품 (스크롤해도 늘 그 자리) */
   #stage { position: relative; background: radial-gradient(120% 90% at 50% 35%, #fbfbfa 0%, var(--bg) 70%, #ebebe8 100%); overflow: hidden; }
@@ -157,6 +164,34 @@
     .i-cap { left: 12px; right: 12px; bottom: 12px; } .i-cap .in { padding: 7px 7px 7px 12px; } .i-cap b { font-size: 13px; }
   }
 
+  /* 부품 치수 팝업 */
+  .ptip { position: absolute; z-index: 6; background: var(--ink); color: #fff; border-radius: 10px; padding: 9px 12px 10px; font-size: 13px; line-height: 1.5; pointer-events: none; transform: translate(-50%, calc(-100% - 14px)); white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+  .ptip b { font-size: 14px; font-weight: 900; display: block; } .ptip small { opacity: .7; }
+  .ptip::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
+  .ptip[hidden] { display: none; }
+  /* 수조 올려 보기 */
+  .tankin { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 8px; align-items: end; margin-bottom: 10px; }
+  .tankin label { font-size: 12px; font-weight: 700; color: var(--sub); display: flex; flex-direction: column; gap: 4px; }
+  .tankin input { height: 44px; border: 2px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 700; width: 100%; }
+  .tankin button { height: 44px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 800; padding: 0 14px; cursor: pointer; }
+  .tanks { display: grid; gap: 6px; margin-bottom: 8px; }
+  .tanks div { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 10px; padding: 8px 10px 8px 14px; font-size: 14px; font-weight: 700; }
+  .tanks div span { flex: 1; } .tanks button { border: 0; background: #fff; border-radius: 999px; height: 30px; padding: 0 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .tanks .warn { color: var(--bad); font-size: 12px; }
+  /* 월간 베스트 */
+  .mb { position: fixed; inset: var(--head) 0 0 0; z-index: 15; background: #fff; overflow-y: auto; padding: 40px 48px 80px; }
+  .mb[hidden] { display: none; }
+  .mb h2 { font-size: 40px; letter-spacing: -.03em; } .mb .lead { font-size: 16px; }
+  .mb .ex { display: inline-block; font-size: 12px; font-weight: 800; background: #fff3cd; color: #7a5a00; border-radius: 6px; padding: 3px 8px; margin-bottom: 18px; }
+  .mbg { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px; }
+  .mbc { position: relative; cursor: pointer; } .mbc:hover img { transform: scale(1.04); }
+  .mbc .im { aspect-ratio: 4 / 5; overflow: hidden; background: var(--bg); border-radius: 4px; } .mbc img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; display: block; }
+  .mbc .rk { position: absolute; top: 0; left: 0; background: var(--ink); color: #fff; font-size: 26px; font-weight: 900; padding: 6px 14px; border-radius: 4px 0 4px 0; }
+  .mbc .rk.r1 { background: var(--yel); color: #111; }
+  .mbc b { display: block; font-size: 17px; font-weight: 900; margin-top: 10px; } .mbc small { color: var(--sub); font-size: 13px; display: block; margin: 2px 0 6px; }
+  .mbc .pp { font-size: 18px; font-weight: 900; } .mbc .pp s { font-size: 12px; color: var(--sub); font-weight: 600; margin-left: 6px; }
+  .mbc .go { margin-top: 8px; border: 0; background: var(--bg); border-radius: 999px; padding: 9px 14px; font-weight: 800; font-size: 13px; cursor: pointer; }
+  @media (max-width: 900px) { .mb { padding: 24px 16px 60px; } .mb h2 { font-size: 28px; } .mbg { grid-template-columns: 1fr 1fr; gap: 14px; } .mbc b { font-size: 14px; } .mbc .rk { font-size: 18px; padding: 4px 10px; } .mbc .pp { font-size: 15px; } }
   .pip { position: absolute; left: 16px; top: 104px; width: 250px; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.16); overflow: hidden; pointer-events: auto; }
   .pip .ph, .pip .pl { background: #fff; }
   .pip .ph { padding: 10px 12px 8px; margin: 0 !important; }
@@ -197,7 +232,10 @@
   }
   @media (max-width: 900px) {
     :root { --head: 50px; }
-    header .tag { display: none; }
+    :root { --head: 92px; }
+    header { flex-wrap: wrap; height: var(--head); padding: 6px 12px; gap: 6px 10px; align-content: center; }
+    header nav button { padding: 6px 9px; font-size: 13px; } header .sp { display: none; }
+    .ad { order: 9; width: 100%; max-width: none; height: 34px; }
     main { position: static; display: block; padding-top: var(--head); }
     #stage { position: sticky; top: var(--head); height: 50vh; z-index: 5; }
     .note { font-size: 11px; max-width: 200px; padding: 6px 9px; top: 10px; left: 10px; }
@@ -210,7 +248,7 @@
     .foot { width: 100%; padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); }
   }
 </style>
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>
@@ -225,7 +263,12 @@
     <div style="--i:4"><button class="i-go" id="i-go">쇼룸 구경가기 <span>→</span></button></div>
   </div>
 </div>
-<header><span class="logo">ARKAIN</span><span class="tag">수조 가구 쇼룸</span><span class="sp"></span><span class="hp" id="hprice"></span></header>
+<header><button class="logo" id="logo" title="처음 화면으로">ARKAIN</button><nav><button class="on" data-tab="room">수조 가구 쇼룸</button><button data-tab="best">월간 베스트</button></nav><span class="sp"></span><div class="ad" id="ad" aria-label="광고"></div></header>
+<section class="mb" id="mb" hidden>
+  <div class="ex" id="mb-ex"></div>
+  <h2 id="mb-t"></h2><p class="lead" id="mb-l"></p>
+  <div class="mbg" id="mbg"></div>
+</section>
 <main>
   <section id="stage">
     <div class="loading" id="loading">제품을 불러오는 중…</div>
@@ -236,6 +279,7 @@
       <button id="t-pip" aria-pressed="false">🔍 단면</button>
       <button id="t-mat">📖 소재</button>
     </div>
+    <div class="ptip" id="ptip" hidden></div>
     <div class="pip" id="pip" hidden><div class="ph"><span id="pip-t">단면 확대</span><button id="pip-x" aria-label="닫기">✕</button></div><div class="win" id="pip-win"></div><div class="pl" id="pip-l"></div></div>
     <div class="bottom">
       <div class="vrow"><div class="views" id="views"><button data-v="angle" class="on">비스듬히</button><button data-v="front">정면</button><button data-v="side">옆</button><button data-v="top">위</button><button data-v="inside">안쪽</button></div><button class="doorbtn" id="t-door" aria-pressed="false">문 열기</button></div>
@@ -268,6 +312,10 @@
       <div class="sec-h">안쪽 선반 <span style="color:var(--sub);font-weight:600;font-size:13px">· 1개 10,000원, 최대 2개</span></div>
       <div class="chips" id="o-shelf" style="margin-bottom:14px"></div>
       <div class="shelfsz" id="shelfsz"></div>
+      <div class="sec-h">수조 올려 보기 <span style="color:var(--sub);font-weight:600;font-size:13px">· 그림에서 끌어 원하는 자리에</span></div>
+      <div class="chips" id="o-tankpre" style="margin-bottom:12px"></div>
+      <div class="tankin"><label>가로 cm<input type="number" id="tw" value="30" min="10" max="200" inputmode="decimal"></label><label>세로 cm<input type="number" id="td" value="30" min="10" max="100" inputmode="decimal"></label><label>높이 cm<input type="number" id="th" value="30" min="10" max="100" inputmode="decimal"></label><button id="t-add">올리기</button></div>
+      <div class="tanks" id="tanks"></div>
     </div>
 
     <div class="step" data-s="2">
@@ -372,7 +420,7 @@ const LINES = {
 };
 const PRESETS = [['3030', 300, 300], ['4530', 450, 300], ['4545', 450, 450], ['6030', 600, 300], ['6045', 600, 450], ['9045', 900, 450], ['1245', 1200, 450]];
 const FITPRE = [['외부여과기 (소)', 20, 20, 35], ['외부여과기 (대)', 25, 25, 45], ['가로 30 × 높이 45', 30, 20, 45], ['섬프 수조', 60, 35, 35]];
-const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, fit: [30, 20, 45], shelf: '0', pip: null };
+const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, fit: [30, 20, 45], shelf: '0', pip: null, tanks: [] };
 const BEST = { line: 'mono', fin: '화이트', W: 600, D: 450 };      // 사용자: 판매 자료가 생기기 전까진 % 없이 BEST 만
 const isBest = () => S.line === BEST.line && S.fin === BEST.fin && S.W === BEST.W && S.D === BEST.D && S.H === 750;
 // 선반: 칸 1개 → 0 · 1 · 2개 / 칸 2개(900~1200, 가운데 칸막이) → 0 · 좌측 · 우측 · 양쪽
@@ -486,7 +534,7 @@ function mats() {
 let parts = [], doorPiv = [], curBase = null;
 function buildModel() {
   const key = (S.line === 'mono' ? 'mono_' : 'pure_') + baseOf(S.W, S.D)[0], m = MODELS[key]; if (!m) return;
-  root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); root.clear(); root.add(dimGroup); parts = []; doorPiv = []; shelfMeshes = []; extraObs = [];
+  root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); root.clear(); root.add(dimGroup); root.add(tankRoot); parts = []; doorPiv = []; shelfMeshes = []; extraObs = [];
   const M = mats(), t = m.t;
   for (const p of m.inst) {
     const sh = new THREE.Shape(p.o.map(q => new THREE.Vector2(q[0], q[1])));
@@ -628,11 +676,11 @@ const dimGroup = new THREE.Group(); root.add(dimGroup); const labels = $('#label
 function drawDims() {
   dimGroup.children.forEach(o => o.geometry.dispose()); dimGroup.clear(); labels.innerHTML = ''; dimPts = [];
   if (!S.dim || !geoBox) return;
-  const b = geoBox, o = 60, M = new THREE.LineBasicMaterial({ color: 0x111111 });
+  const b = geoBox, o = 60, th = Math.max(0, ...S.tanks.map(t => t.h)), M = new THREE.LineBasicMaterial({ color: 0x111111 });      // 수조가 있으면 위 치수선을 수조 위로
   const seg = (a, c, txt) => { dimGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, c]), M)); const s = document.createElement('span'); s.textContent = txt; labels.appendChild(s); dimPts.push([a.clone().add(c).multiplyScalar(0.5), s]); };
-  seg(new THREE.Vector3(b.min.x, b.max.y + o, b.max.z), new THREE.Vector3(b.max.x, b.max.y + o, b.max.z), `가로 ${S.W / 10}cm`);
+  seg(new THREE.Vector3(b.min.x, b.max.y + o + th, b.max.z), new THREE.Vector3(b.max.x, b.max.y + o + th, b.max.z), `가로 ${S.W / 10}cm`);
   seg(new THREE.Vector3(b.max.x + o, 0, b.max.z), new THREE.Vector3(b.max.x + o, b.max.y, b.max.z), `높이 ${S.H / 10}cm`);
-  seg(new THREE.Vector3(b.max.x + o, b.max.y + o, b.min.z), new THREE.Vector3(b.max.x + o, b.max.y + o, b.max.z), `세로 ${S.D / 10}cm`);
+  seg(new THREE.Vector3(b.max.x + o, b.max.y + o + th, b.min.z), new THREE.Vector3(b.max.x + o, b.max.y + o + th, b.max.z), `세로 ${S.D / 10}cm`);
 }
 function placeLabels() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -644,7 +692,7 @@ let view = 'angle';
 function setView(v, instant) {
   view = v; document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (!geoBox) return;
-  const W = (geoBox.max.x - geoBox.min.x) / 1000, H = geoBox.max.y / 1000, D = (geoBox.max.z - geoBox.min.z) / 1000;
+  const W = (geoBox.max.x - geoBox.min.x) / 1000, H = (geoBox.max.y + Math.max(0, ...S.tanks.map(t => t.h))) / 1000, D = (geoBox.max.z - geoBox.min.z) / 1000;
   const mob = stage.clientWidth < 600, c = new THREE.Vector3(0, H * (v === 'inside' ? 0.3 : 0.36) - (mob ? 0.06 : 0.04), 0), r = Math.max(W * 1.05, H * 1.25, D) * (mob ? 3.9 : 3.3);      // 아래 정보 막대에 가리지 않게 제품을 조금 위로
   const dir = { front: [0, 0.12, 1], angle: [0.75, 0.42, 1], side: [1, 0.15, 0.08], top: [0.001, 1, 0.3], inside: [0.15, 0.25, 1] }[v];
   const to = new THREE.Vector3(...dir).normalize().multiplyScalar(v === 'inside' && !mob ? r * 0.8 : r).add(c);
@@ -670,7 +718,7 @@ function loop() {
   const target = S.door ? 1 : 0; doorAng += (target - doorAng) * 0.12;
   for (const dp of doorPiv) dp.piv.rotation.y = (dp.left ? -1 : 1) * doorAng * Math.PI * 0.55;
   if (fitMesh) fitMesh.visible = doorAng > 0.5 && S.step === 3;      // 여과기 상자는 안쪽 공간 단계에서만
-  ctl.update();
+  syncTanks(); ctl.update();
   renderer.render(scene, cam); renderPip(); placeLabels(); requestAnimationFrame(loop);
 }
 
@@ -715,6 +763,7 @@ function draw() {
   $('#o-shelf').innerHTML = SH.map(([k, n]) => `<button class="chip${S.shelf === k ? ' on' : ''}" data-k="${k}">${n}${SHELF_N[k] ? ` +${(SHELF_N[k] * SHELF_FEE / 10000)}만` : ''}</button>`).join('');
   $('#o-shelf').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.shelf = b.dataset.k; fitDirty = true; if (SHELF_N[S.shelf]) { toggleDoor(true); } draw(); });
   if (!SHELF_N[S.shelf]) $('#shelfsz').textContent = '';
+  drawTankUI();
   // 색
   $('#fin-lead').textContent = `${L.name} 라인의 색입니다. 고르면 왼쪽 그림이 바로 바뀝니다.`;
   opt($('#o-fin'), L.fins.map(f => { const keep = S.fin; S.fin = f.k; const q = PRICES ? priceOf() : null; S.fin = keep;
@@ -731,9 +780,8 @@ function draw() {
   $('#b-name').innerHTML = `${L.name} ${codeOf()} <span class="badge${P && !P.std ? ' c' : ''}">${P ? (P.std ? '표준' : '맞춤') : ''}</span>${isBest() ? BEST_T : ''}`;
   $('#b-spec').textContent = `${L.mat} · ${S.fin} · ${S.W / 10}×${S.D / 10}×${S.H / 10}cm${P && P.shelfN ? ` · 선반 ${P.shelfN}` : ''}`;
   $('#b-price').innerHTML = P ? `<span class="off">${P.off}%</span><s>${won(P.price)}</s><b>${won(P.sale)}</b><small>${P.std ? '할인가' : '맞춤 예상가'} · 배송비 ${won(P.ship)}</small>` : '';
-  $('#hprice').textContent = P ? won(P.sale) : '';
   const rows = [['라인', `${L.name} (${L.mat})`], ['크기', `가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm`], ['색', S.fin],
-    ['구조', m ? `문 ${structText(m).doors}개${structText(m).mids ? ` · 칸막이 ${structText(m).mids}개` : ''}` : ''], ['선반', shelfText()], ['구분', P ? (P.std ? '표준 크기' : `맞춤 크기 (${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})`) : ''],
+    ['구조', m ? `문 ${structText(m).doors}개${structText(m).mids ? ` · 칸막이 ${structText(m).mids}개` : ''}` : ''], ['선반', shelfText()], ['올릴 수조', S.tanks.length ? S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ') + ' cm' : '없음'], ['구분', P ? (P.std ? '표준 크기' : `맞춤 크기 (${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})`) : ''],
     ['정가', P ? won(P.price) : ''], ['가격', P ? `${won(P.sale)} (${P.off}% 할인${P.std ? '' : ' · 예상가'})` : '상담'], ['배송비', P ? won(P.ship) : '']];
   $('#sum').innerHTML = rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
   const links = [['kakao', '카카오톡 채널로 상담하기'], ['talk', '네이버 톡톡으로 상담하기']].filter(([k]) => LK[k]);
@@ -780,7 +828,7 @@ function openMat() {
 function closeMat() { $('#mat').hidden = true; document.body.style.overflow = ''; }
 function summaryText() {
   const L = LINES[S.line], P = PRICES ? priceOf() : null, req = $('#req').value.trim();
-  return `[아카인 쇼룸 상담 요청]\n${L.name} ${codeOf()} (${L.mat})\n크기: 가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm${P && !P.std ? ` (맞춤, ${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})` : ''}\n색: ${S.fin}\n선반: ${shelfText()}\n${P ? `가격: ${won(P.sale)} (정가 ${won(P.price)}, ${P.off}% 할인${P.std ? '' : ' · 맞춤 예상가'}) · 배송비 ${won(P.ship)}\n` : ''}넣을 물건: ${S.fit.join(' × ')} cm\n${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`;
+  return `[아카인 쇼룸 상담 요청]\n${L.name} ${codeOf()} (${L.mat})\n크기: 가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm${P && !P.std ? ` (맞춤, ${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})` : ''}\n색: ${S.fin}\n선반: ${shelfText()}\n${P ? `가격: ${won(P.sale)} (정가 ${won(P.price)}, ${P.off}% 할인${P.std ? '' : ' · 맞춤 예상가'}) · 배송비 ${won(P.ship)}\n` : ''}넣을 물건: ${S.fit.join(' × ')} cm\n${S.tanks.length ? `올릴 수조: ${S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ')} cm (위치는 구성 보기 그림)\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`;
 }
 async function consult(k) {
   const txt = summaryText(); let ok = false;
@@ -835,19 +883,148 @@ function introShow(k) {
   $('#i-dots').innerHTML = INTRO.order.map((_, j) => `<i class="${j === c ? 'on' : j < c ? 'done' : ''}"></i>`).join('');
   $('#i-dots').style.setProperty('--dur', SLIDE_MS + 'ms');
 }
-function startIntro() { INTRO.on = true; INTRO.order = shuffle(INTRO_PICS); INTRO.i = 0; introShow(0); INTRO.timer = setInterval(() => introShow(++INTRO.i), SLIDE_MS); }
+function startIntro() { clearInterval(INTRO.timer); $('#intro').classList.remove('out'); INTRO.on = true; INTRO.order = shuffle(INTRO_PICS); INTRO.i = 0; introShow(0); INTRO.timer = setInterval(() => introShow(++INTRO.i), SLIDE_MS); }
 function endIntro() {
-  clearInterval(INTRO.timer); INTRO.on = false; $('#intro').classList.add('out'); setTimeout(() => $('#intro').remove(), 800);
+  clearInterval(INTRO.timer); INTRO.on = false; $('#intro').classList.add('out');
   draw(); setView('angle', true); resize();
 }
 $('#i-go').onclick = endIntro;
 startIntro();
 
+
+// ---------- v0.4 수조 올려 보기: 크기를 넣어 상판 위에 놓고, 그림에서 끌어 옮김 (예: 9045 에 30큐브 2개) ----------
+const TANKPRE = [['30큐브', 300, 300, 300], ['45큐브', 450, 450, 450], ['60×45×45', 600, 450, 450], ['90×45×45', 900, 450, 450], ['120×45×45', 1200, 450, 450]];
+const tankRoot = new THREE.Group(); root.add(tankRoot); let tankObjs = [];
+const glassM = new THREE.MeshPhysicalMaterial({ color: '#eaf6f4', transparent: true, opacity: 0.18, roughness: 0.04, clearcoat: 1, depthWrite: false });
+const glassSel = glassM.clone(); glassSel.color.set('#9fd6ff'); glassSel.opacity = 0.3;
+const waterM = new THREE.MeshStandardMaterial({ color: '#8fd0cf', transparent: true, opacity: 0.3, roughness: 0.1, depthWrite: false });
+const sandM = new THREE.MeshStandardMaterial({ color: '#d9c9a3', roughness: 0.95 }), edgeM = new THREE.LineBasicMaterial({ color: '#7fa39d' });
+function topBox() { const t = parts.filter(q => q.role === '상판').map(BB)[0]; return t || geoBox; }
+function buildTanks() {
+  tankRoot.children.slice().forEach(o => { tankRoot.remove(o); o.traverse(c => c.geometry && c.geometry.dispose()); }); tankObjs = [];
+  S.tanks.forEach((t, i) => {
+    const G = new THREE.Group(), gl = new THREE.Mesh(new THREE.BoxGeometry(t.w, t.h, t.d), glassM); gl.position.y = t.h / 2; gl.userData.tank = i; G.add(gl);
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(gl.geometry), edgeM); e.position.copy(gl.position); G.add(e);
+    const wa = new THREE.Mesh(new THREE.BoxGeometry(t.w - 8, t.h * 0.88, t.d - 8), waterM); wa.position.y = t.h * 0.44 + 3; G.add(wa);
+    const sa = new THREE.Mesh(new THREE.BoxGeometry(t.w - 8, Math.min(50, t.h * .15), t.d - 8), sandM); sa.position.y = Math.min(50, t.h * .15) / 2 + 3; sa.castShadow = true; G.add(sa);
+    tankRoot.add(G); tankObjs.push({ G, gl });
+  });
+}
+function clampTank(t, x, z) {      // 상판 안에서만 · 다른 수조와 겹치지 않게
+  const b = topBox(), x0 = b.min.x + t.w / 2, x1 = b.max.x - t.w / 2, z0 = b.min.z + t.d / 2, z1 = b.max.z - t.d / 2;
+  const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
+  return [x0 > x1 ? cx : Math.min(x1, Math.max(x0, x)), z0 > z1 ? cz : Math.min(z1, Math.max(z0, z))];
+}
+const overlap = (a, x, z, b) => Math.abs(x - b.x) < (a.w + b.w) / 2 - 1 && Math.abs(z - b.z) < (a.d + b.d) / 2 - 1;
+function syncTanks() {
+  if (!geoBox) return; const top = topBox().max.y;
+  S.tanks.forEach((t, i) => { const o = tankObjs[i]; if (!o) return; [t.x, t.z] = clampTank(t, t.x, t.z); o.G.position.set(t.x, top, t.z); o.gl.material = drag && drag.i === i ? glassSel : glassM; });
+}
+function addTank(w, d, h) {
+  if (S.tanks.length >= 4) { toast('수조는 4개까지 올려 볼 수 있습니다.'); return; }
+  const t = { w, d, h, x: 0, z: 0 }, b = geoBox ? topBox() : null;
+  if (b) {      // 왼쪽부터 빈자리를 찾아 놓음
+    let placed = false;
+    for (let x = b.min.x + w / 2; x <= b.max.x - w / 2 + 1 && !placed; x += 10) { const [cx, cz] = clampTank(t, x, 0); if (!S.tanks.some(o => overlap(t, cx, cz, o))) { t.x = cx; t.z = cz; placed = true; } }
+    if (!placed) [t.x, t.z] = clampTank(t, 0, 0);
+  }
+  S.tanks.push(t); buildTanks(); syncTanks(); drawDims(); draw(); setView(view);
+}
+function drawTankUI() {
+  $('#o-tankpre').innerHTML = TANKPRE.map((p, i) => `<button class="chip" data-i="${i}">${p[0]}</button>`).join('');
+  $('#o-tankpre').querySelectorAll('.chip').forEach(b => b.onclick = () => { const p = TANKPRE[+b.dataset.i]; addTank(p[1], p[2], p[3]); });
+  const b = geoBox ? topBox() : null, tw = b ? b.max.x - b.min.x : 0, td = b ? b.max.z - b.min.z : 0;
+  $('#tanks').innerHTML = S.tanks.map((t, i) => `<div><span>수조 ${i + 1} · ${t.w / 10}×${t.d / 10}×${t.h / 10}cm${b && (t.w > tw + 1 || t.d > td + 1) ? ' <span class="warn">상판보다 큽니다</span>' : ''}</span><button data-r="${i}">↻ 돌리기</button><button data-x="${i}">빼기</button></div>`).join('')
+    + (S.tanks.length ? `<p class="small" style="margin:2px 0 0">왼쪽 그림에서 수조를 끌어 옮겨 보세요. 상판 크기: ${(tw / 10).toFixed(1)} × ${(td / 10).toFixed(1)}cm</p>` : '');
+  $('#tanks').querySelectorAll('[data-x]').forEach(x => x.onclick = () => { S.tanks.splice(+x.dataset.x, 1); buildTanks(); drawDims(); draw(); setView(view); });
+  $('#tanks').querySelectorAll('[data-r]').forEach(x => x.onclick = () => { const t = S.tanks[+x.dataset.r]; [t.w, t.d] = [t.d, t.w]; buildTanks(); syncTanks(); draw(); });
+}
+$('#t-add').onclick = () => { const v = id => Math.round(parseFloat($(id).value) * 10); const w = v('#tw'), d = v('#td'), h = v('#th'); if (!(w >= 100 && d >= 100 && h >= 100)) { toast('가로 · 세로 · 높이를 10cm 이상으로 넣어 주세요.'); return; } addTank(Math.min(w, 2000), Math.min(d, 1000), Math.min(h, 1000)); };
+
+// ---------- 그림 누르기: 수조는 끌어 옮기고, 판은 이름 · 치수 팝업 ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let drag = null, down = null, selMesh = null, selMat = null;
+function pick(e, objs) { const r = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, cam); return ray.intersectObjects(objs, false)[0]; }
+const ROLE = { '문': '문', '측판': '옆판', '중간 측판': '가운데 칸막이', '뒷판': '뒷판', '상판': '상판', '바닥판': '바닥판', '가로에이프런': '보강대 (가로 에이프런)', '상단에이프런': '위 보강대', '보조선반': '보조 선반', '툴거치대': '도구 거치대', '선반': '선반 (옵션)' };
+function hideTip() { $('#ptip').hidden = true; if (selMesh) { selMesh.material = selMat; selMesh = null; } }
+renderer.domElement.addEventListener('pointerdown', e => {
+  down = { x: e.clientX, y: e.clientY }; hideTip();
+  const h = pick(e, tankObjs.map(o => o.gl)); if (!h) return;
+  const i = h.object.userData.tank, t = S.tanks[i], top = topBox().max.y * 0.001;
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -top), pt = new THREE.Vector3(); ray.ray.intersectPlane(plane, pt);
+  drag = { i, plane, ox: pt.x / 0.001 - t.x, oz: pt.z / 0.001 - t.z }; ctl.enabled = false; renderer.domElement.setPointerCapture(e.pointerId);
+  e.stopImmediatePropagation(); e.preventDefault();
+}, { capture: true });
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!drag) { if (e.pointerType === 'mouse') renderer.domElement.style.cursor = tankObjs.length && pick(e, tankObjs.map(o => o.gl)) ? 'grab' : ''; return; }
+  renderer.domElement.style.cursor = 'grabbing';
+  pick(e, []); const pt = new THREE.Vector3(); if (!ray.ray.intersectPlane(drag.plane, pt)) return;
+  const t = S.tanks[drag.i]; let [x, z] = clampTank(t, pt.x / 0.001 - drag.ox, pt.z / 0.001 - drag.oz);
+  const others = S.tanks.filter((_, k) => k !== drag.i);
+  if (!others.some(o => overlap(t, x, z, o))) { t.x = x; t.z = z; }
+  else if (!others.some(o => overlap(t, x, t.z, o))) t.x = x;      // 부딪히면 미끄러지듯
+  else if (!others.some(o => overlap(t, t.x, z, o))) t.z = z;
+});
+addEventListener('pointerup', e => {
+  if (drag) { drag = null; ctl.enabled = true; renderer.domElement.style.cursor = ''; return; }
+  if (!down || e.target !== renderer.domElement || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }      // 돌리기(끌기)였으면 무시
+  down = null;
+  const meshes = parts.map(q => q.mesh).concat(shelfMeshes), h = pick(e, meshes); if (!h) return;
+  const q = parts.find(p => p.mesh === h.object), g = h.object.geometry.boundingBox, sz = g.getSize(new THREE.Vector3());
+  const dims = [sz.x, sz.y, sz.z].sort((a, b) => b - a), cm = v => (v / 10).toFixed(1).replace(/\.0$/, '');
+  const name = q ? (ROLE[q.role] || q.role) : '선반 (옵션)';
+  $('#ptip').innerHTML = `<b>${name}</b>${cm(dims[0])} × ${cm(dims[1])} cm<br><small>두께 ${(dims[2]).toFixed(1)}mm · 바깥 치수 기준</small>`;
+  const r = stage.getBoundingClientRect(); Object.assign($('#ptip').style, { left: (e.clientX - r.left) + 'px', top: (e.clientY - r.top) + 'px' }); $('#ptip').hidden = false;
+  selMesh = h.object; selMat = selMesh.material; selMesh.material = (Array.isArray(selMat) ? selMat : [selMat]).map(m => { const c = m.clone(); c.emissive = new THREE.Color('#ffb000'); c.emissiveIntensity = 0.35; return c; });
+  clearTimeout(hideTip._t); hideTip._t = setTimeout(hideTip, 4000);
+});
+
+// ---------- 오른쪽 위 광고 배너 (테스트 — 문구 · 연결은 ADS 에서 바꿈) ----------
+const ADS = (window.ARKAIN_ADS || [
+  { t: '오리진2 월넛 HPL 출시 예정', s: '곧 쇼룸에서 만나요', bg: '#111', c: '#fff' },
+  { t: 'BEST 모노 화이트 6045', s: '가장 많이 고르는 구성 보기 →', bg: '#ffdb00', c: '#111', go: ['mono', '화이트', 600, 450] },
+  { t: '원하는 크기로 맞춤 제작', s: '5cm 마다 15,000원', bg: '#0058a3', c: '#fff', step: 1 },
+  { t: '이달의 월간 베스트', s: '많이 팔린 가구 보기 →', bg: '#e8f0f8', c: '#0058a3', tab: 'best' },
+]);
+let adI = 0;
+function drawAds() {
+  $('#ad').innerHTML = ADS.map((a, i) => `<div data-i="${i}" style="background:${a.bg};color:${a.c}"><span class="tagad">AD</span><b>${a.t}</b><small>${a.s || ''}</small></div>`).join('');
+  $('#ad').firstElementChild?.classList.add('on');
+  setInterval(() => { const ds = $('#ad').children, a = ds[adI % ds.length]; a.classList.remove('on'); a.classList.add('prev'); const b = ds[++adI % ds.length]; b.classList.remove('prev'); b.classList.add('on'); setTimeout(() => a.classList.remove('prev'), 700); }, 4000);
+  $('#ad').onclick = () => { const a = ADS[adI % ADS.length]; if (a.go) openConfig(a.go); else if (a.tab) setTab(a.tab); else if (a.step != null) { setTab('room'); S.step = a.step; stepDoor(); draw(); } if (a.url) window.open(a.url, '_blank', 'noopener'); };
+}
+function openConfig(go) { const [line, fin, W, D] = go; Object.assign(S, { line, fin, W, D, H: 750, step: 1 }); setTab('room'); stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); }
+
+// ---------- 월간 베스트 (이름은 나중에 정함) ----------
+let BESTDATA = null;
+function setTab(k) {
+  document.querySelectorAll('header nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
+  $('#mb').hidden = k !== 'best'; $('.foot').style.display = k === 'best' ? 'none' : '';
+  if (k === 'best') drawBest();
+}
+function drawBest() {
+  const B = BESTDATA; if (!B) { $('#mbg').innerHTML = '<p class="lead">불러오는 중…</p>'; return; }
+  $('#mb-ex').hidden = !B.example; $('#mb-ex').textContent = '※ 예시 순위입니다 — 실제 판매 자료로 바뀝니다';
+  $('#mb-t').textContent = `${B.month} ${B.title}`; $('#mb-l').textContent = B.lead || '';
+  const keep = { line: S.line, fin: S.fin, W: S.W, D: S.D, H: S.H, shelf: S.shelf };
+  $('#mbg').innerHTML = B.items.map((it, i) => {
+    let P = null, img = it.img;
+    if (it.go && PRICES) { Object.assign(S, { line: it.go[0], fin: it.go[1], W: it.go[2], D: it.go[3], H: 750, shelf: '0' }); P = priceOf(); if (!img && P) img = P.img; }
+    return `<div class="mbc" data-i="${i}"><div class="im">${img ? `<img src="${img}" alt="${it.name}" loading="lazy" referrerpolicy="no-referrer">` : ''}</div><span class="rk${i === 0 ? ' r1' : ''}">${i + 1}</span>
+      <b>${it.name}</b><small>${it.note || ''}</small>${P ? `<div class="pp">${won(P.sale)}<s>${won(P.price)}</s></div>` : ''}${it.go ? '<button class="go">쇼룸에서 보기 →</button>' : ''}</div>`;
+  }).join('');
+  Object.assign(S, keep);
+  $('#mbg').querySelectorAll('.mbc').forEach(c => c.onclick = () => { const it = B.items[+c.dataset.i]; if (it.go) openConfig(it.go); });
+}
+document.querySelectorAll('header nav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$('#logo').onclick = () => { setTab('room'); S.step = 0; stepDoor(); draw(); startIntro(); };      // 로고 = 처음 화면
+fetch('best.json?v=5').then(r => r.json()).then(j => { BESTDATA = j; if (!$('#mb').hidden) drawBest(); }).catch(() => {});
+drawAds();
+
 window.__sr = { showFit: () => showFit(), S, cam, ctl, INTRO, endIntro, bays: () => bays(), parts: () => parts.map(q => ({ r: q.role, b: q.mesh.geometry.boundingBox })) };      // 점검용
 readHash();
 cam.position.set(2, 1.4, 3); ctl.target.set(0, 0.35, 0);
 resize(); draw();
-Promise.all([fetch('models.json?v=4').then(r => r.json()), fetch('prices.json?v=4').then(r => r.json())]).then(([m, p]) => {
+Promise.all([fetch('models.json?v=5').then(r => r.json()), fetch('prices.json?v=5').then(r => r.json())]).then(([m, p]) => {
   MODELS = m; PRICES = p; $('#loading').remove(); lastKey = ''; loop(); draw();
   requestAnimationFrame(() => setView('angle', true));
 }).catch(e => { console.error(e); const l = $('#loading'); if (l) l.textContent = '불러오지 못했습니다. 새로고침해 주세요.'; });
