@@ -3,7 +3,7 @@
 // talk : 네이버 톡톡 주소 (예: https://talk.naver.com/ct/xxxxx)
 // store: 네이버 스마트스토어 주소 (표준 크기 '바로 구매'에 씀, 비워도 됨)
 window.ARKAIN_LINKS = {
-  kakao: '',
-  talk: '',
+  kakao: 'https://pf.kakao.com/_qvjvn/chat',      // 채널 홈은 https://pf.kakao.com/_qvjvn — /chat 이면 바로 대화창
+  talk: 'https://talk.naver.com/ct/w49ii45?frm=psf',
   store: '',
 };
