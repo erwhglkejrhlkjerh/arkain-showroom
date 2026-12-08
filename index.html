@@ -330,6 +330,38 @@
     .ad em { margin-right: 8px; font-size: 0; padding: 0; width: 34px; height: 34px; display: grid; place-items: center; } .ad em::after { content: '→'; font-size: 17px; }
     #stage { height: 46vh; min-height: 330px; }
   }
+  /* ===== 휴대폰: 읽고 입력하는 자리를 넓게 (2026-12-08) — 메뉴·배너는 위로 밀려 올라가고, 그림은 작게, 입력 중에는 그림을 접음 ===== */
+  .eg-fold { display: none; }
+  @media (max-width: 900px) {
+    header { position: relative; }
+    main { padding-top: 0; }
+    #stage { top: 0; height: 38vh; min-height: 250px; }
+    .tools { top: 4px; } .tools button { height: 28px; font-size: 11px; padding: 0 8px; }
+    .bottom { padding: 2px 6px 5px; gap: 4px; } .views button { padding: 4px 8px; font-size: 11px; } .doorbtn { padding: 4px 10px; font-size: 11px; }
+    .bar { padding: 5px 10px; border-radius: 12px; } .bar .nm b { font-size: 13px; } .bar .nm small { font-size: 10px; } .bar .pr b { font-size: 15px; display: inline-block; } .bar .pr small { font-size: 10px; } .bar .pr s { font-size: 10px; } .bar .pr small { display: block; }
+    .badge, .bar .best { font-size: 9px; padding: 1px 5px; }
+    aside { padding: 12px 12px 84px; font-size: 13px; }
+    aside .hero h1 { font-size: 19px; margin-bottom: 6px; } aside .hero p { font-size: 13px; line-height: 1.5; }
+    aside h2 { font-size: 18px; margin: 6px 0; } aside .lead, aside p.small { font-size: 12.5px; line-height: 1.5; margin-bottom: 10px; }
+    .stepbar { margin-bottom: 4px; } .stepno { font-size: 11px; }
+    .sec-h { font-size: 13.5px; margin: 10px 0 6px; } .sec-h span { font-size: 11px !important; }
+    .opt { padding: 10px 12px; } .opt b { font-size: 14px; } .opt small { font-size: 11.5px; } .opt .sw { width: 26px; height: 26px; }
+    .step .chips .chip { min-height: 36px; font-size: 12px; }
+    .rng { margin-bottom: 8px; } .info { font-size: 12px; padding: 9px 11px; } .res { font-size: 12px; padding: 9px 11px; }
+    .sum div { padding: 6px 0; font-size: 12.5px; }
+    .rq-b { min-height: 38px; font-size: 12px; padding: 0 10px; } .rq-in { grid-template-columns: 66px minmax(0, 1fr); }
+    .it-row { padding: 6px 8px 8px; } .it-row input, .rq-in input { height: 36px; }
+    .foot { padding: 6px 12px calc(8px + env(safe-area-inset-bottom)); } .foot .btn { height: 42px; min-height: 0; padding: 0 16px; font-size: 14px; }
+    /* 글자 16px 미만이면 아이폰이 화면을 확대하므로 입력칸은 16px 유지 */
+    aside input:not([type="range"]), aside textarea, aside select { font-size: 16px !important; }
+    textarea.req { min-height: 72px; }
+    body.typing #stage { display: none; } body.typing .foot { display: none; }
+    /* 키·어항 카드는 한 줄로 접어 둠 */
+    .eg-fold { display: flex; width: 100%; justify-content: space-between; align-items: center; border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; color: var(--ink); }
+    aside .ergo { padding: 9px 11px; margin-bottom: 10px; }
+    aside .ergo:not(.fold) .eg-fold { margin-bottom: 8px; }
+    aside .ergo.fold > :not(.eg-fold) { display: none; }
+  }
 </style>
 <script src="config.js?v=5"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
@@ -1082,9 +1114,11 @@ function ergoOf(stature, cabH, tankH) {
   const gap = Math.round(mid - eye), view2 = Math.abs(gap) <= 18 ? '앉으면 어항 가운데가 눈높이에 가까워 감상하기 좋아요.' : gap < 0 ? '앉으면 어항을 살짝 내려다보게 돼요.' : '앉으면 어항을 올려다보게 돼요.';
   return { rim: Math.round(rim), elbow: Math.round(elbow), level, title, text, view: view2, want: (level !== 'good' && Math.abs(want - cabH) >= 20) ? want : 0 };
 }
-const ergoEl = document.createElement('div'); ergoEl.className = 'ergo';
-ergoEl.innerHTML = '<div class="eg-row"><b>내 키</b><button type="button" data-k="-1">−</button><input type="number" class="eg-h" min="140" max="200" inputmode="numeric"><i>cm</i><button type="button" data-k="1">+</button></div>' +
+const ergoEl = document.createElement('div'); ergoEl.className = 'ergo fold';
+ergoEl.innerHTML = '<button type="button" class="eg-fold"><span class="eg-sum">내 키·어항 확인</span><i>▾</i></button>' +
+  '<div class="eg-row"><b>내 키</b><button type="button" data-k="-1">−</button><input type="number" class="eg-h" min="140" max="200" inputmode="numeric"><i>cm</i><button type="button" data-k="1">+</button></div>' +
   '<div class="eg-row"><b>어항</b><input type="number" class="eg-w" value="60" min="10" max="200" aria-label="어항 가로"><i>×</i><input type="number" class="eg-d" value="30" min="10" max="100" aria-label="어항 세로"><i>×</i><input type="number" class="eg-t" value="36" min="10" max="100" aria-label="어항 높이"><button type="button" class="eg-add">올리기</button></div><div class="eg-hint">가로 × 세로 × 높이 (cm)</div><div class="eg-out"></div>';
+ergoEl.querySelector('.eg-fold').onclick = () => { ergoEl.classList.toggle('fold'); ergoEl.querySelector('.eg-fold i').textContent = ergoEl.classList.contains('fold') ? '▾' : '▴'; };
 const setStature = v => { S.stature = Math.max(140, Math.min(200, Math.round(v) || 173)); siphonKey = ''; drawDims(); setView(view); };
 ergoEl.querySelectorAll('[data-k]').forEach(b => b.onclick = () => setStature(S.stature + +b.dataset.k * 3));
 ergoEl.querySelector('.eg-h').onchange = e => setStature(+e.target.value);
@@ -1102,6 +1136,7 @@ function drawErgo() {
   const inp = ergoEl.querySelector('.eg-h'); if (document.activeElement !== inp) inp.value = S.stature;
   const T = workTank(), E = ergoOf(S.stature, S.H, T.h), top = topBox(), big = T.user && (T.w > top.max.x - top.min.x + 5 || T.d > top.max.z - top.min.z + 5);
   const out = ergoEl.querySelector('.eg-out');
+  ergoEl.querySelector('.eg-sum').textContent = `키 ${S.stature}cm · ${big ? '⚠ 어항이 상판보다 커요' : (E.level === 'good' ? '✓ ' : '') + E.title}`;
   out.className = 'eg-out ' + (big ? 'bad' : E.level);
   out.innerHTML = (big ? '<b>⚠ 어항이 상판보다 커요</b><p>가구 가로·세로를 어항보다 크게 골라 주세요.</p>' : `<b>${E.level === 'good' ? '✓ ' : ''}${E.title}</b><p>${E.text}</p>`) +
     `<p>${E.view}</p><small>어항 윗면 ${E.rim}cm · 내 팔꿈치 약 ${E.elbow}cm${T.user ? '' : ' · 어항은 예시(높이 36cm)'}</small>` +
@@ -1138,7 +1173,7 @@ function setView(v, instant) {
   const mob = stage.clientWidth < 600, c = new THREE.Vector3(0, H * (v === 'inside' ? 0.3 : 0.36) - (mob ? 0.06 : 0.04), 0); let r = Math.max(W * 1.05, H * 1.25, D) * (mob ? 3.9 : 3.3);      // 아래 정보 막대에 가리지 않게 제품을 조금 위로
   if (showPeople()) {      // 사람까지 한 화면에: 폭 = 선 사람 ~ 앉은 사람, 높이 = 선 키
     const left = (standMan.position.x - 420) / 1000, right = (sitMan.position.x + 330) / 1000, tall = Math.max(H, S.stature / 100 + 0.15);
-    c.set((left + right) / 2 + (stage.clientWidth >= 760 ? (right - left) * 0.12 : 0), tall * (mob ? 0.3 : 0.43), 0); r = Math.max((right - left) * (mob ? 1.2 : 0.72), tall * 1.05) * (mob ? 5.1 : 3.0);      // 휴대폰은 아래 막대에 다리가 가리지 않게 작게·위로
+    c.set((left + right) / 2 + (stage.clientWidth >= 760 ? (right - left) * 0.12 : 0), tall * (mob ? 0.37 : 0.43), 0); r = Math.max((right - left) * (mob ? 1.2 : 0.72), tall * 1.05) * (mob ? 5.1 : 3.0);      // 휴대폰은 아래 막대에 다리가 가리지 않게 작게·위로
   }
   const dir = { front: [0, 0.12, 1], angle: [0.75, 0.42, 1], side: [1, 0.15, 0.08], rside: [1, 0.2, 0.25], lside: [-1, 0.2, 0.25], back: [0.25, 0.2, -1], top: [0.001, 1, 0.3], inside: [0.15, 0.25, 1] }[v];
   const to = new THREE.Vector3(...dir).normalize().multiplyScalar(v === 'inside' && !mob ? r * 0.8 : r).add(c);
@@ -1354,6 +1389,9 @@ function openSheet() {
   el.scrollTop = 0;
 }
 $('#sheet-open').onclick = openSheet;
+const typingEl = e => e && (e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && /^(text|number)$/.test(e.type)));
+document.addEventListener('focusin', e => { if (innerWidth <= 900 && typingEl(e.target)) { document.body.classList.add('typing'); setTimeout(() => e.target.scrollIntoView({ block: 'center' }), 250); } });
+document.addEventListener('focusout', () => setTimeout(() => { if (!typingEl(document.activeElement)) document.body.classList.remove('typing'); }, 150));
 async function consult(k) {
   const txt = summaryText(); let ok = false;
   try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { }
@@ -1545,6 +1583,7 @@ function openConfig(go) { const [line, fin, W, D] = go; Object.assign(S, { line,
 // ---------- 월간 베스트 (이름은 나중에 정함) ----------
 let BESTDATA = null;
 function setTab(k) {
+  if (innerWidth <= 900) window.scrollTo({ top: 0 });      // 휴대폰은 메뉴가 스크롤되므로 탭을 바꾸면 맨 위로
   document.querySelectorAll('header nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
   $('#mb').hidden = k !== 'best'; $('.foot').style.display = k === 'best' ? 'none' : '';
   if (k === 'best') drawBest();
