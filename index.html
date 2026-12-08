@@ -43,6 +43,7 @@
   .eg-out { border-radius: 12px; padding: 9px 11px; line-height: 1.5; background: #fff3d6; word-break: keep-all; } .eg-out.good { background: #e5f5ea; } .eg-out.bad { background: #fde7e4; } .eg-out p { margin: 3px 0; } .eg-out small { color: var(--sub); display: block; }
   .eg-fix, .eg-ask { display: block; width: 100%; margin-top: 8px; background: var(--ink); color: #fff; padding: 9px; }
   aside .ergo { position: static; width: auto; box-shadow: none; border: 1px solid #eee; margin-bottom: 14px; }
+  aside:has(.ergo:not([hidden])) .hero p { display: none; } aside:has(.ergo:not([hidden])) .hero h1 { font-size: 22px; margin-bottom: 8px; }
   .note { position: absolute; top: 16px; left: 16px; max-width: 300px; font-size: 12px; color: var(--sub); line-height: 1.5; background: rgba(255,255,255,.75); padding: 8px 12px; border-radius: 10px; backdrop-filter: blur(8px); }
   .bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 12px; align-items: center; background: linear-gradient(transparent, rgba(244,244,242,.95) 40%); }
   .views { display: flex; gap: 6px; background: #fff; padding: 4px; border-radius: 999px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
@@ -877,8 +878,7 @@ ergoEl.querySelector('.eg-add').onclick = () => {
 };
 function drawErgo() {
   const on = S.people && S.step !== 3 && !!geoBox; ergoEl.hidden = !on; if (!on) return;
-  const home = stage.clientWidth < 600 ? $('#bar').parentElement : stage;
-  if (ergoEl.parentElement !== home) { if (home === stage) stage.appendChild(ergoEl); else home.insertBefore(ergoEl, $('#bar')); }
+  if (ergoEl.nextElementSibling !== $('#bar')) $('#bar').parentElement.insertBefore(ergoEl, $('#bar'));      // 오른쪽 안내 칸에서 한눈에(PC·휴대폰 같음)
   const inp = ergoEl.querySelector('.eg-h'); if (document.activeElement !== inp) inp.value = S.stature;
   const T = workTank(), E = ergoOf(S.stature, S.H, T.h), top = topBox(), big = T.user && (T.w > top.max.x - top.min.x + 5 || T.d > top.max.z - top.min.z + 5);
   const out = ergoEl.querySelector('.eg-out');
