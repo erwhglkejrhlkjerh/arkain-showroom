@@ -165,6 +165,7 @@
   .cta.kakao { background: #fee500; color: #191919; }
   .cta.talk { background: #03c75a; color: #fff; }
   .cta.copy { background: var(--bg); color: var(--ink); }
+  .ch-add { height: 48px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none; margin-top: 8px; } .ch-note { margin: -4px 0 0; text-align: center; }
   .small { color: var(--sub); font-size: 12px; line-height: 1.55; margin-top: 14px; }
   .photo { display: flex; gap: 12px; align-items: center; margin-top: 18px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); }
   .photo img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; background: var(--bg); }
@@ -817,6 +818,7 @@ const isBest = () => S.line === BEST.line && S.fin === BEST.fin && S.W === BEST.
 const SHELF_N = { '0': 0, '1': 1, '2': 2, L: 1, R: 1, B: 2 }, SHELF_FEE = 10000, STEP_FEE = 15000;
 let MODELS = {}, PRICES = null;
 const LK = window.ARKAIN_LINKS || {};
+const CH_HOME = /^https:\/\/pf\.kakao\.com\/_[A-Za-z0-9]+\/chat\/?$/.test(LK.kakao || '') ? LK.kakao.replace(/\/chat\/?$/, '') : '';      // 카카오 채널 홈(채팅 주소에서 /chat 을 뗀 것) — 여기서 고객이 「채널 추가」
 
 // 주소에 구성을 담아 공유 (#mono-600-450-750-화이트)
 function readHash() {
@@ -1692,6 +1694,7 @@ function draw() {
   renderOrder(P);
   const links = [['kakao', '카카오톡 채널로 상담하기'], ['talk', '네이버 톡톡으로 상담하기']].filter(([k]) => LK[k]);
   $('#ctas').innerHTML = links.map(([k, t]) => `<button class="cta ${k}" data-k="${k}">${t}</button>`).join('') + `<button class="cta copy" data-k="">구성만 복사하기</button>`
+    + (CH_HOME ? `<a class="ch-add" href="${CH_HOME}" target="_blank" rel="noopener">아카인 카카오톡 채널 가기</a><p class="small ch-note">채널 홈에서 「채널 추가」를 눌러 두면 다음에 카카오톡으로 바로 문의할 수 있어요. 여기서는 이름·전화번호를 적지 않습니다.</p>` : '')
     + (links.length ? '' : '<p class="small">상담 연결 주소를 준비 중입니다. 구성을 복사해 아카인 채널로 보내 주세요.</p>');
   $('#ctas').querySelectorAll('.cta').forEach(b => b.onclick = () => consult(b.dataset.k));
   $('#back').hidden = S.step === 0;
