@@ -328,7 +328,7 @@
       <div class="sec-h">안쪽 선반 <span style="color:var(--sub);font-weight:600;font-size:13px">· 1개 10,000원, 최대 2개</span></div>
       <div class="chips" id="o-shelf" style="margin-bottom:14px"></div>
       <div class="shelfsz" id="shelfsz"></div>
-      <div class="sec-h">구멍 막기 <span style="color:var(--sub);font-weight:600;font-size:13px">· 누른 판은 구멍 없이</span></div>
+      <div class="sec-h">구멍 막기 <span style="color:var(--sub);font-weight:600;font-size:13px">· 누른 구멍만 막힘 (앞에서 볼 때 기준)</span></div>
       <div class="chips" id="o-plug" style="margin-bottom:14px"></div>
       <div class="sec-h">수조 올려 보기 <span style="color:var(--sub);font-weight:600;font-size:13px">· 그림에서 끌어 원하는 자리에</span></div>
       <div class="chips" id="o-tankpre" style="margin-bottom:12px"></div>
@@ -443,8 +443,24 @@ const PRESETS = [['3030', 300, 300], ['4530', 450, 300], ['4545', 450, 450], ['6
 // 외부여과기 크기: 업체별 공개 규격(에하임·플루발·테트라·오아제)을 묶은 대표값 [id, 이름, 가로, 깊이, 높이(cm), 호스 mm]
 const FSIZE = [['small', '소형 (19×19×37cm)', 19, 19, 37, '12/16'], ['large', '대형 (24×24×45cm)', 24, 24, 45, '16/22']];
 const filterOf = id => FSIZE.find(f => f[0] === id);
-const PLUGS = [['back', '뒷판'], ['left', '왼쪽 옆판'], ['right', '오른쪽 옆판']], plugText = () => PLUGS.filter(([k]) => S.plug[k]).map(x => x[1]).join(', ') || '없음 (모두 뚫림)';
-const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, stature: 173, plug: { back: false, left: false, right: false }, filter: 'small', hose: true, fit: [19, 19, 37], shelf: '0', pip: null, tanks: [] };
+// 뒷판의 큰 구멍 하나하나에 이름을 붙임 (앞에서 볼 때 기준) → { 구멍 번호: '위 왼쪽' }
+function backHoleNames(model) {
+  const p = model && model.inst.find(x => x.r === '뒷판'); if (!p) return {};
+  const R = p.R, big = [];
+  p.h.forEach((h, i) => {
+    const x = h.map(q => R[0] * q[0] + R[1] * q[1] + p.T[0]), y = h.map(q => R[3] * q[0] + R[4] * q[1] + p.T[1]);
+    if (Math.max(...x) - Math.min(...x) > 25 && Math.max(...y) - Math.min(...y) > 25) big.push({ i, x: (Math.max(...x) + Math.min(...x)) / 2, y: (Math.max(...y) + Math.min(...y)) / 2 });
+  });
+  const mid = big.length ? (Math.max(...big.map(h => h.y)) + Math.min(...big.map(h => h.y))) / 2 : 0, out = {};
+  big.sort((a, b) => b.y - a.y || a.x - b.x).forEach(h => { out[h.i] = (h.y > mid ? '위' : '아래') + (h.x < -30 ? ' 왼쪽' : h.x > 30 ? ' 오른쪽' : ''); });
+  return out;
+}
+const curModel = () => MODELS[(S.line === 'mono' ? 'mono_' : 'pure_') + baseOf(S.W, S.D)[0]];
+const plugText = () => {
+  const back = Object.values(backHoleNames(curModel())).filter(n => S.plug.hole[n]).map(n => `뒷판 ${n} 구멍`);
+  return back.concat(S.plug.left ? ['왼쪽 옆판'] : [], S.plug.right ? ['오른쪽 옆판'] : []).join(', ') || '없음 (모두 뚫림)';
+};
+const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, stature: 173, plug: { left: false, right: false, hole: {} }, filter: 'small', hose: true, fit: [19, 19, 37], shelf: '0', pip: null, tanks: [] };
 const BEST = { line: 'mono', fin: '화이트', W: 600, D: 450 };      // 사용자: 판매 자료가 생기기 전까진 % 없이 BEST 만
 const isBest = () => S.line === BEST.line && S.fin === BEST.fin && S.W === BEST.W && S.D === BEST.D && S.H === 750;
 // 선반: 칸 1개 → 0 · 1 · 2개 / 칸 2개(900~1200, 가운데 칸막이) → 0 · 좌측 · 우측 · 양쪽
@@ -576,8 +592,8 @@ function buildModel() {
     const sh = new THREE.Shape(p.o.map(q => new THREE.Vector2(q[0], q[1])));
     const bigHole = h => { const x = h.map(q => q[0]), y = h.map(q => q[1]); return Math.max(...x) - Math.min(...x) > 25 && Math.max(...y) - Math.min(...y) > 25; };
     const atX = () => { const R0 = p.R; return p.o.reduce((a, q) => a + R0[0] * q[0] + R0[1] * q[1] + p.T[0], 0) / p.o.length; };
-    const plugged = (p.r === '뒷판' && S.plug.back) || (p.r === '측판' && S.plug[atX() < 0 ? 'left' : 'right']);
-    const useH = plugged ? p.h.filter(h => !bigHole(h)) : p.h;
+    const plugged = p.r === '측판' && S.plug[atX() < 0 ? 'left' : 'right'], names = p.r === '뒷판' ? backHoleNames(m) : {};
+    const useH = p.h.filter((h, i) => !(plugged && bigHole(h)) && !S.plug.hole[names[i]]);      // 막은 구멍만 뺌
     useH.forEach(h => sh.holes.push(new THREE.Path(h.map(q => new THREE.Vector2(q[0], q[1])))));
     let g; try { g = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 6 }); }
     catch (e) { sh.holes = []; g = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }); }      // 구멍 모양이 이상하면 구멍 없이
@@ -808,7 +824,7 @@ function showFit() {
   fitMesh = filterShape(p.ww, h, p.dd, 0, pick ? 0x3d6b57 : 0xd4351c);
   fitMesh.position.set(p.x + p.ww / 2, b.y0, p.z + p.dd / 2); root.add(fitMesh);
   hoseInfo = null; const hr = $('#hose-res'); hr.hidden = true;
-  if (S.hose && pick && S.plug.back) { hr.hidden = false; hr.innerHTML = '<b>호스 연결</b><br>⚠ 뒷판 구멍을 막아 호스가 나갈 곳이 없습니다. 외부여과기를 쓰시면 뒷판은 막지 마세요.'; }
+  if (S.hose && pick && !(parts.find(q => q.role === '뒷판')?.holes || []).length) { hr.hidden = false; hr.innerHTML = '<b>호스 연결</b><br>⚠ 뒷판 구멍을 모두 막아 호스가 나갈 곳이 없습니다. 외부여과기를 쓰시면 구멍 하나는 남겨 두세요.'; }
   else if (S.hose && pick) drawHoses(fitMesh, b, h, f, hr, cm);
 }
 
@@ -1057,8 +1073,13 @@ function draw() {
   } else ch.hidden = true;
   const mb = multiBay(S.W), SH = mb ? [['0', '없음'], ['L', '좌측 칸 1개'], ['R', '우측 칸 1개'], ['B', '양쪽 2개']] : [['0', '없음'], ['1', '1개'], ['2', '2개']];
   $('#o-shelf').innerHTML = SH.map(([k, n]) => `<button class="chip${S.shelf === k ? ' on' : ''}" data-k="${k}">${n}${SHELF_N[k] ? ` +${(SHELF_N[k] * SHELF_FEE / 10000)}만` : ''}</button>`).join('');
-  $('#o-plug').innerHTML = PLUGS.map(([k, n]) => `<button class="chip${S.plug[k] ? ' on' : ''}" data-k="${k}">${n} 막기</button>`).join('');
-  $('#o-plug').querySelectorAll('.chip').forEach(b => b.onclick = () => { const k = b.dataset.k; S.plug[k] = !S.plug[k]; lastKey = ''; draw(); setView({ back: 'back', left: 'lside', right: 'rside' }[k]); });      // 바꾼 판이 보이게 돌려 줌
+  const holes = Object.values(backHoleNames(m));
+  $('#o-plug').innerHTML = holes.map(n => `<button class="chip${S.plug.hole[n] ? ' on' : ''}" data-h="${n}">뒷판 ${n} 구멍</button>`).join('') +
+    [['left', '왼쪽 옆판'], ['right', '오른쪽 옆판']].map(([k, n]) => `<button class="chip${S.plug[k] ? ' on' : ''}" data-k="${k}">${n}</button>`).join('');
+  $('#o-plug').querySelectorAll('.chip').forEach(b => b.onclick = () => {      // 바꾼 판이 보이게 돌려 줌
+    const { h, k } = b.dataset; if (h) S.plug.hole[h] = !S.plug.hole[h]; else S.plug[k] = !S.plug[k];
+    lastKey = ''; draw(); setView(h ? 'back' : k === 'left' ? 'lside' : 'rside');
+  });
   $('#o-shelf').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.shelf = b.dataset.k; fitDirty = true; if (SHELF_N[S.shelf]) { toggleDoor(true); } draw(); });
   if (!SHELF_N[S.shelf]) $('#shelfsz').textContent = '';
   drawTankUI();
