@@ -326,11 +326,10 @@
     </div>
 
     <div class="step" data-s="3">
-      <h2>여과기, 들어갈까요?</h2><p class="lead">쓰시는 여과기를 고르면 안에 놓고 호스까지 연결해 보여 드립니다.</p>
-      <div class="sec-h">소형 외부여과기</div><div class="chips" id="o-fsmall" style="margin-bottom:12px"></div>
-      <div class="sec-h">대형 외부여과기</div><div class="chips" id="o-flarge" style="margin-bottom:12px"></div>
+      <h2>여과기, 들어갈까요?</h2><p class="lead">여과기 크기를 정하면 안에 놓고 호스까지 연결해 보여 드립니다.</p>
+      <div class="chips" id="o-fsize" style="margin-bottom:12px"></div>
       <div class="chips" id="o-hose" style="margin-bottom:14px"></div>
-      <div class="sec-h">크기 직접 넣기</div>
+      <div class="sec-h">내 여과기 크기 직접 넣기</div>
       <div class="fit">
         <label>가로 cm<input type="number" id="fw" min="1" max="200" step="0.5" inputmode="decimal"></label>
         <label>깊이 cm<input type="number" id="fd" min="1" max="200" step="0.5" inputmode="decimal"></label>
@@ -424,17 +423,10 @@ const LINES = {
           fins: [{ k: '멀바우', c: '#7a4430', tex: 'merbau' }, { k: '고무나무', c: '#d8b88a', tex: 'rubber' }] },
 };
 const PRESETS = [['3030', 300, 300], ['4530', 450, 300], ['4545', 450, 450], ['6030', 600, 300], ['6045', 600, 450], ['9045', 900, 450], ['1245', 1200, 450]];
-// 외부여과기 규격: [id, 이름, 가로, 깊이, 높이(cm), 둥근 몸통, 색, 호스] — 제조사·판매처 공개 수치(2026-12 조사), 호스가 '' 이면 설명서 확인
-const FILTERS = {
-  small: [['e2213', '에하임 클래식 250', 16, 16, 35.5, 1, 0x3f7d3a, '12/16'], ['e2215', '에하임 클래식 350', 18.5, 18.5, 37, 1, 0x3f7d3a, '12/16'],
-    ['f107', '플루발 107', 19, 18, 35, 0, 0x2b2d31, ''], ['f207', '플루발 207', 19, 18, 42, 0, 0x2b2d31, ''],
-    ['t60', '테트라 VX-60', 21.2, 20, 27.5, 0, 0x1f3f66, '12/16'], ['t90', '테트라 VX-90', 21.2, 20, 38.5, 0, 0x1f3f66, '12/16']],
-  large: [['e2217', '에하임 클래식 600', 20.5, 20.5, 40, 1, 0x3f7d3a, '16/22'], ['f307', '플루발 307', 24, 18, 42, 0, 0x2b2d31, ''], ['f407', '플루발 407', 24, 18, 49, 0, 0x2b2d31, ''],
-    ['o350', '오아제 바이오마스터 350', 24, 24, 42.5, 0, 0x3a3f44, '16/22'], ['o600', '오아제 바이오마스터 600', 24, 24, 48, 0, 0x3a3f44, '16/22'],
-    ['t120', '테트라 VX-120', 33.5, 27.5, 44.3, 0, 0x1f3f66, '16/22'], ['fx4', '플루발 FX4', 40, 40, 42, 1, 0x1d1f22, ''], ['fx6', '플루발 FX6', 40, 40, 53, 1, 0x1d1f22, '']]
-};
-const ALLF = FILTERS.small.concat(FILTERS.large), filterOf = id => ALLF.find(f => f[0] === id);
-const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, filter: 'e2215', hose: true, fit: [18.5, 18.5, 37], shelf: '0', pip: null, tanks: [] };
+// 외부여과기 크기: 업체별 공개 규격(에하임·플루발·테트라·오아제)을 묶은 대표값 [id, 이름, 가로, 깊이, 높이(cm), 호스 mm]
+const FSIZE = [['small', '소형 (19×19×37cm)', 19, 19, 37, '12/16'], ['large', '대형 (24×24×45cm)', 24, 24, 45, '16/22']];
+const filterOf = id => FSIZE.find(f => f[0] === id);
+const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, filter: 'small', hose: true, fit: [19, 19, 37], shelf: '0', pip: null, tanks: [] };
 const BEST = { line: 'mono', fin: '화이트', W: 600, D: 450 };      // 사용자: 판매 자료가 생기기 전까진 % 없이 BEST 만
 const isBest = () => S.line === BEST.line && S.fin === BEST.fin && S.W === BEST.W && S.D === BEST.D && S.H === 750;
 // 선반: 칸 1개 → 0 · 1 · 2개 / 칸 2개(900~1200, 가운데 칸막이) → 0 · 좌측 · 우측 · 양쪽
@@ -558,7 +550,8 @@ function buildModel() {
     const R = p.R, mx = new THREE.Matrix4().set(R[0], R[1], R[2], p.T[0], R[3], R[4], R[5], p.T[1], R[6], R[7], R[8], p.T[2], 0, 0, 0, 1);
     g.applyMatrix4(mx); g.computeBoundingBox();
     const mesh = new THREE.Mesh(g, M); mesh.castShadow = mesh.receiveShadow = true;
-    parts.push({ mesh, role: p.r, orig: g.attributes.position.array.slice(), bb0: g.boundingBox.clone() });
+    const holes0 = p.r === '뒷판' ? p.h.map(h => new THREE.Box3().setFromPoints(h.map(q => new THREE.Vector3(q[0], q[1], 0).applyMatrix4(mx)))).filter(b => b.max.x - b.min.x > 25 && b.max.y - b.min.y > 25) : [];      // 호스가 지나갈 만한 큰 구멍만
+    parts.push({ mesh, role: p.r, orig: g.attributes.position.array.slice(), bb0: g.boundingBox.clone(), holes0 });
     root.add(mesh);
   }
   curBase = { key, m, ext: m.ext };
@@ -595,6 +588,7 @@ function applySize(snap) {
       a.array[i + 1] = sy != null ? o[i + 1] + sy : fy(o[i + 1]);
       a.array[i + 2] = sz_ != null ? o[i + 2] + sz_ : fz(o[i + 2]);
     }
+    q.holes = q.holes0.map(h => new THREE.Box3(new THREE.Vector3(fx(h.min.x), fy(h.min.y), 0), new THREE.Vector3(fx(h.max.x), fy(h.max.y), 0)));
     a.needsUpdate = true; q.mesh.geometry.computeBoundingBox(); q.mesh.geometry.computeBoundingSphere();
   }
   for (const dp of doorPiv) {      // 경첩 축 다시 맞춤
@@ -697,12 +691,18 @@ function drawHoses(G, bay, h, f, hr, cm) {
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(g1.geometry), edgeM); e.position.copy(g1.position); G.add(e);
     const wa = add(new THREE.BoxGeometry(T.w - 8, T.h * 0.86, T.d - 8), waterM); wa.position.copy(v(T.x, top + T.h * 0.43 + 3, T.z));
   }
-  const spec = (f && f[7]) || (h > 400 ? '16/22' : '12/16'), r = spec === '16/22' ? 11 : 8;
+  const spec = f ? f[5] : (h > 400 ? '16/22' : '12/16'), r = spec === '16/22' ? 11 : 8;
+  // 뒷판 위쪽 구멍 중 여과기에서 가장 가까운 것 (없으면 아래쪽 구멍)
+  const panel = parts.find(q => q.role === '뒷판'), pz0 = BB(panel).min.z, pz1 = BB(panel).max.z;
+  const holes = (panel.holes || []).slice().sort((a, c) => (c.max.y > geoBox.max.y / 2) - (a.max.y > geoBox.max.y / 2) || Math.abs((a.min.x + a.max.x) / 2 - gx) - Math.abs((c.min.x + c.max.x) / 2 - gx));
+  const hole = holes[0], hy = hole ? (hole.min.y + hole.max.y) / 2 : 0;
+  const holeX = side => Math.max(hole.min.x + r + 6, Math.min(hole.max.x - r - 6, gx + side * 30));
   const hoseM = new THREE.MeshStandardMaterial({ color: 0x2f6b52, roughness: 0.35, transparent: true, opacity: 0.92 }), pipeM = new THREE.MeshStandardMaterial({ color: 0x555b61, roughness: 0.3 });
   const rim = top + T.h, lens = [], tips = [];
   [[0, -1], [1, 1]].forEach(([i, side]) => {      // i=0 흡수(왼쪽) · 1 출수(오른쪽)
     const pt = G.userData.ports[i], px = gx + pt[0], py = gy + pt[1], pz = gz + pt[2], ex = T.x + side * (T.w / 2 - 45), tz = T.z - T.d / 2 + 30;
-    const pts = [v(px, py, pz), v(px, py + 55, pz - 5), v(px + side * 15, py + 70, back + 70), v(px + side * 30, py + 90, back), v((px + ex) / 2, (py + rim) / 2 + 60, back - 15), v(ex, rim - 20, back), v(ex, rim + 55, T.z - T.d / 2 - 5), v(ex, rim + 20, tz)];
+    const hx = hole ? holeX(side) : px, thru = hole ? [v(hx, hy, pz1 + 55), v(hx, hy, pz1 + 8), v(hx, hy, pz0 - 8), v(hx, hy + 8, back - 20)] : [v(px, py + 70, back)];      // 구멍을 곧게 통과
+    const pts = [v(px, py, pz), v(px, py + 45, pz - 4), ...thru, v((hx + ex) / 2, (hy + rim) / 2 + 40, back - 25), v(ex, rim - 20, back - 5), v(ex, rim + 55, T.z - T.d / 2 - 5), v(ex, rim + 20, tz)];
     const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal'); add(new THREE.TubeGeometry(c, 120, r, 12), hoseM); lens.push(c.getLength());
     const bottom = i === 0 ? top + 60 : rim - 75;      // 흡수관은 바닥 가까이, 출수관은 수면 바로 아래
     const pipe = add(new THREE.CylinderGeometry(r + 1, r + 1, rim + 20 - bottom, 14), pipeM); pipe.position.copy(v(ex, (rim + 20 + bottom) / 2, tz));
@@ -713,9 +713,9 @@ function drawHoses(G, bay, h, f, hr, cm) {
   hoseInfo = { tips, tankH: T.h };
   const room = bay.h - h, len = l => Math.ceil((l + 200) / 100) * 10;      // 여유 20cm 를 더해 10cm 단위
   hr.hidden = false;
-  hr.innerHTML = `<b>호스 연결</b> · 굵기 ${spec}mm${f && !f[7] ? ' (제품 설명서 확인)' : ''}<br>필요 길이: 흡수 약 ${len(lens[0])}cm · 출수 약 ${len(lens[1])}cm (여유 20cm 포함)<br>` +
+  hr.innerHTML = `<b>호스 연결</b> · 굵기 ${spec}mm<br>필요 길이: 흡수 약 ${len(lens[0])}cm · 출수 약 ${len(lens[1])}cm (여유 20cm 포함)<br>` +
     (room >= 80 ? `✓ 여과기 위에 ${cm(room)}cm 남아 호스를 꺾을 수 있습니다.` : `⚠ 여과기 위 공간이 ${cm(Math.max(0, room))}cm 뿐이라 호스가 꺾일 수 있습니다 (8cm 이상 권장).`) +
-    `<br>호스가 나갈 뒷판 구멍 위치는 상담에서 정합니다.${user ? '' : ' 수조는 예시입니다.'}`;
+    `<br>${hole ? '호스는 뒷판 구멍으로 나갑니다.' : '뒷판 구멍 위치는 상담에서 정합니다.'}${user ? '' : ' 수조는 예시입니다.'}`;
 }
 
 function showFit() {
@@ -735,7 +735,7 @@ function showFit() {
   $('#bays').innerHTML = '안쪽 칸 (문 안쪽 기준): ' + B.map((x, i) => `<br>칸 ${i + 1} — 가로 ${cm(x.w)} · 깊이 ${cm(x.d)} · 높이 ${cm(x.h)}cm${x.hFront > x.h + 5 ? ` (가장 높은 곳 ${cm(x.hFront)}cm)` : ''}`).join('');
   const b = pick ? pick.b : big, p = pick ? pick.p : { x: b.x0, z: b.z0, ww: Math.min(w, b.w + 150), dd: Math.min(d, b.d + 150) };
   const f = filterOf(S.filter);
-  fitMesh = filterShape(p.ww, h, p.dd, f ? f[5] : 0, pick ? (f ? f[6] : 0x2b2d31) : 0xd4351c);
+  fitMesh = filterShape(p.ww, h, p.dd, 0, pick ? 0x3d6b57 : 0xd4351c);
   fitMesh.position.set(p.x + p.ww / 2, b.y0, p.z + p.dd / 2); root.add(fitMesh);
   hoseInfo = null; const hr = $('#hose-res'); hr.hidden = true;
   if (S.hose && pick) drawHoses(fitMesh, b, h, f, hr, cm);
@@ -910,10 +910,8 @@ function draw() {
   $('#fin-info [data-mat]').onclick = openMat;
   drawPip();
   // 안쪽 공간
-  for (const [el, list] of [['#o-fsmall', FILTERS.small], ['#o-flarge', FILTERS.large]]) {
-    $(el).innerHTML = list.map(f => `<button class="chip${S.filter === f[0] ? ' on' : ''}" data-id="${f[0]}">${f[1]}</button>`).join('');
-    $(el).querySelectorAll('.chip').forEach(b => b.onclick = () => { const f = filterOf(b.dataset.id); S.filter = f[0]; S.fit = [f[2], f[3], f[4]]; fitDirty = true; toggleDoor(true); draw(); });
-  }
+  $('#o-fsize').innerHTML = FSIZE.map(f => `<button class="chip${S.filter === f[0] ? ' on' : ''}" data-id="${f[0]}">${f[1]}</button>`).join('');
+  $('#o-fsize').querySelectorAll('.chip').forEach(b => b.onclick = () => { const f = filterOf(b.dataset.id); S.filter = f[0]; S.fit = [f[2], f[3], f[4]]; fitDirty = true; toggleDoor(true); draw(); });
   $('#o-hose').innerHTML = `<button class="chip${S.hose ? ' on' : ''}">🔗 호스 연결 보기</button>`;
   $('#o-hose').querySelector('.chip').onclick = () => { S.hose = !S.hose; fitDirty = true; toggleDoor(true); draw(); setView(S.hose ? 'angle' : 'inside'); };
   [['fw', 0], ['fd', 1], ['fh', 2]].forEach(([id, i]) => { if (document.activeElement !== $('#' + id)) $('#' + id).value = S.fit[i]; });
