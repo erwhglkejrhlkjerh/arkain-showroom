@@ -93,6 +93,9 @@
   .it-row input { height: 38px; width: 100%; min-width: 0; box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 9px; padding: 0 8px; font: inherit; font-size: 15px; font-weight: 700; } .it-row button { height: 38px; border: 0; border-radius: 9px; background: var(--bg); cursor: pointer; font-weight: 800; }
   .res.ok, .res.no { line-height: 1.6; }
   .order ol { margin: 0 0 10px; padding-left: 20px; line-height: 1.7; font-size: 13.5px; }
+  .od-who { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; } .od-who input { min-width: 0; box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border: 1.5px solid #d6d3cc; border-radius: 10px; font: inherit; font-size: 16px; }
+  .od-agree { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; line-height: 1.5; margin-bottom: 8px; word-break: keep-all; } .od-agree input { margin-top: 2px; flex: none; width: 16px; height: 16px; }
+  .od-go.wait { opacity: .45; }
   .od-q { background: #fff3b0; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
   .od-memo { display: flex; gap: 8px; align-items: center; background: var(--bg); border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 700; margin-bottom: 8px; } .od-memo span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .od-memo button { flex: none; border: 0; border-radius: 999px; background: #fff; font: inherit; font-weight: 800; padding: 6px 12px; cursor: pointer; }
   .od-go { display: block; text-align: center; background: #03c75a; color: #fff; font-weight: 900; border-radius: 12px; padding: 14px; text-decoration: none; margin-bottom: 4px; }
@@ -486,12 +489,12 @@
     <div class="step" data-s="4">
       <h2>이대로 상담받으세요.</h2><p class="lead">버튼을 누르면 구성이 복사되고 상담 창이 열립니다. <b>붙여 넣기만 하세요.</b></p>
       <div class="sum" id="sum"></div>
-      <div class="order" id="order"></div>
       <div class="sec-h">자주 하시는 요청 <span style="color:var(--sub);font-weight:600;font-size:13px">· 해당하는 것만 눌러 주세요</span></div>
       <div id="o-reqs"></div>
       <div class="sec-h">더 하실 말씀 <span style="color:var(--sub);font-weight:600;font-size:13px">· 선택</span></div>
       <textarea class="req" id="req" maxlength="500" placeholder="예) 받고 싶은 날짜 · 수조 무게 · 설치 장소"></textarea>
       <button type="button" class="sheet-open" id="sheet-open">📄 제작 확인서 보기 (인쇄·PDF 저장)</button>
+      <div class="order" id="order"></div>
       <div class="ctas" id="ctas"></div>
       <p class="small">맞춤 크기 가격은 예상가이며 상담 때 확정됩니다. 표준 크기 가격은 스마트스토어 판매가(할인가) 기준입니다. 3D 그림은 크기와 색을 이해하기 위한 것으로 실제 모습과 다릅니다.</p>
     </div>
@@ -624,8 +627,21 @@ const REQS = [
 const reqItems = () => REQS.flatMap(g => g[1]);
 const reqText = () => reqItems().filter(x => S.reqs.includes(x[0])).map(x => (S.reqVal[x[0]] || '').trim() ? `${x[0]}(${S.reqVal[x[0]].trim()})` : x[0]).join(', ');
 const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 주문 연결: 이름·전화번호와 고른 구성을 아카인 주문관리에 저장 → 같은 번호의 네이버 주문에 구성 전체가 붙음 (30일 뒤 삭제)
+// (아래 키는 공개용(anon) 키. 이 키로 쇼룸이 할 수 있는 것은 showroom_submit 저장뿐이며 저장 내용은 조회할 수 없음)
+const SAVE_URL = 'https://csjaahxrllmfdcjhjqxd.supabase.co/rest/v1/rpc/showroom_submit', SAVE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzamFhaHhybGxtZmRjamhqcXhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NDI2MjgsImV4cCI6MjA5NDQxODYyOH0.p7o_qZXWPIozPmiJv9s1q0JUcPLyFmxyevzICSKdbOA';
+const BUYER = { name: '', phone: '', agree: false };
+const buyerOk = () => BUYER.name.trim().length >= 2 && /^01[016789][0-9]{7,8}$/.test(BUYER.phone.replace(/[^0-9]/g, '')) && BUYER.agree;
+async function sendConfig(cfg) {
+  try {
+    const r = await fetch(SAVE_URL, { method: 'POST', keepalive: true, headers: { apikey: SAVE_KEY, Authorization: 'Bearer ' + SAVE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_name: BUYER.name.trim(), p_phone: BUYER.phone, p_config: cfg, p_summary: summaryText().slice(0, 2000) }) });
+    return r.ok && (await r.json()) === true;
+  } catch (e) { return false; }
+}
 // 스토어에서 바로 주문: 표준은 그 상품으로, 맞춤은 기준 상품 + 담을 추가상품 + 배송 메시지까지 알려 줌
 function renderOrder(P) {
+  if (document.activeElement && /^od-(name|phone)$/.test(document.activeElement.id)) return;      // 적는 중에는 다시 그리지 않음
   const box = $('#order'), b = P && P.base, id = b && STORE_ID[`${S.line}|${S.fin}|${b.W}|${b.D}`];
   const head = '<div class="sec-h">🛒 네이버 스토어에서 바로 주문</div>';
   const shrink = P && Object.values(P.st).some(v => v < 0);
@@ -636,19 +652,24 @@ function renderOrder(P) {
   }
   const url = 'https://smartstore.naver.com/arkain/products/' + id, name = `${LINES[S.line].name} ${S.fin} ${b.W / 10}×${b.D / 10}cm`;
   const adds = [['가로', P.st.W], ['세로', P.st.D], ['높이', P.st.H]].filter(x => x[1] > 0), sizeQty = adds.reduce((n, x) => n + x[1], 0) * 3;      // 5cm 당 3개
-  const plugs = plugText(), plain = plugs.startsWith('없음');
-  const memo = [adds.length ? `맞춤 ${S.W / 10}x${S.D / 10}x${S.H / 10}` : '', P.shelfN ? shelfText().split(' · ')[0] : '', plain ? '' : `구멍막기: ${plugs}`, reqText()].filter(Boolean).join(' / ');
-  const steps = [`<b>${name}</b> 상품 열기`].concat(
+  const steps = [`아래 두 칸 적고 <b>「스토어에서 주문하기」</b> → <b>${name}</b> 상품`].concat(
     adds.length ? [`추가구성에서 <b>「[사이즈조절] 5cm 당 15000원(3개)」</b> 선택 후 수량 <b class="od-q">${sizeQty}개</b><br><small>${adds.map(x => `${x[0]} +${x[1] * 5}cm`).join(' · ')} = ${won(sizeQty * 5000)}</small>`] : [],
     P.shelfN ? [`추가구성에서 <b>「선반 추가」</b> 수량 <b class="od-q">${P.shelfN}개</b>`] : [],
-    memo ? ['결제 화면의 <b>배송 메시지</b>에 아래 글 붙여 넣기'] : []);
+    ['결제 때 <b>주문자 전화번호</b>를 아래와 같게 — 고르신 구성이 주문에 그대로 붙어요']);
   box.innerHTML = head + `<ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol>` +
-    (memo ? `<div class="od-memo"><span>${escH(memo)}</span><button type="button" class="od-copy">복사</button></div>` : '') +
-    `<a class="od-go" href="${url}" target="_blank" rel="noopener">${memo ? '글 복사하고 ' : ''}스토어에서 주문하기 →</a>` +
-    `<small>${adds.length || P.shelfN ? '추가구성은 스토어 화면에서 직접 골라 주세요(자동 선택은 안 됩니다). ' : ''}스토어의 현재 가격·할인이 우선합니다.${memo.length > 50 ? ' 배송 메시지가 길면 톡톡 상담으로 보내 주세요.' : ''}</small>`;
-  const copy = () => { navigator.clipboard.writeText(memo).then(() => toast('배송 메시지를 복사했습니다.')).catch(() => toast('복사가 안 되면 글을 길게 눌러 복사해 주세요.')); };
-  const c = box.querySelector('.od-copy'); if (c) c.onclick = copy;
-  if (memo) box.querySelector('.od-go').addEventListener('click', copy);
+    `<div class="od-who"><input id="od-name" type="text" autocomplete="name" maxlength="30" placeholder="주문자 이름" aria-label="주문자 이름" value="${escH(BUYER.name)}"><input id="od-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="휴대전화 번호" aria-label="휴대전화 번호" value="${escH(BUYER.phone)}"></div>` +
+    `<label class="od-agree"><input id="od-agree" type="checkbox"${BUYER.agree ? ' checked' : ''}><span>주문 확인을 위해 이름·전화번호·고른 구성을 아카인에 저장하는 데 동의합니다 (30일 뒤 삭제)</span></label>` +
+    `<a class="od-go" href="${url}" target="_blank" rel="noopener">스토어에서 주문하기 →</a><div class="od-no od-fail" hidden>구성 저장이 안 됐어요. 아래 상담 버튼으로 구성을 보내 주세요.</div>` +
+    `<small>${adds.length || P.shelfN ? '추가구성은 스토어 화면에서 직접 골라 주세요(자동 선택은 안 됩니다). ' : ''}스토어의 현재 가격·할인이 우선합니다.</small>`;
+  const go = box.querySelector('.od-go'), state = () => { go.classList.toggle('wait', !buyerOk()); go.setAttribute('aria-disabled', !buyerOk()); };
+  box.querySelector('#od-name').oninput = e => { BUYER.name = e.target.value; state(); };
+  box.querySelector('#od-phone').oninput = e => { BUYER.phone = e.target.value; state(); };
+  box.querySelector('#od-agree').onchange = e => { BUYER.agree = e.target.checked; state(); };
+  go.onclick = e => {
+    if (!buyerOk()) { e.preventDefault(); toast('이름·휴대전화 번호를 적고 동의에 체크해 주세요.'); return; }
+    sendConfig({ line: S.line, fin: S.fin, base: `${b.W / 10}x${b.D / 10}`, W: S.W / 10, D: S.D / 10, H: S.H / 10, sizeQty, shelfN: P.shelfN }).then(ok => { const f = box.querySelector('.od-fail'); if (f) f.hidden = ok; });
+  };
+  state();
 }
 function renderItems() {
   const box = $('#o-items'); if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
