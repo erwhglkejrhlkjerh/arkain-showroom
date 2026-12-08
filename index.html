@@ -93,6 +93,7 @@
   .it-row input { height: 38px; width: 100%; min-width: 0; box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 9px; padding: 0 8px; font: inherit; font-size: 15px; font-weight: 700; } .it-row button { height: 38px; border: 0; border-radius: 9px; background: var(--bg); cursor: pointer; font-weight: 800; }
   .res.ok, .res.no { line-height: 1.6; }
   .order ol { margin: 0 0 10px; padding-left: 20px; line-height: 1.7; font-size: 13.5px; }
+  .od-q { background: #fff3b0; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
   .od-memo { display: flex; gap: 8px; align-items: center; background: var(--bg); border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 700; margin-bottom: 8px; } .od-memo span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .od-memo button { flex: none; border: 0; border-radius: 999px; background: #fff; font: inherit; font-weight: 800; padding: 6px 12px; cursor: pointer; }
   .od-go { display: block; text-align: center; background: #03c75a; color: #fff; font-weight: 900; border-radius: 12px; padding: 14px; text-decoration: none; margin-bottom: 4px; }
   .order small { display: block; color: var(--sub); font-size: 11.5px; margin-bottom: 6px; } .od-no { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 6px; }
@@ -574,6 +575,8 @@ const KINDS = [['fs', '소형 여과기', 'filter', 19, 19, 37, '12/16'], ['fl',
 const itemOf = id => { const k = KINDS.find(x => x[0] === id); return { kind: k[0], name: k[1], type: k[2], w: k[3], d: k[4], h: k[5], hose: k[6] }; };
 // 표준 구성 → 네이버 스토어 상품 번호 (라인|색|가로|깊이 mm). 2026-12-07 스토어 상품 목록 기준, 높이 75cm
 const STORE_ID = {"mono|월넛|300|300":"13685192508","mono|월넛|450|300":"13685192509","mono|월넛|600|300":"13685192510","mono|월넛|600|450":"13685192511","mono|월넛|900|450":"13685192512","mono|월넛|1200|450":"13685192513","mono|화이트|300|300":"12831863455","mono|화이트|450|300":"12831863457","mono|화이트|600|300":"12831863461","mono|화이트|450|450":"13052671979","mono|화이트|600|450":"12831863463","mono|화이트|900|450":"12831863464","mono|화이트|1200|450":"12831863465","pure|고무나무|300|300":"13249377197","pure|고무나무|450|300":"13249377198","pure|고무나무|600|300":"13249377199","pure|고무나무|450|450":"13684690773","pure|고무나무|600|450":"13249377200","pure|고무나무|900|450":"13249377201","pure|고무나무|1200|450":"13249377202","pure|멀바우|300|300":"13249377191","pure|멀바우|450|300":"13249377192","pure|멀바우|600|300":"13249377193","pure|멀바우|450|450":"13684690772","pure|멀바우|600|450":"13249377194","pure|멀바우|900|450":"13249377195","pure|멀바우|1200|450":"13249377196"};
+// 추가구성 「선반 추가」(개당 10,000원)가 있는 상품 번호 — 2026-12-08 스토어 조회. 사이즈조절(개당 5,000원, 5cm 당 3개)은 27개 모두 있음
+const SHELF_ADD = new Set(["12831863455","12831863457","12831863461","12831863463","12831863464","12831863465","13052671979","13685192508","13685192509","13685192510","13685192511","13685192512","13685192513"]);
 const itemsText = () => S.items.map(x => `${x.name} ${x.w}×${x.d}×${x.h}cm`).join(', ') || '없음';
 // CO2 봄베 모양: 파란 몸통 + 둥근 어깨 + 밸브
 function bombeShape(w, h, d, color) {
@@ -625,21 +628,23 @@ function renderOrder(P) {
   const box = $('#order'), b = P && P.base, id = b && STORE_ID[`${S.line}|${S.fin}|${b.W}|${b.D}`];
   const head = '<div class="sec-h">🛒 네이버 스토어에서 바로 주문</div>';
   const shrink = P && Object.values(P.st).some(v => v < 0);
-  if (!id || shrink || P.shelfN) {
-    box.innerHTML = head + `<div class="od-no">${P && P.shelfN ? '선반을 추가한 구성은' : shrink ? '표준보다 줄이는 크기는' : '이 구성은'} 상담 후 주문할 수 있어요. 아래 상담 버튼을 눌러 주세요.</div>`;
+  const shelfNo = P && P.shelfN && !SHELF_ADD.has(id);
+  if (!id || shrink || shelfNo) {
+    box.innerHTML = head + `<div class="od-no">${shelfNo ? '선반을 추가한 구성은' : shrink ? '표준보다 줄이는 크기는' : '이 구성은'} 상담 후 주문할 수 있어요. 아래 상담 버튼을 눌러 주세요.</div>`;
     return;
   }
   const url = 'https://smartstore.naver.com/arkain/products/' + id, name = `${LINES[S.line].name} ${S.fin} ${b.W / 10}×${b.D / 10}cm`;
-  const adds = [['가로', P.st.W], ['세로', P.st.D], ['높이', P.st.H]].filter(x => x[1] > 0);
+  const adds = [['가로', P.st.W], ['세로', P.st.D], ['높이', P.st.H]].filter(x => x[1] > 0), sizeQty = adds.reduce((n, x) => n + x[1], 0) * 3;      // 5cm 당 3개
   const plugs = plugText(), plain = plugs.startsWith('없음');
-  const memo = [adds.length ? `맞춤 ${S.W / 10}x${S.D / 10}x${S.H / 10}` : '', plain ? '' : `구멍막기: ${plugs}`, reqText()].filter(Boolean).join(' / ');
+  const memo = [adds.length ? `맞춤 ${S.W / 10}x${S.D / 10}x${S.H / 10}` : '', P.shelfN ? shelfText().split(' · ')[0] : '', plain ? '' : `구멍막기: ${plugs}`, reqText()].filter(Boolean).join(' / ');
   const steps = [`<b>${name}</b> 상품 열기`].concat(
-    adds.length ? [`추가상품 <b>「사이즈 조절」</b> 담기 — ${adds.map(x => `${x[0]} ${x[1]}개`).join(' · ')} (1개 = 5cm)`] : [],
+    adds.length ? [`추가구성에서 <b>「[사이즈조절] 5cm 당 15000원(3개)」</b> 선택 후 수량 <b class="od-q">${sizeQty}개</b><br><small>${adds.map(x => `${x[0]} +${x[1] * 5}cm`).join(' · ')} = ${won(sizeQty * 5000)}</small>`] : [],
+    P.shelfN ? [`추가구성에서 <b>「선반 추가」</b> 수량 <b class="od-q">${P.shelfN}개</b>`] : [],
     memo ? ['결제 화면의 <b>배송 메시지</b>에 아래 글 붙여 넣기'] : []);
   box.innerHTML = head + `<ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol>` +
     (memo ? `<div class="od-memo"><span>${escH(memo)}</span><button type="button" class="od-copy">복사</button></div>` : '') +
     `<a class="od-go" href="${url}" target="_blank" rel="noopener">${memo ? '글 복사하고 ' : ''}스토어에서 주문하기 →</a>` +
-    `<small>스토어의 현재 가격·할인이 우선합니다.${memo.length > 50 ? ' 배송 메시지가 길면 톡톡 상담으로 보내 주세요.' : ''}</small>`;
+    `<small>${adds.length || P.shelfN ? '추가구성은 스토어 화면에서 직접 골라 주세요(자동 선택은 안 됩니다). ' : ''}스토어의 현재 가격·할인이 우선합니다.${memo.length > 50 ? ' 배송 메시지가 길면 톡톡 상담으로 보내 주세요.' : ''}</small>`;
   const copy = () => { navigator.clipboard.writeText(memo).then(() => toast('배송 메시지를 복사했습니다.')).catch(() => toast('복사가 안 되면 글을 길게 눌러 복사해 주세요.')); };
   const c = box.querySelector('.od-copy'); if (c) c.onclick = copy;
   if (memo) box.querySelector('.od-go').addEventListener('click', copy);
@@ -1260,8 +1265,7 @@ function loop() {
   const target = S.door ? 1 : 0; doorAng += (target - doorAng) * 0.12;
   for (const dp of doorPiv) dp.piv.rotation.y = (dp.left ? -1 : 1) * doorAng * Math.PI * 0.55;
   if (fitMesh) fitMesh.visible = doorAng > 0.5 && S.step === 3;      // 여과기는 안쪽 공간 단계에서만
-  const see = S.step === 3 && S.hose && !!hoseInfo;
-  if (parts.length) [].concat(parts[0].mesh.material).forEach(m => { if (m.userData.see !== see) { m.userData.see = see; m.transparent = see; m.opacity = see ? 0.28 : 1; m.depthWrite = !see; m.needsUpdate = true; } });
+  // 가구는 항상 불투명 — 반투명하게 하면 판끼리 맞물리는 짜맞춤 구조가 드러남(2026-12-08 대표님)
   const hk = `${S.step}|${S.hose}|${itemsText()}|${S.tanks.map(t => [t.x, t.z, t.w, t.h].join()).join(';')}`;
   if (hk !== lastHose) { lastHose = hk; fitDirty = true; drawDims(); if (S.step !== lastStep) { lastStep = S.step; setView(view); } }
   syncTanks(); ctl.update();
