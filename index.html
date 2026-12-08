@@ -62,9 +62,10 @@
   .real[hidden] { display: none; } .real img { display: block; width: 100%; height: min(62vh, 520px); object-fit: cover; }
   .real-b { display: flex; align-items: center; gap: 10px; padding: 10px 14px; } .real-b span { flex: 1; min-width: 0; } .real-b small { display: block; color: var(--sub); font-size: 12px; } .real-b button { border: 0; border-radius: 999px; background: #eee; font: inherit; font-size: 13px; font-weight: 700; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
   @media (max-width: 900px) { .real img { height: 30vh; } }
-  #stage::after, .real::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: .09;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170'%3E%3Ctext x='130' y='92' text-anchor='middle' font-family='Arial,sans-serif' font-size='26' font-weight='800' letter-spacing='6' fill='%23000' transform='rotate(-24 130 85)'%3EARKAIN%3C/text%3E%3C/svg%3E"); }
-  .real::after { opacity: .22; filter: invert(1); bottom: 56px; }
+  /* 브랜드 서명: 반복 무늬 대신 매장 간판(3D 벽) + 구석 로고 하나 */
+  #stage::after { content: ''; position: absolute; left: 18px; bottom: 22px; width: 96px; height: 28px; pointer-events: none; z-index: 3; background: url(img/logo.png) left center / contain no-repeat; mix-blend-mode: multiply; opacity: .55; }
+  .real::after { content: ''; position: absolute; right: 14px; bottom: 70px; width: 104px; height: 30px; pointer-events: none; background: url(img/logo.png) right center / contain no-repeat; filter: invert(1); mix-blend-mode: screen; opacity: .85; }
+  @media (max-width: 900px) { #stage::after { display: none; } }
   .sum span { white-space: nowrap; flex: none; } .rq-g { font-size: 12px; font-weight: 700; color: var(--sub); margin: 12px 0 6px; }
   .rq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .rq-b { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; color: var(--ink); }
@@ -79,7 +80,7 @@
   #sheet { position: fixed; inset: 0; z-index: 90; background: #e9e9e6; overflow: auto; padding: 16px; } #sheet[hidden] { display: none; }
   .sh-bar { max-width: 780px; margin: 0 auto 10px; display: flex; gap: 8px; justify-content: flex-end; } .sh-bar button { border: 0; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; background: #fff; } .sh-bar .sh-print { background: var(--ink); color: #fff; }
   .sh-logo { height: 32px; width: auto; align-self: center; }
-  .sh-wm { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); align-content: space-around; justify-items: center; pointer-events: none; opacity: .075; z-index: 2; overflow: hidden; } .sh-wm img { width: 70%; max-width: 190px; transform: rotate(-24deg); mix-blend-mode: multiply; }
+  .sh-wm { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: .045; z-index: 2; overflow: hidden; } .sh-wm img { width: 72%; mix-blend-mode: multiply; }
   .sh-page { position: relative; max-width: 780px; margin: 0 auto; background: #fff; padding: 28px 30px; font-size: 13px; color: #111; word-break: keep-all; }
   .sh-page .sh-head { display: flex; align-items: baseline; gap: 14px; border-bottom: 3px solid #111; padding-bottom: 8px; } .sh-page .sh-head b { letter-spacing: 4px; } .sh-page h1 { margin: 0; font-size: 22px; flex: 1; } .sh-page h2 { font-size: 15px; margin: 14px 0 4px; }
   .sh-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; } .sh-pics figure { margin: 0; } .sh-pics img { width: 100%; display: block; border: 1px solid #ddd; } .sh-pics figcaption { text-align: center; font-size: 11px; color: #555; }
@@ -706,6 +707,7 @@ for (const [k, f] of [['walnut', 'walnut'], ['merbau', 'merbau'], ['rubber', 'ru
   if (k === 'floor') { t.repeat.set(20, 20); floor.material.map = t; floor.material.color.set(0xffffff); floor.material.needsUpdate = true; } else { t.repeat.set(1 / 600, 1 / 600); for (const key in matCache) delete matCache[key]; lastMat = ''; lastKey = ''; }
 });
 const wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 5), new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.95 })); wall.position.set(0, 2.5, -0.6); wall.receiveShadow = true; scene.add(wall);
+const wallSign = new THREE.Mesh(); wallSign.visible = false; wall.add(wallSign); wallSign.position.set(0, -0.94, 0.004);      // 벽(중심 높이 2.5m) 위 로고 높이 1.56m
 const contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 12, 64, 64, 64); r.addColorStop(0, 'rgba(30,22,14,.55)'); r.addColorStop(0.55, 'rgba(30,22,14,.28)'); r.addColorStop(1, 'rgba(30,22,14,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })() }));
 contact.rotation.x = -Math.PI / 2; contact.position.y = 0.002; scene.add(contact);      // 가구 밑 부드러운 그림자
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: 0xcdb894, roughness: 0.72 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
@@ -826,6 +828,8 @@ new THREE.TextureLoader().load('img/logo.png', t => {
   for (let i = 0; i < d.data.length; i += 4) { const a = d.data[i + 3] / 255, lum = (d.data[i] + d.data[i + 1] + d.data[i + 2]) / 765; d.data[i + 3] = Math.round(255 * a * (1 - lum)) > 90 ? 255 : 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = 14; }      // 글자만 남기고 바탕은 투명
   g.putImageData(d, 0, 0);
   const M = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, alphaTest: 0.4 });
+  const sw = 760, signM = new THREE.MeshBasicMaterial({ map: M.map, transparent: true, opacity: 0.42, depthWrite: false });
+  wallSign.geometry = new THREE.PlaneGeometry(sw / 1000, sw / 1000 * im.height / im.width); wallSign.material = signM; wallSign.visible = true;
   for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), M); m.position.z = i * 0.6; logoG.add(m); }      // 3D 프린터 글자 두께(약 2.4mm)
   placeLogo();
 });
@@ -1360,10 +1364,9 @@ function snapViews() {
     cm2.position.set(...dir).normalize().multiplyScalar(r).add(c); cm2.lookAt(c); fill.intensity = dir[2] < 0 ? 1.6 : 0; renderer.render(scene, cm2);
     const out = document.createElement('canvas'); out.width = 800; out.height = 600; const g = out.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, 800, 600); g.drawImage(renderer.domElement, 0, 0, 800, 600);
-    if (WM_IMG.complete && WM_IMG.naturalWidth) {      // 로고 워터마크를 그림 안에 넣음(인쇄해도 남게)
-      g.save(); g.globalAlpha = 0.14; g.globalCompositeOperation = 'multiply'; g.rotate(-0.42);
-      const lw = 170, lh = lw * WM_IMG.naturalHeight / WM_IMG.naturalWidth;
-      for (let y = -80; y < 900; y += 130) for (let x = -420; x < 900; x += 260) g.drawImage(WM_IMG, x, y, lw, lh); g.restore();
+    if (WM_IMG.complete && WM_IMG.naturalWidth) {      // 오른쪽 아래에 로고 하나(인쇄해도 남게 그림 안에)
+      const lw = 190, lh = lw * WM_IMG.naturalHeight / WM_IMG.naturalWidth;
+      g.save(); g.globalAlpha = 0.6; g.globalCompositeOperation = 'multiply'; g.drawImage(WM_IMG, 800 - lw - 18, 600 - lh - 14, lw, lh); g.restore();
     }
     return out.toDataURL('image/jpeg', 0.88);
   };
@@ -1388,7 +1391,7 @@ function openSheet() {
   const table = list => `<table>${list.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table>`;
   let el = $('#sheet'); if (!el) { el = document.createElement('div'); el.id = 'sheet'; document.body.appendChild(el); }
   el.innerHTML = `<div class="sh-bar"><button type="button" class="sh-print">🖨 인쇄 · PDF 저장</button><button type="button" class="sh-close">닫기</button></div>
-    <div class="sh-page"><div class="sh-wm" aria-hidden="true">${'<img src="img/logo.png" alt="">'.repeat(21)}</div><div class="sh-head"><img class="sh-logo" src="img/logo.png" alt="ARKAIN"><h1>제작 확인서</h1><span>${date}</span></div>
+    <div class="sh-page"><div class="sh-wm" aria-hidden="true"><img src="img/logo.png" alt=""></div><div class="sh-head"><img class="sh-logo" src="img/logo.png" alt="ARKAIN"><h1>제작 확인서</h1><span>${date}</span></div>
     <div class="sh-pics">${snapViews().map(([n, src]) => `<figure><img src="${src}" alt="${n}"><figcaption>${n}</figcaption></figure>`).join('')}</div>
     ${table(rows)}<h2>금액</h2>${table(money)}
     <ul><li>그림은 모양을 이해하기 위한 것으로 실제 색·세부와 다를 수 있습니다.</li><li>맞춤 크기와 구멍·선반 변경은 상담에서 가능 여부와 금액을 확정합니다. 최종 내용은 상담에서 확인해 주신 것이 우선합니다.</li></ul>
