@@ -93,7 +93,6 @@
   .it-row input { height: 38px; width: 100%; min-width: 0; box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 9px; padding: 0 8px; font: inherit; font-size: 15px; font-weight: 700; } .it-row button { height: 38px; border: 0; border-radius: 9px; background: var(--bg); cursor: pointer; font-weight: 800; }
   .res.ok, .res.no { line-height: 1.6; }
   .order ol { margin: 0 0 10px; padding-left: 20px; line-height: 1.7; font-size: 13.5px; }
-  .od-go.wait { opacity: .45; pointer-events: none; }
   .od-q { background: #fff3b0; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
   .od-memo { display: flex; gap: 8px; align-items: center; background: var(--bg); border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 700; margin-bottom: 8px; } .od-memo span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .od-memo button { flex: none; border: 0; border-radius: 999px; background: #fff; font: inherit; font-weight: 800; padding: 6px 12px; cursor: pointer; }
   .od-go { display: block; text-align: center; background: #03c75a; color: #fff; font-weight: 900; border-radius: 12px; padding: 14px; text-decoration: none; margin-bottom: 4px; }
@@ -625,28 +624,6 @@ const REQS = [
 const reqItems = () => REQS.flatMap(g => g[1]);
 const reqText = () => reqItems().filter(x => S.reqs.includes(x[0])).map(x => (S.reqVal[x[0]] || '').trim() ? `${x[0]}(${S.reqVal[x[0]].trim()})` : x[0]).join(', ');
 const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-// 구성 코드: 고객이 고른 구성을 아카인 주문관리에 저장하고 짧은 코드를 받음 → 배송 메시지에 코드만 있으면 구성 전체가 주문에 붙음
-// (아래 키는 공개용(anon) 키. 이 키로 쇼룸이 할 수 있는 것은 showroom_save 저장뿐이며 저장 내용은 조회할 수 없음)
-const SAVE_URL = 'https://csjaahxrllmfdcjhjqxd.supabase.co/rest/v1/rpc/showroom_save', SAVE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzamFhaHhybGxtZmRjamhqcXhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NDI2MjgsImV4cCI6MjA5NDQxODYyOH0.p7o_qZXWPIozPmiJv9s1q0JUcPLyFmxyevzICSKdbOA';
-const CODES = new Map(), ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-let codeWant = '', codeTimer = 0;
-function showroomCode(cfg, summary) {      // 저장된 코드 · '' = 저장 실패(글 전체로 대신) · null = 만드는 중
-  const key = JSON.stringify(cfg) + summary;
-  if (CODES.has(key)) return CODES.get(key);
-  if (key !== codeWant) {
-    codeWant = key; clearTimeout(codeTimer);
-    codeTimer = setTimeout(async () => {
-      const code = 'SR-' + [...crypto.getRandomValues(new Uint8Array(6))].map(n => ABC[n % 32]).join('');
-      let ok = false;
-      try {
-        const r = await fetch(SAVE_URL, { method: 'POST', signal: AbortSignal.timeout(6000), headers: { apikey: SAVE_KEY, Authorization: 'Bearer ' + SAVE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: code, p_config: cfg, p_summary: summary.slice(0, 2000) }) });
-        ok = r.ok && (await r.json()) === true;
-      } catch (e) { /* 저장 실패 — 글 전체를 붙이는 방식으로 */ }
-      CODES.set(key, ok ? code : ''); codeWant = ''; renderOrder(PRICES ? priceOf() : null);
-    }, 900);
-  }
-  return null;
-}
 // 스토어에서 바로 주문: 표준은 그 상품으로, 맞춤은 기준 상품 + 담을 추가상품 + 배송 메시지까지 알려 줌
 function renderOrder(P) {
   const box = $('#order'), b = P && P.base, id = b && STORE_ID[`${S.line}|${S.fin}|${b.W}|${b.D}`];
@@ -660,16 +637,14 @@ function renderOrder(P) {
   const url = 'https://smartstore.naver.com/arkain/products/' + id, name = `${LINES[S.line].name} ${S.fin} ${b.W / 10}×${b.D / 10}cm`;
   const adds = [['가로', P.st.W], ['세로', P.st.D], ['높이', P.st.H]].filter(x => x[1] > 0), sizeQty = adds.reduce((n, x) => n + x[1], 0) * 3;      // 5cm 당 3개
   const plugs = plugText(), plain = plugs.startsWith('없음');
-  const code = S.step === 4 ? showroomCode({ line: S.line, fin: S.fin, base: `${b.W / 10}x${b.D / 10}`, W: S.W / 10, D: S.D / 10, H: S.H / 10, sizeQty, shelfN: P.shelfN }, summaryText()) : '';
-  const full = [adds.length ? `맞춤 ${S.W / 10}x${S.D / 10}x${S.H / 10}` : '', P.shelfN ? shelfText().split(' · ')[0] : '', plain ? '' : `구멍막기: ${plugs}`, reqText()].filter(Boolean).join(' / ');
-  const memo = code ? `${code} 맞춤 ${S.W / 10}x${S.D / 10}x${S.H / 10}`.replace(adds.length ? '' : / 맞춤.*/, '') : code === null ? '구성 코드 만드는 중…' : full;
+  const memo = [adds.length ? `맞춤 ${S.W / 10}x${S.D / 10}x${S.H / 10}` : '', P.shelfN ? shelfText().split(' · ')[0] : '', plain ? '' : `구멍막기: ${plugs}`, reqText()].filter(Boolean).join(' / ');
   const steps = [`<b>${name}</b> 상품 열기`].concat(
     adds.length ? [`추가구성에서 <b>「[사이즈조절] 5cm 당 15000원(3개)」</b> 선택 후 수량 <b class="od-q">${sizeQty}개</b><br><small>${adds.map(x => `${x[0]} +${x[1] * 5}cm`).join(' · ')} = ${won(sizeQty * 5000)}</small>`] : [],
     P.shelfN ? [`추가구성에서 <b>「선반 추가」</b> 수량 <b class="od-q">${P.shelfN}개</b>`] : [],
     memo ? ['결제 화면의 <b>배송 메시지</b>에 아래 글 붙여 넣기'] : []);
   box.innerHTML = head + `<ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol>` +
     (memo ? `<div class="od-memo"><span>${escH(memo)}</span><button type="button" class="od-copy">복사</button></div>` : '') +
-    `<a class="od-go${code === null ? ' wait' : ''}" href="${url}" target="_blank" rel="noopener">${memo ? '글 복사하고 ' : ''}스토어에서 주문하기 →</a>` +
+    `<a class="od-go" href="${url}" target="_blank" rel="noopener">${memo ? '글 복사하고 ' : ''}스토어에서 주문하기 →</a>` +
     `<small>${adds.length || P.shelfN ? '추가구성은 스토어 화면에서 직접 골라 주세요(자동 선택은 안 됩니다). ' : ''}스토어의 현재 가격·할인이 우선합니다.${memo.length > 50 ? ' 배송 메시지가 길면 톡톡 상담으로 보내 주세요.' : ''}</small>`;
   const copy = () => { navigator.clipboard.writeText(memo).then(() => toast('배송 메시지를 복사했습니다.')).catch(() => toast('복사가 안 되면 글을 길게 눌러 복사해 주세요.')); };
   const c = box.querySelector('.od-copy'); if (c) c.onclick = copy;
@@ -1548,7 +1523,6 @@ function openMat() {
   $('#mat').hidden = false; document.body.style.overflow = 'hidden';
 }
 function closeMat() { $('#mat').hidden = true; document.body.style.overflow = ''; }
-$('#req').addEventListener('change', () => renderOrder(PRICES ? priceOf() : null));      // 직접 적은 요청도 코드에 담기게
 function summaryText() {
   const L = LINES[S.line], P = PRICES ? priceOf() : null, req = $('#req').value.trim();
   return `[아카인 쇼룸 상담 요청]\n${L.name} ${codeOf()} (${L.mat})\n크기: 가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm${P && !P.std ? ` (맞춤, ${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})` : ''}\n색: ${S.fin}\n선반: ${shelfText()}\n구멍 막기: ${plugText()}\n${P ? `가격: 합계 ${won(P.sale)} = 본품 할인가 ${won(P.base.sale)} (정가 ${won(P.base.price)}, ${P.off}% 할인)${P.sizeD ? ` ${P.sizeD > 0 ? '+' : '−'} 사이즈 조절 ${won(Math.abs(P.sizeD))}` : ''}${P.shelfD ? ` + 선반 ${won(P.shelfD)}` : ''}${P.std ? '' : ' · 맞춤 예상가'} · 배송비 ${won(P.ship)}\n` : ''}안에 넣을 것: ${itemsText()}\n${S.tanks.length ? `올릴 수조: ${S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ')} cm (위치는 구성 보기 그림)\n` : ''}${reqText() ? `요청: ${reqText()}\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`;
