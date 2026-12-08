@@ -64,7 +64,7 @@
   /* 누르는 버튼은 같은 너비·높이로 줄 맞춤 */
   .step .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .step .chips .chip { width: 100%; min-height: 42px; margin: 0; padding: 4px 6px; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; text-align: center; line-height: 1.25; font-size: 13px; border-radius: 10px; word-break: keep-all; }
-  .step #o-pre { grid-template-columns: repeat(4, minmax(0, 1fr)); } .step #o-plug, .step #o-fsize { grid-template-columns: repeat(2, minmax(0, 1fr)); } .step #o-hose { grid-template-columns: minmax(0, 1fr); }
+  .step #o-pre { grid-template-columns: repeat(4, minmax(0, 1fr)); } .step #o-plug, .step #o-add { grid-template-columns: repeat(2, minmax(0, 1fr)); } .step #o-hose { grid-template-columns: minmax(0, 1fr); }
   .sheet-open { display: block; width: 100%; border: 2px solid var(--ink); background: #fff; border-radius: 12px; padding: 13px; font: inherit; font-weight: 800; cursor: pointer; margin: 12px 0; }
   #sheet { position: fixed; inset: 0; z-index: 90; background: #e9e9e6; overflow: auto; padding: 16px; } #sheet[hidden] { display: none; }
   .sh-bar { max-width: 780px; margin: 0 auto 10px; display: flex; gap: 8px; justify-content: flex-end; } .sh-bar button { border: 0; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; background: #fff; } .sh-bar .sh-print { background: var(--ink); color: #fff; }
@@ -77,6 +77,10 @@
   .sh-page ul { padding-left: 16px; color: #555; font-size: 11.5px; } .sh-sign { display: flex; flex-wrap: wrap; gap: 8px 22px; border-top: 1px solid #111; padding-top: 12px; font-weight: 700; }
   @media (max-width: 600px) { #sheet { padding: 8px; } .sh-page { padding: 16px 12px; } .sh-page th { width: 96px; white-space: normal; } .sh-pics { grid-template-columns: 1fr; } }
   @media print { @page { size: A4; margin: 9mm; } body.sheet-on > *:not(#sheet) { display: none !important; } body.sheet-on, html { height: auto !important; overflow: visible !important; } #sheet { position: static; padding: 0; background: #fff; overflow: visible; } .sh-bar { display: none; } .sh-page { max-width: none; padding: 0; font-size: 11px; } .sh-pics { grid-template-columns: repeat(3, 1fr) !important; } .sh-page th, .sh-page td { padding: 4px 7px; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  .it-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 40px; gap: 6px; align-items: end; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px 10px; margin-bottom: 8px; }
+  .it-row b { grid-column: 1 / -1; font-size: 13px; } .it-row label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 700; color: var(--sub); }
+  .it-row input { height: 38px; width: 100%; min-width: 0; box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 9px; padding: 0 8px; font: inherit; font-size: 15px; font-weight: 700; } .it-row button { height: 38px; border: 0; border-radius: 9px; background: var(--bg); cursor: pointer; font-weight: 800; }
+  .res.ok, .res.no { line-height: 1.6; }
   .note { position: absolute; top: 16px; left: 16px; max-width: 360px; font-size: 12px; color: var(--sub); line-height: 1.5; background: rgba(255,255,255,.75); padding: 8px 12px; border-radius: 10px; backdrop-filter: blur(8px); }
   .bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 12px; align-items: center; background: linear-gradient(transparent, rgba(244,244,242,.95) 40%); }
   .views { display: flex; gap: 6px; background: #fff; padding: 4px; border-radius: 999px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
@@ -409,18 +413,14 @@
     </div>
 
     <div class="step" data-s="3">
-      <h2>여과기, 들어갈까요?</h2><p class="lead">여과기 크기를 정하면 안에 놓고 호스까지 연결해 보여 드립니다.</p>
-      <div class="chips" id="o-fsize" style="margin-bottom:12px"></div>
-      <div class="chips" id="o-hose" style="margin-bottom:14px"></div>
-      <div class="sec-h">내 여과기 크기 직접 넣기</div>
-      <div class="fit">
-        <label>가로 cm<input type="number" id="fw" min="1" max="200" step="0.5" inputmode="decimal"></label>
-        <label>깊이 cm<input type="number" id="fd" min="1" max="200" step="0.5" inputmode="decimal"></label>
-        <label>높이 cm<input type="number" id="fh" min="1" max="200" step="0.5" inputmode="decimal"></label>
-      </div>
+      <h2>여과기, 들어갈까요?</h2><p class="lead">여과기 여러 대와 CO2 봄베를 함께 넣어 보고, 호스 연결까지 확인합니다.</p>
+      <div class="info" id="bays" style="margin-bottom:12px"></div>
+      <div class="sec-h">넣을 것 추가</div>
+      <div class="chips" id="o-add" style="margin-bottom:10px"></div>
+      <div id="o-items"></div>
       <div class="res" id="fit-res"></div>
+      <div class="chips" id="o-hose" style="margin-top:10px"></div>
       <div class="info" id="hose-res" style="margin-top:10px" hidden></div>
-      <div class="bays" id="bays"></div>
     </div>
 
     <div class="step" data-s="4">
@@ -509,9 +509,46 @@ const LINES = {
           fins: [{ k: '멀바우', c: '#7a4430', tex: 'merbau' }, { k: '고무나무', c: '#d8b88a', tex: 'rubber' }] },
 };
 const PRESETS = [['3030', 300, 300], ['4530', 450, 300], ['4545', 450, 450], ['6030', 600, 300], ['6045', 600, 450], ['9045', 900, 450], ['1245', 1200, 450]];
-// 외부여과기 크기: 업체별 공개 규격(에하임·플루발·테트라·오아제)을 묶은 대표값 [id, 이름, 가로, 깊이, 높이(cm), 호스 mm]
-const FSIZE = [['small', '소형 (19×19×37cm)', 19, 19, 37, '12/16'], ['large', '대형 (24×24×45cm)', 24, 24, 45, '16/22']];
-const filterOf = id => FSIZE.find(f => f[0] === id);
+// 안에 넣어 볼 것: [id, 이름, 종류, 가로, 깊이, 높이(cm), 호스 mm] — 여과기는 업체 규격을 묶은 대표값, 봄베는 국내 판매처 표기(밸브 포함)
+const KINDS = [['fs', '소형 여과기', 'filter', 19, 19, 37, '12/16'], ['fl', '대형 여과기', 'filter', 24, 24, 45, '16/22'], ['c34', 'CO2 봄베 2kg', 'co2', 15, 15, 42], ['c49', 'CO2 봄베 4.9L', 'co2', 14, 14, 53]];
+const itemOf = id => { const k = KINDS.find(x => x[0] === id); return { kind: k[0], name: k[1], type: k[2], w: k[3], d: k[4], h: k[5], hose: k[6] }; };
+const itemsText = () => S.items.map(x => `${x.name} ${x.w}×${x.d}×${x.h}cm`).join(', ') || '없음';
+// CO2 봄베 모양: 파란 몸통 + 둥근 어깨 + 밸브
+function bombeShape(w, h, d, color) {
+  const G = new THREE.Group(), mat = (c, r, m) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m || 0 }), body = mat(color, 0.35, 0.25), brass = mat(0xb08d46, 0.3, 0.8);
+  const R = Math.min(w, d) / 2, valve = Math.min(70, h * 0.13), tube = h - valve - R * 0.55;
+  const add = (geo, M, y) => { const m = new THREE.Mesh(geo, M); m.position.y = y; m.castShadow = true; G.add(m); return m; };
+  add(new THREE.CylinderGeometry(R, R, tube, 36), body, tube / 2);
+  add(new THREE.SphereGeometry(R, 36, 18, 0, Math.PI * 2, 0, Math.PI / 2), body, tube).scale.y = 0.55;
+  add(new THREE.CylinderGeometry(R * 0.22, R * 0.28, valve, 16), brass, tube + R * 0.55 + valve / 2 - 4);
+  add(new THREE.CylinderGeometry(R * 0.42, R * 0.42, 14, 20), mat(0x222222, 0.5), h - 8);
+  return G;
+}
+// 여러 개를 겹치지 않게 놓기: 놓은 것은 그 칸의 장애물이 됨 (사이 1cm)
+function packItems(B, order) {
+  const work = B.map(b => ({ ...b, obs: b.obs.slice() })), out = new Map();
+  for (const it of order) {
+    const w = it.w * 10, d = it.d * 10, h = it.h * 10; let best = null;
+    work.forEach((b, bi) => {
+      for (const [ww, dd, rot] of [[w, d, false], [d, w, true]]) {
+        if (ww > b.w + 0.01 || dd > b.d + 0.01) continue;
+        const inX = x => x >= b.x0 - 0.01 && x + ww <= b.x1 + 0.01, inZ = z => z >= b.z0 - 0.01 && z + dd <= b.z1 + 0.01;
+        const xs = [b.x0, b.x1 - ww, ...b.obs.flatMap(o => [o.b.max.x, o.b.min.x - ww])].filter(inX), zs = [b.z0, b.z1 - dd, ...b.obs.flatMap(o => [o.b.max.z, o.b.min.z - dd])].filter(inZ);
+        for (const z of zs) for (const x of xs) {
+          const room = maxH(b, x, x + ww, z, z + dd); if (room < h - 0.01) continue;
+          const score = bi * 1e7 + (z - b.z0) * 1e3 + (x - b.x0);      // 왼쪽 칸 · 뒤쪽 · 왼쪽부터
+          if (!best || score < best.score) best = { score, bi, x, z, ww, dd, mh: room - h };
+        }
+      }
+    });
+    if (best) {
+      const b = work[best.bi];
+      b.obs.push({ r: '물건', b: new THREE.Box3(new THREE.Vector3(best.x - 10, b.y0, best.z - 10), new THREE.Vector3(best.x + best.ww + 10, b.y0 + h, best.z + best.dd + 10)) });
+      out.set(it, best);
+    }
+  }
+  return out;
+}
 // 지금까지 상담·주문 요청에서 자주 나온 것 (약속이 아니라 「확인·상의해 달라」는 말로). [이름, 입력칸 종류, 입력 안내]
 const REQS = [
   ['배송·설치', [['받는 날짜', 'date', '받고 싶은 날짜'], ['방문 수령', 'date', '방문하고 싶은 날짜'], ['배송 전 연락', 'text', '연락받기 좋은 시간'], ['계단 설치', 'text', '몇 층인가요? (엘리베이터 없음)']]],
@@ -521,6 +558,15 @@ const REQS = [
 const reqItems = () => REQS.flatMap(g => g[1]);
 const reqText = () => reqItems().filter(x => S.reqs.includes(x[0])).map(x => (S.reqVal[x[0]] || '').trim() ? `${x[0]}(${S.reqVal[x[0]].trim()})` : x[0]).join(', ');
 const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function renderItems() {
+  const box = $('#o-items'); if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  box.innerHTML = S.items.map((x, i) => `<div class="it-row" data-i="${i}"><b>${i + 1}. ${x.name}</b>${['w', 'd', 'h'].map(k => `<label>${{ w: '가로', d: '깊이', h: '높이' }[k]}<input type="number" data-k="${k}" value="${x[k]}" min="1" max="200" step="0.5" inputmode="decimal"></label>`).join('')}<button type="button" aria-label="${x.name} 빼기">✕</button></div>`).join('');
+  box.querySelectorAll('.it-row').forEach(row => {
+    const x = S.items[+row.dataset.i];
+    row.querySelector('button').onclick = () => { S.items.splice(+row.dataset.i, 1); if (document.activeElement) document.activeElement.blur(); fitDirty = true; draw(); };
+    row.querySelectorAll('input').forEach(inp => inp.oninput = () => { const v = parseFloat(inp.value); if (v > 0 && v <= 200) { x[inp.dataset.k] = v; if (x.type === 'filter') x.name = '여과기'; fitDirty = true; draw(); } });
+  });
+}
 function renderReqs() {
   const box = $('#o-reqs'); if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;      // 입력 중에는 다시 그리지 않음
   box.innerHTML = REQS.map(([g, list]) => `<div class="rq-g">${g}</div><div class="rq-grid">` +
@@ -549,7 +595,7 @@ const plugText = () => {
   const back = Object.values(backHoleNames(curModel())).filter(n => S.plug.hole[n]).map(n => `뒷판 ${n} 구멍`);
   return back.concat(S.plug.left ? ['왼쪽 옆판'] : [], S.plug.right ? ['오른쪽 옆판'] : []).join(', ') || '없음 (모두 뚫림)';
 };
-const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, stature: 173, reqs: [], reqVal: {}, plug: { left: false, right: false, hole: {} }, filter: 'small', hose: true, fit: [19, 19, 37], shelf: '0', pip: null, tanks: [] };
+const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, stature: 173, reqs: [], reqVal: {}, plug: { left: false, right: false, hole: {} }, hose: true, items: [{ kind: 'fs', name: '소형 여과기', type: 'filter', w: 19, d: 19, h: 37, hose: '12/16' }], shelf: '0', pip: null, tanks: [] };
 const BEST = { line: 'mono', fin: '화이트', W: 600, D: 450 };      // 사용자: 판매 자료가 생기기 전까진 % 없이 BEST 만
 const isBest = () => S.line === BEST.line && S.fin === BEST.fin && S.W === BEST.W && S.D === BEST.D && S.H === 750;
 // 선반: 칸 1개 → 0 · 1 · 2개 / 칸 2개(900~1200, 가운데 칸막이) → 0 · 좌측 · 우측 · 양쪽
@@ -856,17 +902,17 @@ function filterShape(w, h, d, round, color) {
   G.userData.ports = ports; return G;
 }
 // 호스: 여과기 → 뒤쪽 → 위로 → 수조 테두리 넘어 안으로. 수조를 안 올렸으면 가구에 맞는 예시 수조를 함께 그림
-function drawHoses(G, bay, h, f, hr, cm) {
+function drawHoses(G, bay, h, f, cm, first) {
   const back = geoBox.min.z - 35, top = topBox().max.y, user = S.tanks[0];
   const T = user ? { w: user.w, d: user.d, h: user.h, x: user.x, z: user.z } : { w: Math.max(200, S.W - 20), d: Math.max(200, S.D - 20), h: 360, x: 0, z: (geoBox.min.z + geoBox.max.z) / 2 };
   const gx = G.position.x, gy = G.position.y, gz = G.position.z, v = (x, y, z) => new THREE.Vector3(x - gx, y - gy, z - gz);
   const add = (geo, M) => { const m = new THREE.Mesh(geo, M); G.add(m); return m; };
-  if (!user) {
+  if (!user && first) {
     const g1 = add(new THREE.BoxGeometry(T.w, T.h, T.d), glassM); g1.position.copy(v(T.x, top + T.h / 2, T.z));
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(g1.geometry), edgeM); e.position.copy(g1.position); G.add(e);
     const wa = add(new THREE.BoxGeometry(T.w - 8, T.h * 0.86, T.d - 8), waterM); wa.position.copy(v(T.x, top + T.h * 0.43 + 3, T.z));
   }
-  const spec = f ? f[5] : (h > 400 ? '16/22' : '12/16'), r = spec === '16/22' ? 11 : 8;
+  const spec = f.hose || (h > 400 ? '16/22' : '12/16'), r = spec === '16/22' ? 11 : 8;
   // 뒷판 위쪽 구멍 중 여과기에서 가장 가까운 것 (없으면 아래쪽 구멍)
   const panel = parts.find(q => q.role === '뒷판'), pz0 = BB(panel).min.z, pz1 = BB(panel).max.z;
   const holes = (panel.holes || []).slice().sort((a, c) => (c.max.y > geoBox.max.y / 2) - (a.max.y > geoBox.max.y / 2) || Math.abs((a.min.x + a.max.x) / 2 - gx) - Math.abs((c.min.x + c.max.x) / 2 - gx));
@@ -885,36 +931,41 @@ function drawHoses(G, bay, h, f, hr, cm) {
     else { const bar = add(new THREE.CylinderGeometry(r, r, Math.min(220, T.w * 0.35), 14), pipeM); bar.rotation.z = Math.PI / 2; bar.position.copy(v(ex - Math.min(220, T.w * 0.35) / 2, bottom, tz)); }
     tips.push([new THREE.Vector3(ex, rim + 110, tz), i === 0 ? '흡수 (물 빨아들임)' : '출수 (물 내보냄)']);
   });
-  hoseInfo = { tips, tankH: T.h };
-  const room = bay.h - h, len = l => Math.ceil((l + 200) / 100) * 10;      // 여유 20cm 를 더해 10cm 단위
-  hr.hidden = false;
-  hr.innerHTML = `<b>호스 연결</b> · 굵기 ${spec}mm<br>필요 길이: 흡수 약 ${len(lens[0])}cm · 출수 약 ${len(lens[1])}cm (여유 20cm 포함)<br>` +
-    (room >= 80 ? `✓ 여과기 위에 ${cm(room)}cm 남아 호스를 꺾을 수 있습니다.` : `⚠ 여과기 위 공간이 ${cm(Math.max(0, room))}cm 뿐이라 호스가 꺾일 수 있습니다 (8cm 이상 권장).`) +
-    `<br>${hole ? '호스는 뒷판 구멍으로 나갑니다.' : '뒷판 구멍 위치는 상담에서 정합니다.'}${user ? '' : ' 수조는 예시입니다.'}`;
+  if (first) hoseInfo = { tips, tankH: T.h };
+  const len = l => Math.ceil((l + 200) / 100) * 10;      // 여유 20cm 를 더해 10cm 단위
+  return { spec, in: len(lens[0]), out: len(lens[1]), room: bay.h - h };
 }
 
 function showFit() {
   if (fitMesh) { root.remove(fitMesh); fitMesh.traverse(o => o.geometry && o.geometry.dispose()); fitMesh = null; }
   hoseInfo = null;
   if (!geoBox) return;
-  const B = bays(), [w, d, h] = S.fit.map(v => v * 10), r = $('#fit-res'), cm = v => (v / 10).toFixed(1);
+  const B = bays(), r = $('#fit-res'), cm = v => (v / 10).toFixed(1), hr = $('#hose-res'); hr.hidden = true;
   if (!B.length) { r.className = 'res no'; r.innerHTML = '<b>안쪽 칸을 찾지 못했습니다.</b>'; return; }
-  let pick = null; B.forEach(b => { const p = place(b, w, d, h); if (p && (!pick || Math.min(p.mw, p.md, p.mh) > Math.min(pick.p.mw, pick.p.md, pick.p.mh))) pick = { b, p }; });
+  $('#bays').innerHTML = '<b>안쪽 공간</b> (문 안쪽 기준)' + B.map((x, i) => `<br>칸 ${i + 1} — 가로 ${cm(x.w)} · 깊이 ${cm(x.d)} · 높이 ${cm(x.h)}cm${x.hFront > x.h + 5 ? ` (가장 높은 곳 ${cm(x.hFront)}cm)` : ''}`).join('');
+  // 큰 것부터 / 키 큰 것부터 두 가지로 놓아 보고 더 많이 들어가는 쪽
+  const tries = [(a, c) => c.w * c.d - a.w * a.d, (a, c) => c.h - a.h].map(f => packItems(B, S.items.slice().sort(f)));
+  const placed = tries[1].size > tries[0].size ? tries[1] : tries[0];
+  fitMesh = new THREE.Group(); root.add(fitMesh);
   const big = B.slice().sort((a, c) => c.w * c.d * c.h - a.w * a.d * a.h)[0];
-  if (pick) { const { p } = pick; r.className = 'res ok';
-    r.innerHTML = `<b>✓ 들어갑니다.</b>남는 공간: 가로 ${cm(p.mw)} · 깊이 ${cm(p.md)} · 위 ${cm(p.mh)}cm${p.rot ? ' (옆으로 돌려 넣기)' : ''}${B.length > 1 ? ` · 칸 ${B.indexOf(pick.b) + 1}` : ''}`; }
-  else { r.className = 'res no'; const lack = [];
-    const lo = Math.min(w, d), hi = Math.max(w, d), bl = Math.min(big.w, big.d), bh = Math.max(big.w, big.d);
-    if (h > big.h) lack.push(`높이 ${cm(h - big.h)}cm`); if (lo > bl) lack.push(`폭 ${cm(lo - bl)}cm`); else if (hi > bh) lack.push(`길이 ${cm(hi - bh)}cm`);
-    r.innerHTML = `<b>✗ 들어가지 않습니다.</b>${lack.length ? lack.join(' · ') + ' 모자랍니다. ' : '선반 · 에이프런에 걸립니다. '}크기를 키우거나 상담해 주세요.`; }
-  $('#bays').innerHTML = '안쪽 칸 (문 안쪽 기준): ' + B.map((x, i) => `<br>칸 ${i + 1} — 가로 ${cm(x.w)} · 깊이 ${cm(x.d)} · 높이 ${cm(x.h)}cm${x.hFront > x.h + 5 ? ` (가장 높은 곳 ${cm(x.hFront)}cm)` : ''}`).join('');
-  const b = pick ? pick.b : big, p = pick ? pick.p : { x: b.x0, z: b.z0, ww: Math.min(w, b.w + 150), dd: Math.min(d, b.d + 150) };
-  const f = filterOf(S.filter);
-  fitMesh = filterShape(p.ww, h, p.dd, 0, pick ? 0x3d6b57 : 0xd4351c);
-  fitMesh.position.set(p.x + p.ww / 2, b.y0, p.z + p.dd / 2); root.add(fitMesh);
-  hoseInfo = null; const hr = $('#hose-res'); hr.hidden = true;
-  if (S.hose && pick && !(parts.find(q => q.role === '뒷판')?.holes || []).length) { hr.hidden = false; hr.innerHTML = '<b>호스 연결</b><br>⚠ 뒷판 구멍을 모두 막아 호스가 나갈 곳이 없습니다. 외부여과기를 쓰시면 구멍 하나는 남겨 두세요.'; }
-  else if (S.hose && pick) drawHoses(fitMesh, b, h, f, hr, cm);
+  let miss = 0, outX = 0; const filters = [];
+  for (const it of S.items) {
+    const p = placed.get(it), b = p ? B[p.bi] : big, ww = p ? p.ww : it.w * 10, dd = p ? p.dd : it.d * 10, h = it.h * 10;
+    const G = it.type === 'co2' ? bombeShape(ww, h, dd, p ? 0x1f5fbf : 0xd4351c) : filterShape(ww, h, dd, 0, p ? 0x3d6b57 : 0xd4351c);
+    if (p) G.position.set(p.x + ww / 2, b.y0, p.z + dd / 2);
+    else { G.position.set(geoBox.max.x + 60 + outX + ww / 2, 0, geoBox.max.z - dd / 2); outX += ww + 30; miss++; }      // 안 들어간 것은 빨갛게 가구 밖에
+    fitMesh.add(G);
+    if (p && it.type === 'filter') filters.push({ G, b, h, it });
+  }
+  const lines = S.items.map((it, i) => { const p = placed.get(it); return `${p ? '✓' : '✗'} ${i + 1}. ${it.name} ${it.w}×${it.d}×${it.h}cm — ${p ? `칸 ${p.bi + 1}, 위 ${cm(p.mh)}cm 남음${it.type === 'co2' && p.mh < 100 ? ' (조절기 달 공간이 좁음)' : ''}` : '자리가 없음'}`; });
+  r.className = miss ? 'res no' : 'res ok';
+  r.innerHTML = !S.items.length ? '<b>넣을 것을 추가해 주세요.</b>' : `<b>${miss ? `✗ ${miss}개가 들어가지 않습니다.` : `✓ ${S.items.length}개 모두 들어갑니다.`}</b>${lines.join('<br>')}${miss ? '<br>크기를 키우거나 상담해 주세요.' : ''}`;
+  if (!S.hose || !filters.length) return;
+  if (!(parts.find(q => q.role === '뒷판')?.holes || []).length) { hr.hidden = false; hr.innerHTML = '<b>호스 연결</b><br>⚠ 뒷판 구멍을 모두 막아 호스가 나갈 곳이 없습니다. 외부여과기를 쓰시면 구멍 하나는 남겨 두세요.'; return; }
+  const notes = filters.map((f, i) => drawHoses(f.G, f.b, f.h, f.it, cm, i === 0));
+  hr.hidden = false;
+  hr.innerHTML = '<b>호스 연결</b><br>' + notes.map((n, i) => `${filters.length > 1 ? `여과기 ${i + 1}: ` : ''}굵기 ${n.spec}mm · 흡수 약 ${n.in}cm · 출수 약 ${n.out}cm${n.room >= 80 ? '' : ' ⚠ 위 공간이 좁아 꺾일 수 있음'}`).join('<br>') +
+    `<br>길이는 여유 20cm 포함 · 뒷판 구멍으로 나갑니다.${S.tanks.length ? '' : ' 수조는 예시입니다.'}`;
 }
 
 // 치수선
@@ -1115,7 +1166,7 @@ function loop() {
   if (fitMesh) fitMesh.visible = doorAng > 0.5 && S.step === 3;      // 여과기는 안쪽 공간 단계에서만
   const see = S.step === 3 && S.hose && !!hoseInfo;
   if (parts.length) [].concat(parts[0].mesh.material).forEach(m => { if (m.userData.see !== see) { m.userData.see = see; m.transparent = see; m.opacity = see ? 0.28 : 1; m.depthWrite = !see; m.needsUpdate = true; } });
-  const hk = `${S.step}|${S.hose}|${S.filter}|${S.tanks.map(t => [t.x, t.z, t.w, t.h].join()).join(';')}`;
+  const hk = `${S.step}|${S.hose}|${itemsText()}|${S.tanks.map(t => [t.x, t.z, t.w, t.h].join()).join(';')}`;
   if (hk !== lastHose) { lastHose = hk; fitDirty = true; drawDims(); if (S.step !== lastStep) { lastStep = S.step; setView(view); } }
   syncTanks(); ctl.update();
   if (geoBox) { wall.position.z = geoBox.min.z / 1000 - 0.12; wall.visible = cam.position.z > wall.position.z + 0.15; contact.scale.set((geoBox.max.x - geoBox.min.x) / 1000 * 1.55, (geoBox.max.z - geoBox.min.z) / 1000 * 1.9, 1); contact.position.z = (geoBox.min.z + geoBox.max.z) / 2000; }      // 뒤에서 볼 때는 벽을 치움
@@ -1181,11 +1232,11 @@ function draw() {
   $('#fin-info [data-mat]').onclick = openMat;
   drawPip();
   // 안쪽 공간
-  $('#o-fsize').innerHTML = FSIZE.map(f => `<button class="chip${S.filter === f[0] ? ' on' : ''}" data-id="${f[0]}">${f[1]}</button>`).join('');
-  $('#o-fsize').querySelectorAll('.chip').forEach(b => b.onclick = () => { const f = filterOf(b.dataset.id); S.filter = f[0]; S.fit = [f[2], f[3], f[4]]; fitDirty = true; toggleDoor(true); draw(); });
+  $('#o-add').innerHTML = KINDS.map(k => `<button type="button" class="chip" data-id="${k[0]}">+ ${k[1]}</button>`).join('');
+  $('#o-add').querySelectorAll('.chip').forEach(b => b.onclick = () => { if (S.items.length >= 6) { toast('6개까지 넣어 볼 수 있습니다.'); return; } S.items.push(itemOf(b.dataset.id)); fitDirty = true; toggleDoor(true); draw(); });
+  renderItems();
   $('#o-hose').innerHTML = `<button class="chip${S.hose ? ' on' : ''}">🔗 호스 연결 보기</button>`;
   $('#o-hose').querySelector('.chip').onclick = () => { S.hose = !S.hose; fitDirty = true; toggleDoor(true); draw(); setView(S.hose ? 'angle' : 'inside'); };
-  [['fw', 0], ['fd', 1], ['fh', 2]].forEach(([id, i]) => { if (document.activeElement !== $('#' + id)) $('#' + id).value = S.fit[i]; });
   // 아래 막대 · 위 가격
   $('#b-name').innerHTML = `${L.name} ${codeOf()} <span class="badge${P && !P.std ? ' c' : ''}">${P ? (P.std ? '표준' : '맞춤') : ''}</span>${isBest() ? BEST_T : ''}`;
   $('#b-spec').textContent = `${L.mat} · ${S.fin} · ${S.W / 10}×${S.D / 10}×${S.H / 10}cm${P && P.shelfN ? ` · 선반 ${P.shelfN}` : ''}`;
@@ -1247,7 +1298,7 @@ function openMat() {
 function closeMat() { $('#mat').hidden = true; document.body.style.overflow = ''; }
 function summaryText() {
   const L = LINES[S.line], P = PRICES ? priceOf() : null, req = $('#req').value.trim();
-  return `[아카인 쇼룸 상담 요청]\n${L.name} ${codeOf()} (${L.mat})\n크기: 가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm${P && !P.std ? ` (맞춤, ${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})` : ''}\n색: ${S.fin}\n선반: ${shelfText()}\n구멍 막기: ${plugText()}\n${P ? `가격: 합계 ${won(P.sale)} = 본품 할인가 ${won(P.base.sale)} (정가 ${won(P.base.price)}, ${P.off}% 할인)${P.sizeD ? ` ${P.sizeD > 0 ? '+' : '−'} 사이즈 조절 ${won(Math.abs(P.sizeD))}` : ''}${P.shelfD ? ` + 선반 ${won(P.shelfD)}` : ''}${P.std ? '' : ' · 맞춤 예상가'} · 배송비 ${won(P.ship)}\n` : ''}넣을 물건: ${S.fit.join(' × ')} cm\n${S.tanks.length ? `올릴 수조: ${S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ')} cm (위치는 구성 보기 그림)\n` : ''}${reqText() ? `요청: ${reqText()}\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`;
+  return `[아카인 쇼룸 상담 요청]\n${L.name} ${codeOf()} (${L.mat})\n크기: 가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm${P && !P.std ? ` (맞춤, ${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})` : ''}\n색: ${S.fin}\n선반: ${shelfText()}\n구멍 막기: ${plugText()}\n${P ? `가격: 합계 ${won(P.sale)} = 본품 할인가 ${won(P.base.sale)} (정가 ${won(P.base.price)}, ${P.off}% 할인)${P.sizeD ? ` ${P.sizeD > 0 ? '+' : '−'} 사이즈 조절 ${won(Math.abs(P.sizeD))}` : ''}${P.shelfD ? ` + 선반 ${won(P.shelfD)}` : ''}${P.std ? '' : ' · 맞춤 예상가'} · 배송비 ${won(P.ship)}\n` : ''}안에 넣을 것: ${itemsText()}\n${S.tanks.length ? `올릴 수조: ${S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ')} cm (위치는 구성 보기 그림)\n` : ''}${reqText() ? `요청: ${reqText()}\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`;
 }
 // ---------- 제작 확인서: 주문 전에 고객이 모양·치수·옵션을 한 장으로 확인 ----------
 const WM_IMG = new Image(); WM_IMG.src = 'img/logo.png';
@@ -1284,7 +1335,7 @@ function openSheet() {
   const rows = [['제품', `${L.name} ${codeOf()} · ${L.mat}`], ['색', S.fin], ['크기', `가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm`],
     ['문·칸', m ? `문 ${structText(m).doors}개${structText(m).mids ? ` · 칸막이 ${structText(m).mids}개` : ''}` : ''],
     ['안쪽 칸 (약)', bays().map((x, i) => `칸 ${i + 1}: ${(x.w / 10).toFixed(0)} × ${(x.d / 10).toFixed(0)} × ${(x.h / 10).toFixed(0)}cm`).join(' / ')],
-    ['선반', shelfText()], ['구멍 막기', plugText()], ['올릴 수조', S.tanks.length ? S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}cm`).join(', ') : '알려 주세요 (   ×   ×   cm)'],
+    ['선반', shelfText()], ['구멍 막기', plugText()], ['안에 넣을 것', itemsText()], ['올릴 수조', S.tanks.length ? S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}cm`).join(', ') : '알려 주세요 (   ×   ×   cm)'],
     ['요청', [reqText(), req].filter(Boolean).join(' / ') || '없음']];
   const money = !P ? [['가격', '상담']] : [['본품 할인가', `${won(P.base.sale)} (정가 ${won(P.base.price)}, ${P.off}%)`],
     ...[['사이즈 조절 (추가상품)', P.sizeD], ['선반 (추가상품)', P.shelfD]].filter(x => x[1]).map(([n, v]) => [n, `${v > 0 ? '+' : '−'}${won(Math.abs(v))}`]),
@@ -1311,7 +1362,6 @@ async function consult(k) {
   if (k && LK[k]) window.open(LK[k], '_blank', 'noopener');
 }
 for (const [k, id] of [['W', 'w'], ['D', 'd'], ['H', 'h']]) $('#r' + id).oninput = e => { S[k] = +e.target.value; draw(); };
-[['fw', 0], ['fd', 1], ['fh', 2]].forEach(([id, i]) => $('#' + id).oninput = e => { const v = parseFloat(e.target.value); if (v > 0) { S.fit[i] = v; S.filter = null; fitDirty = true; draw(); } });
 $('#back').onclick = () => { S.step = Math.max(0, S.step - 1); stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); };
 $('#next').onclick = () => {
   if (S.step < STEPS.length - 1) { S.step++; stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); if (innerWidth <= 900) window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
