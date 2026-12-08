@@ -323,6 +323,8 @@
       <div class="sec-h">안쪽 선반 <span style="color:var(--sub);font-weight:600;font-size:13px">· 1개 10,000원, 최대 2개</span></div>
       <div class="chips" id="o-shelf" style="margin-bottom:14px"></div>
       <div class="shelfsz" id="shelfsz"></div>
+      <div class="sec-h">구멍 막기 <span style="color:var(--sub);font-weight:600;font-size:13px">· 누른 판은 구멍 없이</span></div>
+      <div class="chips" id="o-plug" style="margin-bottom:14px"></div>
       <div class="sec-h">수조 올려 보기 <span style="color:var(--sub);font-weight:600;font-size:13px">· 그림에서 끌어 원하는 자리에</span></div>
       <div class="chips" id="o-tankpre" style="margin-bottom:12px"></div>
       <div class="tankin"><label>가로 cm<input type="number" id="tw" value="30" min="10" max="200" inputmode="decimal"></label><label>세로 cm<input type="number" id="td" value="30" min="10" max="100" inputmode="decimal"></label><label>높이 cm<input type="number" id="th" value="30" min="10" max="100" inputmode="decimal"></label><button id="t-add">올리기</button></div>
@@ -436,7 +438,8 @@ const PRESETS = [['3030', 300, 300], ['4530', 450, 300], ['4545', 450, 450], ['6
 // 외부여과기 크기: 업체별 공개 규격(에하임·플루발·테트라·오아제)을 묶은 대표값 [id, 이름, 가로, 깊이, 높이(cm), 호스 mm]
 const FSIZE = [['small', '소형 (19×19×37cm)', 19, 19, 37, '12/16'], ['large', '대형 (24×24×45cm)', 24, 24, 45, '16/22']];
 const filterOf = id => FSIZE.find(f => f[0] === id);
-const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, stature: 173, filter: 'small', hose: true, fit: [19, 19, 37], shelf: '0', pip: null, tanks: [] };
+const PLUGS = [['back', '뒷판'], ['left', '왼쪽 옆판'], ['right', '오른쪽 옆판']], plugText = () => PLUGS.filter(([k]) => S.plug[k]).map(x => x[1]).join(', ') || '없음 (모두 뚫림)';
+const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, stature: 173, plug: { back: false, left: false, right: false }, filter: 'small', hose: true, fit: [19, 19, 37], shelf: '0', pip: null, tanks: [] };
 const BEST = { line: 'mono', fin: '화이트', W: 600, D: 450 };      // 사용자: 판매 자료가 생기기 전까진 % 없이 BEST 만
 const isBest = () => S.line === BEST.line && S.fin === BEST.fin && S.W === BEST.W && S.D === BEST.D && S.H === 750;
 // 선반: 칸 1개 → 0 · 1 · 2개 / 칸 2개(900~1200, 가운데 칸막이) → 0 · 좌측 · 우측 · 양쪽
@@ -554,13 +557,17 @@ function buildModel() {
   const M = mats(), t = m.t;
   for (const p of m.inst) {
     const sh = new THREE.Shape(p.o.map(q => new THREE.Vector2(q[0], q[1])));
-    p.h.forEach(h => sh.holes.push(new THREE.Path(h.map(q => new THREE.Vector2(q[0], q[1])))));
+    const bigHole = h => { const x = h.map(q => q[0]), y = h.map(q => q[1]); return Math.max(...x) - Math.min(...x) > 25 && Math.max(...y) - Math.min(...y) > 25; };
+    const atX = () => { const R0 = p.R; return p.o.reduce((a, q) => a + R0[0] * q[0] + R0[1] * q[1] + p.T[0], 0) / p.o.length; };
+    const plugged = (p.r === '뒷판' && S.plug.back) || (p.r === '측판' && S.plug[atX() < 0 ? 'left' : 'right']);
+    const useH = plugged ? p.h.filter(h => !bigHole(h)) : p.h;
+    useH.forEach(h => sh.holes.push(new THREE.Path(h.map(q => new THREE.Vector2(q[0], q[1])))));
     let g; try { g = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 6 }); }
     catch (e) { sh.holes = []; g = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }); }      // 구멍 모양이 이상하면 구멍 없이
     const R = p.R, mx = new THREE.Matrix4().set(R[0], R[1], R[2], p.T[0], R[3], R[4], R[5], p.T[1], R[6], R[7], R[8], p.T[2], 0, 0, 0, 1);
     g.applyMatrix4(mx); g.computeBoundingBox();
     const mesh = new THREE.Mesh(g, M); mesh.castShadow = mesh.receiveShadow = true;
-    const holes0 = p.r === '뒷판' ? p.h.map(h => new THREE.Box3().setFromPoints(h.map(q => new THREE.Vector3(q[0], q[1], 0).applyMatrix4(mx)))).filter(b => b.max.x - b.min.x > 25 && b.max.y - b.min.y > 25) : [];      // 호스가 지나갈 만한 큰 구멍만
+    const holes0 = p.r === '뒷판' ? useH.map(h => new THREE.Box3().setFromPoints(h.map(q => new THREE.Vector3(q[0], q[1], 0).applyMatrix4(mx)))).filter(b => b.max.x - b.min.x > 25 && b.max.y - b.min.y > 25) : [];      // 호스가 지나갈 만한 큰 구멍만
     parts.push({ mesh, role: p.r, orig: g.attributes.position.array.slice(), bb0: g.boundingBox.clone(), holes0 });
     root.add(mesh);
   }
@@ -748,7 +755,8 @@ function showFit() {
   fitMesh = filterShape(p.ww, h, p.dd, 0, pick ? 0x3d6b57 : 0xd4351c);
   fitMesh.position.set(p.x + p.ww / 2, b.y0, p.z + p.dd / 2); root.add(fitMesh);
   hoseInfo = null; const hr = $('#hose-res'); hr.hidden = true;
-  if (S.hose && pick) drawHoses(fitMesh, b, h, f, hr, cm);
+  if (S.hose && pick && S.plug.back) { hr.hidden = false; hr.innerHTML = '<b>호스 연결</b><br>⚠ 뒷판 구멍을 막아 호스가 나갈 곳이 없습니다. 외부여과기를 쓰시면 뒷판은 막지 마세요.'; }
+  else if (S.hose && pick) drawHoses(fitMesh, b, h, f, hr, cm);
 }
 
 // 치수선
@@ -851,7 +859,7 @@ function placePeople() {      // 왼쪽에 사이펀 작업 중인 사람, 오�
   buildSiphon();
   const k = S.stature * 10 / MAN_H; sitMan.scale.setScalar(k); sitMan.position.set(Math.max(geoBox.max.x, workTank().x + workTank().w / 2) + 720 * k, 0, (geoBox.min.z + geoBox.max.z) / 2);
 }
-function showPeople() { return S.people && view !== 'inside' && S.step !== 3; }
+function showPeople() { return S.people && !['inside', 'back', 'lside', 'rside'].includes(view) && S.step !== 3; }      // 판을 볼 때는 가리지 않게 사람을 숨김
 
 // ---------- 내 키·어항에 맞는 높이인지 (일반 인체 비율: 팔꿈치 0.63 · 어깨 0.82 · 앉은 눈높이 0.69 × 키) ----------
 function ergoOf(stature, cabH, tankH) {
@@ -920,7 +928,7 @@ function setView(v, instant) {
     const left = (standMan.position.x - 420) / 1000, right = (sitMan.position.x + 330) / 1000, tall = Math.max(H, S.stature / 100 + 0.15);
     c.set((left + right) / 2, tall * (mob ? 0.22 : 0.43), 0); r = Math.max((right - left) * (mob ? 1.2 : 0.72), tall * 1.05) * (mob ? 5.1 : 3.0);      // 휴대폰은 아래 막대에 다리가 가리지 않게 작게·위로
   }
-  const dir = { front: [0, 0.12, 1], angle: [0.75, 0.42, 1], side: [1, 0.15, 0.08], top: [0.001, 1, 0.3], inside: [0.15, 0.25, 1] }[v];
+  const dir = { front: [0, 0.12, 1], angle: [0.75, 0.42, 1], side: [1, 0.15, 0.08], rside: [1, 0.2, 0.25], lside: [-1, 0.2, 0.25], back: [0.25, 0.2, -1], top: [0.001, 1, 0.3], inside: [0.15, 0.25, 1] }[v];
   const to = new THREE.Vector3(...dir).normalize().multiplyScalar(v === 'inside' && !mob ? r * 0.8 : r).add(c);
   if (v === 'inside' && !S.door) toggleDoor(true);
   if (instant) { cam.position.copy(to); ctl.target.copy(c); return; }
@@ -991,6 +999,8 @@ function draw() {
   } else ch.hidden = true;
   const mb = multiBay(S.W), SH = mb ? [['0', '없음'], ['L', '좌측 칸 1개'], ['R', '우측 칸 1개'], ['B', '양쪽 2개']] : [['0', '없음'], ['1', '1개'], ['2', '2개']];
   $('#o-shelf').innerHTML = SH.map(([k, n]) => `<button class="chip${S.shelf === k ? ' on' : ''}" data-k="${k}">${n}${SHELF_N[k] ? ` +${(SHELF_N[k] * SHELF_FEE / 10000)}만` : ''}</button>`).join('');
+  $('#o-plug').innerHTML = PLUGS.map(([k, n]) => `<button class="chip${S.plug[k] ? ' on' : ''}" data-k="${k}">${n} 막기</button>`).join('');
+  $('#o-plug').querySelectorAll('.chip').forEach(b => b.onclick = () => { const k = b.dataset.k; S.plug[k] = !S.plug[k]; lastKey = ''; draw(); setView({ back: 'back', left: 'lside', right: 'rside' }[k]); });      // 바꾼 판이 보이게 돌려 줌
   $('#o-shelf').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.shelf = b.dataset.k; fitDirty = true; if (SHELF_N[S.shelf]) { toggleDoor(true); } draw(); });
   if (!SHELF_N[S.shelf]) $('#shelfsz').textContent = '';
   drawTankUI();
@@ -1013,7 +1023,7 @@ function draw() {
   $('#b-spec').textContent = `${L.mat} · ${S.fin} · ${S.W / 10}×${S.D / 10}×${S.H / 10}cm${P && P.shelfN ? ` · 선반 ${P.shelfN}` : ''}`;
   $('#b-price').innerHTML = P ? `<span class="off">${P.off}%</span><s>${won(P.price)}</s><b>${won(P.sale)}</b><small>${P.std ? '할인가' : '맞춤 예상가'} · 배송비 ${won(P.ship)}</small>` : '';
   const rows = [['라인', `${L.name} (${L.mat})`], ['크기', `가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm`], ['색', S.fin],
-    ['구조', m ? `문 ${structText(m).doors}개${structText(m).mids ? ` · 칸막이 ${structText(m).mids}개` : ''}` : ''], ['선반', shelfText()], ['올릴 수조', S.tanks.length ? S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ') + ' cm' : '없음'], ['구분', P ? (P.std ? '표준 크기' : `맞춤 크기 (${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})`) : ''],
+    ['구조', m ? `문 ${structText(m).doors}개${structText(m).mids ? ` · 칸막이 ${structText(m).mids}개` : ''}` : ''], ['선반', shelfText()], ['구멍 막기', plugText()], ['올릴 수조', S.tanks.length ? S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ') + ' cm' : '없음'], ['구분', P ? (P.std ? '표준 크기' : `맞춤 크기 (${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})`) : ''],
     ['정가', P ? won(P.price) : ''], ['가격', P ? `${won(P.sale)} (${P.off}% 할인${P.std ? '' : ' · 예상가'})` : '상담'], ['배송비', P ? won(P.ship) : '']];
   $('#sum').innerHTML = rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
   const links = [['kakao', '카카오톡 채널로 상담하기'], ['talk', '네이버 톡톡으로 상담하기']].filter(([k]) => LK[k]);
@@ -1060,7 +1070,7 @@ function openMat() {
 function closeMat() { $('#mat').hidden = true; document.body.style.overflow = ''; }
 function summaryText() {
   const L = LINES[S.line], P = PRICES ? priceOf() : null, req = $('#req').value.trim();
-  return `[아카인 쇼룸 상담 요청]\n${L.name} ${codeOf()} (${L.mat})\n크기: 가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm${P && !P.std ? ` (맞춤, ${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})` : ''}\n색: ${S.fin}\n선반: ${shelfText()}\n${P ? `가격: ${won(P.sale)} (정가 ${won(P.price)}, ${P.off}% 할인${P.std ? '' : ' · 맞춤 예상가'}) · 배송비 ${won(P.ship)}\n` : ''}넣을 물건: ${S.fit.join(' × ')} cm\n${S.tanks.length ? `올릴 수조: ${S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ')} cm (위치는 구성 보기 그림)\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`;
+  return `[아카인 쇼룸 상담 요청]\n${L.name} ${codeOf()} (${L.mat})\n크기: 가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm${P && !P.std ? ` (맞춤, ${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})` : ''}\n색: ${S.fin}\n선반: ${shelfText()}\n구멍 막기: ${plugText()}\n${P ? `가격: ${won(P.sale)} (정가 ${won(P.price)}, ${P.off}% 할인${P.std ? '' : ' · 맞춤 예상가'}) · 배송비 ${won(P.ship)}\n` : ''}넣을 물건: ${S.fit.join(' × ')} cm\n${S.tanks.length ? `올릴 수조: ${S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ')} cm (위치는 구성 보기 그림)\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`;
 }
 async function consult(k) {
   const txt = summaryText(); let ok = false;
