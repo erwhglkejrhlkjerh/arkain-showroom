@@ -510,7 +510,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e4dc, 0.35));
 const PHOTO = {};
 for (const [k, f] of [['walnut', 'walnut'], ['merbau', 'merbau'], ['rubber', 'rubber'], ['floor', 'floor']]) new THREE.TextureLoader().load(`img/tex/${f}.jpg`, t => {
   t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 8; PHOTO[k] = t;
-  if (k === 'floor') { t.repeat.set(20, 20); floor.material.map = t; floor.material.color.set(0xffffff); floor.material.needsUpdate = true; } else { t.repeat.set(1 / 600, 1 / 600); lastMat = ''; lastKey = ''; }
+  if (k === 'floor') { t.repeat.set(20, 20); floor.material.map = t; floor.material.color.set(0xffffff); floor.material.needsUpdate = true; } else { t.repeat.set(1 / 600, 1 / 600); for (const key in matCache) delete matCache[key]; lastMat = ''; lastKey = ''; }
 });
 const wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 5), new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.95 })); wall.position.set(0, 2.5, -0.6); wall.receiveShadow = true; scene.add(wall);
 const contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 12, 64, 64, 64); r.addColorStop(0, 'rgba(30,22,14,.55)'); r.addColorStop(0.55, 'rgba(30,22,14,.28)'); r.addColorStop(1, 'rgba(30,22,14,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })() }));
@@ -554,13 +554,15 @@ function mats() {
   const L = LINES[S.line], f = L.fins.find(x => x.k === S.fin) || L.fins[0], key = S.line + f.k;
   if (matCache[key]) return matCache[key];
   const map = f.tex ? photo(f.tex, f.c) : null;
+  const TONE = { walnut: [0.62, 0.76, 0.92], merbau: [0.72, 0.98, 1.1], rubber: [0.74, 0.76, 0.8] };      // 실제 제품 사진 색에 맞춘 보정값
+  const tone = new THREE.Color(1, 1, 1); if (PHOTO[f.tex]) tone.setRGB(...TONE[f.tex]);
   if (S.line === 'mono') {
-    const face = new THREE.MeshPhysicalMaterial({ color: map ? 0xc9bfb8 : f.c, map, roughness: 1, roughnessMap: noiseTex(), clearcoat: 0.12, clearcoatRoughness: 0.35, specularIntensity: 0.6 });
+    const face = new THREE.MeshPhysicalMaterial({ color: map ? tone : f.c, map, roughness: 1, roughnessMap: noiseTex(), clearcoat: 0.12, clearcoatRoughness: 0.35, specularIntensity: 0.6 });
     const edge = new THREE.MeshStandardMaterial({ map: plyTex(f.c, L.t), roughness: 0.8 });
     return (matCache[key] = [face, edge]);
   }
-  const face = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map, roughness: 0.62, clearcoat: 0.08, clearcoatRoughness: 0.5 });
-  const edge = new THREE.MeshStandardMaterial({ color: new THREE.Color(f.c).multiplyScalar(0.72), map: photo(f.tex, f.c), roughness: 0.7 });
+  const face = new THREE.MeshPhysicalMaterial({ color: tone, map, roughness: 0.68, clearcoat: 0.04, clearcoatRoughness: 0.6, specularIntensity: 0.5 });
+  const edge = new THREE.MeshStandardMaterial({ color: PHOTO[f.tex] ? tone.clone().multiplyScalar(0.78) : new THREE.Color(f.c).multiplyScalar(0.72), map: photo(f.tex, f.c), roughness: 0.75 });
   return (matCache[key] = [face, edge]);
 }
 
@@ -607,6 +609,22 @@ const cur = { W: S.W, D: S.D, H: S.H };
 function remapC(v, L0, L1, m) { const u = v + L0 / 2; const r = u < m ? u : u > L0 - m ? u + (L1 - L0) : m + (u - m) * (L1 - 2 * m) / (L0 - 2 * m); return r - L1 / 2; }
 function remapY(v, L0, L1) { const lo = 130, hi = 140; return v < lo ? v : v > L0 - hi ? v + (L1 - L0) : lo + (v - lo) * (L1 - lo - hi) / (L0 - lo - hi); }
 let geoBox = null;
+// 나뭇결 방향: 문·옆판·뒷판은 세로결, 상판·바닥판은 가로(폭 방향), 에이프런·가로 보강대는 가로 (실제 제품 기준)
+function grainUV(q) {
+  const g = q.mesh.geometry, p = g.attributes.position.array, uv = g.attributes.uv, flat = /에이프런|^보강대|사이부품/.test(q.role);
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), n = new THREE.Vector3();
+  const groups = g.groups.filter(x => x.materialIndex === 0 || S.line === 'pure');      // 모노의 옆면(자작합판 겹)은 그대로
+  for (const gr of groups) for (let i = gr.start; i + 2 < gr.start + gr.count; i += 3) {
+    A.fromArray(p, i * 3); B.fromArray(p, i * 3 + 3); C.fromArray(p, i * 3 + 6); n.subVectors(C, B).cross(A.clone().sub(B));
+    const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
+    [A, B, C].forEach((v, k) => {      // u = 결이 흐르는 방향
+      if (ay >= ax && ay >= az) uv.setXY(i + k, v.x, v.z);
+      else if (az >= ax) uv.setXY(i + k, flat ? v.x : v.y, flat ? v.y : v.x);
+      else uv.setXY(i + k, flat ? v.z : v.y, flat ? v.y : v.z);
+    });
+  }
+  uv.needsUpdate = true;
+}
 function applySize(snap) {
   if (!curBase) return;
   const b = baseOf(cur.W, cur.D), ext = curBase.ext, W0 = ext[0], H0 = ext[1], D0 = ext[2];
@@ -621,7 +639,7 @@ function applySize(snap) {
       a.array[i + 2] = sz_ != null ? o[i + 2] + sz_ : fz(o[i + 2]);
     }
     q.holes = q.holes0.map(h => new THREE.Box3(new THREE.Vector3(fx(h.min.x), fy(h.min.y), 0), new THREE.Vector3(fx(h.max.x), fy(h.max.y), 0)));
-    a.needsUpdate = true; q.mesh.geometry.computeBoundingBox(); q.mesh.geometry.computeBoundingSphere();
+    a.needsUpdate = true; q.mesh.geometry.computeBoundingBox(); q.mesh.geometry.computeBoundingSphere(); grainUV(q);
   }
   for (const dp of doorPiv) {      // 경첩 축 다시 맞춤
     const b2 = dp.d.mesh.geometry.boundingBox, hx = dp.left ? b2.min.x : b2.max.x, hz = b2.max.z;
