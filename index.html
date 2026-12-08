@@ -625,6 +625,25 @@ function grainUV(q) {
   }
   uv.needsUpdate = true;
 }
+// ARKAIN 로고: 실제 제품처럼 앞면 위 띠(에이프런) 오른쪽 위에 검정 입체 글자 (가로 65mm)
+const logoG = new THREE.Group();
+new THREE.TextureLoader().load('img/logo.png', t => {
+  const im = t.image, w = 65, h = w * im.height / im.width, c = document.createElement('canvas'); c.width = im.width * 4; c.height = im.height * 4;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height);
+  for (let i = 0; i < d.data.length; i += 4) { const a = d.data[i + 3] / 255, lum = (d.data[i] + d.data[i + 1] + d.data[i + 2]) / 765; d.data[i + 3] = Math.round(255 * a * (1 - lum)) > 90 ? 255 : 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = 14; }      // 글자만 남기고 바탕은 투명
+  g.putImageData(d, 0, 0);
+  const M = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, alphaTest: 0.4 });
+  for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), M); m.position.z = i * 0.6; logoG.add(m); }      // 3D 프린터 글자 두께(약 2.4mm)
+  placeLogo();
+});
+function placeLogo() {
+  if (!geoBox) return;
+  const aprons = parts.filter(q => /에이프런/.test(q.role)).map(BB).sort((a, b) => (b.max.y - a.max.y) || (b.max.z - a.max.z));
+  logoG.visible = !!aprons.length; if (!aprons.length) return;
+  const top = aprons.filter(a => a.max.y > aprons[0].max.y - 5).sort((a, b) => b.max.z - a.max.z)[0], band = top.max.y - top.min.y;
+  if (logoG.parent !== root) root.add(logoG);
+  logoG.position.set(geoBox.max.x - 24 - 65 / 2, top.max.y - Math.max(14, band * 0.36), top.max.z + 0.8);
+}
 function applySize(snap) {
   if (!curBase) return;
   const b = baseOf(cur.W, cur.D), ext = curBase.ext, W0 = ext[0], H0 = ext[1], D0 = ext[2];
@@ -647,6 +666,7 @@ function applySize(snap) {
     dp.d.mesh.position.set(-hx, 0, -hz); dp.att.forEach(a => a.mesh.position.set(-hx, 0, -hz));
   }
   geoBox = new THREE.Box3(); parts.forEach(q => geoBox.union(q.mesh.geometry.boundingBox));
+  placeLogo();
   sun.shadow.camera.updateProjectionMatrix();
 }
 
