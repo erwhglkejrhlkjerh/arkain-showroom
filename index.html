@@ -96,9 +96,10 @@
   .od-who { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; } .od-who input { min-width: 0; box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border: 1.5px solid #d6d3cc; border-radius: 10px; font: inherit; font-size: 16px; }
   .od-agree { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; line-height: 1.5; margin-bottom: 8px; word-break: keep-all; } .od-agree input { margin-top: 2px; flex: none; width: 16px; height: 16px; }
   .od-go.wait { opacity: .45; }
+  .od-anyway { display: block; margin-top: 8px; text-align: center; border: 1.5px solid #03c75a; color: #028a3f; font-weight: 900; border-radius: 10px; padding: 11px; text-decoration: none; background: #fff; }
   .od-q { background: #fff3b0; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
   .od-memo { display: flex; gap: 8px; align-items: center; background: var(--bg); border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 700; margin-bottom: 8px; } .od-memo span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .od-memo button { flex: none; border: 0; border-radius: 999px; background: #fff; font: inherit; font-weight: 800; padding: 6px 12px; cursor: pointer; }
-  .od-go { display: block; text-align: center; background: #03c75a; color: #fff; font-weight: 900; border-radius: 12px; padding: 14px; text-decoration: none; margin-bottom: 4px; }
+  .od-go { display: block; width: 100%; border: 0; cursor: pointer; font: inherit; text-align: center; background: #03c75a; color: #fff; font-weight: 900; border-radius: 12px; padding: 14px; text-decoration: none; margin-bottom: 4px; }
   .order small { display: block; color: var(--sub); font-size: 11.5px; margin-bottom: 6px; } .od-no { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 6px; }
   .note { position: absolute; top: 16px; left: 16px; max-width: 360px; font-size: 12px; color: var(--sub); line-height: 1.5; background: rgba(255,255,255,.75); padding: 8px 12px; border-radius: 10px; backdrop-filter: blur(8px); }
   .bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 12px; align-items: center; background: linear-gradient(transparent, rgba(244,244,242,.95) 40%); }
@@ -170,7 +171,7 @@
   .photo div { font-size: 13px; color: var(--sub); line-height: 1.5; } .photo b { color: var(--ink); display: block; font-size: 14px; }
   .foot { position: fixed; right: 0; bottom: 0; width: 440px; padding: 14px 32px 20px; background: linear-gradient(transparent, #fff 28%); display: flex; gap: 10px; z-index: 10; }
   .btn { flex: 1; height: 54px; border-radius: 999px; border: 0; font-size: 16px; font-weight: 800; cursor: pointer; }
-  .btn.pri { background: var(--blue); color: #fff; } .btn.pri:hover { background: #004f93; }
+  .btn.pri { background: var(--blue); color: #fff; } .btn.pri:hover { background: #004f93; } .btn.pri.buy, .btn.pri.buy:hover { background: #03c75a; }
   .btn.sec { background: var(--bg); flex: 0 0 100px; }
   .btn[hidden] { display: none; }
   .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 700; z-index: 30; opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -458,8 +459,9 @@
     .foot .bar { flex: 1 0 100%; flex-wrap: nowrap !important; display: flex; align-items: center; gap: 10px; background: none; box-shadow: none; border: 0; padding: 0; width: auto; }
     .foot .bar .nm { flex: 1 1 0; min-width: 130px; } .foot .bar .nm b { font-size: 14px; display: block; } .foot .bar .nm small { font-size: 11px; color: var(--sub); word-break: keep-all; }
     .foot .bar .pr { flex: 0 1 auto; display: block; text-align: right; max-width: 60%; }
-    .foot .bar .pr b { display: block; font-size: 22px; font-weight: 900; line-height: 1.2; } .foot .bar .pr s { font-size: 12px; color: var(--sub); } .foot .bar .pr small { display: block; font-size: 10.5px; color: var(--sub); line-height: 1.4; word-break: keep-all; }
-    .foot .bar .badge, .foot .bar .best { font-size: 9.5px; padding: 1px 5px; } .foot .bar.add .pr small s { font-size: 10.5px; }
+    .foot .bar .pr b { display: block; font-size: 22px; font-weight: 900; line-height: 1.2; } .foot .bar .pr s { font-size: 12px; color: var(--sub); } .foot .bar .pr small { display: block; font-size: 12px; color: var(--sub); line-height: 1.4; word-break: keep-all; }
+    .foot .bar .badge, .foot .bar .best { font-size: 11px; padding: 1px 5px; } .foot .bar.add .pr small s { font-size: 12px; }
+    .order .od-go { display: none; }      /* 휴대폰은 아래 고정 단추가 주문 단추 */
     aside { padding-bottom: 150px; } .foot .bar.add .nm, .foot .bar.add .pr { flex-basis: auto; }
   }
 </style>
@@ -478,6 +480,7 @@
     <div style="--i:4"><button class="i-go" id="i-go">쇼룸 구경가기 <span>→</span></button></div>
   </div>
 </div>
+<script>try { if (/^#(mono|pure)-/.test(decodeURIComponent(location.hash))) document.getElementById('intro').classList.add('out'); } catch (e) { }</script>
 <header><button class="logo" id="logo" title="처음 화면으로"><img class="wm-logo" src="img/logo.png" alt="ARKAIN"></button><nav><button class="on" data-tab="room">수조 가구 쇼룸</button><button data-tab="best">월간 베스트</button></nav><span class="sp"></span><div class="ad" id="ad" aria-label="광고"></div></header>
 <section class="mb" id="mb" hidden>
   <div class="ex" id="mb-ex"></div>
@@ -559,7 +562,7 @@
     </div>
 
     <div class="step" data-s="4">
-      <h2>이대로 상담받으세요.</h2><p class="lead">버튼을 누르면 구성이 복사되고 상담 창이 열립니다. <b>붙여 넣기만 하세요.</b></p>
+      <h2 id="s4-h">이대로 상담받으세요.</h2><p class="lead" id="s4-l">버튼을 누르면 구성이 복사되고 상담 창이 열립니다. <b>붙여 넣기만 하세요.</b></p>
       <div class="sum" id="sum"></div>
       <div class="sec-h">자주 하시는 요청 <span style="color:var(--sub);font-weight:600;font-size:13px">· 해당하는 것만 눌러 주세요</span></div>
       <div id="o-reqs"></div>
@@ -705,25 +708,55 @@ const SAVE_URL = 'https://csjaahxrllmfdcjhjqxd.supabase.co/rest/v1/rpc/showroom_
 const BUYER = { name: '', phone: '', agree: false };
 const buyerOk = () => BUYER.name.trim().length >= 2 && /^01[016789][0-9]{7,8}$/.test(BUYER.phone.replace(/[^0-9]/g, '')) && BUYER.agree;
 async function sendConfig(cfg) {
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 8000);      // 8초 안에 답이 없으면 실패로 봄
   try {
-    const r = await fetch(SAVE_URL, { method: 'POST', keepalive: true, headers: { apikey: SAVE_KEY, Authorization: 'Bearer ' + SAVE_KEY, 'Content-Type': 'application/json' },
+    const r = await fetch(SAVE_URL, { method: 'POST', keepalive: true, signal: ac.signal, headers: { apikey: SAVE_KEY, Authorization: 'Bearer ' + SAVE_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_name: BUYER.name.trim(), p_phone: BUYER.phone, p_config: cfg, p_summary: summaryText().slice(0, 2000) }) });
     return r.ok && (await r.json()) === true;
-  } catch (e) { return false; }
+  } catch (e) { return false; } finally { clearTimeout(timer); }
 }
-// 스토어에서 바로 주문: 표준은 그 상품으로, 맞춤은 기준 상품 + 담을 추가상품 + 배송 메시지까지 알려 줌
+// 스토어에서 바로 주문: 표준은 그 상품으로, 맞춤은 기준 상품 + 담을 추가상품까지 알려 줌
+// ORDER = 지금 구성으로 스토어 주문이 되면 { url, cfg }, 안 되면(줄인 크기 · 선반 추가구성이 없는 상품) null → 상담이 앞에 옴
+let ORDER = null, orderBusy = false, orderFail = false;
+function orderOf(P) {
+  const b = P && P.base, id = b && STORE_ID[`${S.line}|${S.fin}|${b.W}|${b.D}`];
+  const shrink = P && Object.values(P.st).some(v => v < 0), shelfNo = P && P.shelfN && !SHELF_ADD.has(id);
+  if (!id || shrink || shelfNo) return null;
+  const adds = [['가로', P.st.W], ['세로', P.st.D], ['높이', P.st.H]].filter(x => x[1] > 0), sizeQty = adds.reduce((n, x) => n + x[1], 0) * 3;      // 5cm 당 3개
+  return { url: 'https://smartstore.naver.com/arkain/products/' + id, adds, sizeQty,
+           cfg: { line: S.line, fin: S.fin, base: `${b.W / 10}x${b.D / 10}`, W: S.W / 10, D: S.D / 10, H: S.H / 10, sizeQty, shelfN: P.shelfN } };
+}
+// 누른 순간에 새 창을 먼저 열고(저장 뒤에 열면 팝업 차단), 저장이 되면 그 창을 스토어로 보냄. 저장이 안 되면 창을 닫고 이 화면에 안내
+function goOrder() {
+  if (!ORDER || orderBusy) return;
+  const box = $('#order');
+  if (!buyerOk()) {
+    toast('이름·휴대전화 번호를 적고 동의에 체크해 주세요.'); box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const el = BUYER.name.trim().length < 2 ? $('#od-name') : !/^01[016789][0-9]{7,8}$/.test(BUYER.phone.replace(/[^0-9]/g, '')) ? $('#od-phone') : null; if (el) el.focus({ preventScroll: true });
+    return;
+  }
+  const url = ORDER.url, w = window.open('', '_blank');
+  if (w) try { w.opener = null; w.document.title = '아카인 → 네이버 스토어'; w.document.body.textContent = '고르신 구성을 저장하고 스토어로 이동합니다…'; } catch (e) { }
+  orderBusy = true; orderFail = false; draw();
+  sendConfig(ORDER.cfg).then(ok => {
+    orderBusy = false; orderFail = !ok;
+    if (ok) { if (w && !w.closed) w.location.replace(url); else location.href = url; }      // 새 창이 막힌 곳(앱 안 브라우저)은 이 창에서 이동
+    else if (w) w.close();
+    draw();
+    if (!ok) { const f = box.querySelector('.od-fail'); if (f) f.scrollIntoView({ block: 'center' }); toast('구성 저장이 안 됐어요. 다시 눌러 주세요.'); }
+  });
+}
 function renderOrder(P) {
   if (document.activeElement && /^od-(name|phone)$/.test(document.activeElement.id)) return;      // 적는 중에는 다시 그리지 않음
   const box = $('#order'), b = P && P.base, id = b && STORE_ID[`${S.line}|${S.fin}|${b.W}|${b.D}`];
   const head = '<div class="sec-h">🛒 네이버 스토어에서 바로 주문</div>';
   const shrink = P && Object.values(P.st).some(v => v < 0);
   const shelfNo = P && P.shelfN && !SHELF_ADD.has(id);
-  if (!id || shrink || shelfNo) {
+  if (!ORDER) {
     box.innerHTML = head + `<div class="od-no">${shelfNo ? '선반을 추가한 구성은' : shrink ? '표준보다 줄이는 크기는' : '이 구성은'} 상담 후 주문할 수 있어요. 아래 상담 버튼을 눌러 주세요.</div>`;
     return;
   }
-  const url = 'https://smartstore.naver.com/arkain/products/' + id, name = `${LINES[S.line].name} ${S.fin} ${b.W / 10}×${b.D / 10}cm`;
-  const adds = [['가로', P.st.W], ['세로', P.st.D], ['높이', P.st.H]].filter(x => x[1] > 0), sizeQty = adds.reduce((n, x) => n + x[1], 0) * 3;      // 5cm 당 3개
+  const name = `${LINES[S.line].name} ${S.fin} ${b.W / 10}×${b.D / 10}cm`, { adds, sizeQty } = ORDER;
   const steps = [`아래 두 칸 적고 <b>「스토어에서 주문하기」</b> → <b>${name}</b> 상품`].concat(
     adds.length ? [`추가구성에서 <b>「[사이즈조절] 5cm 당 15000원(3개)」</b> 선택 후 수량 <b class="od-q">${sizeQty}개</b><br><small>${adds.map(x => `${x[0]} +${x[1] * 5}cm`).join(' · ')} = ${won(sizeQty * 5000)}</small>`] : [],
     P.shelfN ? [`추가구성에서 <b>「선반 추가」</b> 수량 <b class="od-q">${P.shelfN}개</b>`] : [],
@@ -731,16 +764,13 @@ function renderOrder(P) {
   box.innerHTML = head + `<ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol>` +
     `<div class="od-who"><input id="od-name" type="text" autocomplete="name" maxlength="30" placeholder="주문자 이름" aria-label="주문자 이름" value="${escH(BUYER.name)}"><input id="od-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="휴대전화 번호" aria-label="휴대전화 번호" value="${escH(BUYER.phone)}"></div>` +
     `<label class="od-agree"><input id="od-agree" type="checkbox"${BUYER.agree ? ' checked' : ''}><span>주문 확인을 위해 이름·전화번호·고른 구성을 아카인에 저장하는 데 동의합니다 (30일 뒤 삭제)</span></label>` +
-    `<a class="od-go" href="${url}" target="_blank" rel="noopener">스토어에서 주문하기 →</a><div class="od-no od-fail" hidden>구성 저장이 안 됐어요. 아래 상담 버튼으로 구성을 보내 주세요.</div>` +
+    `<button type="button" class="od-go">${orderBusy ? '구성 저장 중…' : '스토어에서 주문하기 →'}</button><div class="od-no od-fail"${orderFail ? '' : ' hidden'}>구성 저장이 안 됐어요. 한 번 더 눌러 보시고, 계속 안 되면 아래 버튼으로 주문하신 뒤 상담 버튼으로 구성을 보내 주세요.<a class="od-anyway" href="${ORDER.url}" target="_blank" rel="noopener">그래도 스토어에서 주문하기 →</a></div>` +
     `<small>${adds.length || P.shelfN ? '추가구성은 스토어 화면에서 직접 골라 주세요(자동 선택은 안 됩니다). ' : ''}스토어의 현재 가격·할인이 우선합니다.</small>`;
   const go = box.querySelector('.od-go'), state = () => { go.classList.toggle('wait', !buyerOk()); go.setAttribute('aria-disabled', !buyerOk()); };
   box.querySelector('#od-name').oninput = e => { BUYER.name = e.target.value; state(); };
   box.querySelector('#od-phone').oninput = e => { BUYER.phone = e.target.value; state(); };
   box.querySelector('#od-agree').onchange = e => { BUYER.agree = e.target.checked; state(); };
-  go.onclick = e => {
-    if (!buyerOk()) { e.preventDefault(); toast('이름·휴대전화 번호를 적고 동의에 체크해 주세요.'); return; }
-    sendConfig({ line: S.line, fin: S.fin, base: `${b.W / 10}x${b.D / 10}`, W: S.W / 10, D: S.D / 10, H: S.H / 10, sizeQty, shelfN: P.shelfN }).then(ok => { const f = box.querySelector('.od-fail'); if (f) f.hidden = ok; });
-  };
+  go.onclick = goOrder;
   state();
 }
 function renderItems() {
@@ -790,14 +820,31 @@ const LK = window.ARKAIN_LINKS || {};
 
 // 주소에 구성을 담아 공유 (#mono-600-450-750-화이트)
 function readHash() {
-  const p = decodeURIComponent(location.hash.slice(1)).split('-'); if (p.length < 5 || !LINES[p[0]]) return;
+  const [head, ...ext] = decodeURIComponent(location.hash.slice(1)).split('/'), p = head.split('-'); if (p.length < 5 || !LINES[p[0]]) return false;
   S.line = p[0]; S.W = clamp(+p[1], 300, 1200); S.D = clamp(+p[2], 300, 450); S.H = clamp(+p[3], 750, 900);
   S.fin = LINES[S.line].fins.some(f => f.k === p[4]) ? p[4] : LINES[S.line].fins[0].k;
   if (p[5] in SHELF_N) S.shelf = p[5];
+  const num = (v, a, b) => Math.min(b, Math.max(a, +v || a));
+  for (const e of ext) {      // 구멍 막기(p=) · 올릴 수조와 자리(t=) · 안에 넣을 것(i=)
+    const k = e.slice(0, 2), list = e.slice(2).split(',').filter(Boolean);
+    if (k === 'p=') list.forEach(n => { if (n === 'left' || n === 'right') S.plug[n] = true; else S.plug.hole[n.slice(0, 12)] = true; });
+    if (k === 't=') S.tanks = list.map(x => x.match(/^(\d+)x(\d+)x(\d+)@(-?\d+)x(-?\d+)$/)).filter(Boolean).slice(0, 4).map(m => ({ w: num(m[1], 100, 2000), d: num(m[2], 100, 1000), h: num(m[3], 100, 1000), x: +m[4], z: +m[5] }));
+    if (k === 'i=') S.items = list.map(x => x.match(/^(\w+):([\d.]+)x([\d.]+)x([\d.]+)$/)).filter(m => m && KINDS.some(q => q[0] === m[1])).slice(0, 6).map(m => {
+      const it = itemOf(m[1]), sz = { w: num(m[2], 1, 200), d: num(m[3], 1, 200), h: num(m[4], 1, 200) };
+      if (it.type === 'filter' && (sz.w !== it.w || sz.d !== it.d || sz.h !== it.h)) it.name = '여과기';
+      return Object.assign(it, sz); });
+  }
+  return true;
 }
 const multiBay = W => W > 750;      // 9045 · 1245 = 가운데 칸막이로 칸 2개
 function fixShelf() { const m = multiBay(S.W); if (m && (S.shelf === '1' || S.shelf === '2')) S.shelf = S.shelf === '2' ? 'B' : 'L'; if (!m && /[LRB]/.test(S.shelf)) S.shelf = S.shelf === 'B' ? '2' : '1'; }
-const hashStr = () => encodeURIComponent([S.line, S.W, S.D, S.H, S.fin, S.shelf].join('-'));
+const hashStr = () => {
+  const plug = Object.keys(S.plug.hole).filter(n => S.plug.hole[n]).concat(['left', 'right'].filter(k => S.plug[k])), items = S.items.map(x => `${x.kind}:${x.w}x${x.d}x${x.h}`).join(',');
+  return encodeURIComponent([S.line, S.W, S.D, S.H, S.fin, S.shelf].join('-') + (plug.length ? '/p=' + plug.join(',') : '')
+    + (S.tanks.length ? '/t=' + S.tanks.map(t => `${t.w}x${t.d}x${t.h}@${Math.round(t.x)}x${Math.round(t.z)}`).join(',') : '') + (items === 'fs:19x19x37' ? '' : '/i=' + items));
+};
+// 새로고침해도 단계·요청이 남게 (이 창에서만, 이름·전화번호는 남기지 않음)
+const keepUi = () => { try { sessionStorage.setItem('sr_ui', JSON.stringify({ h: hashStr(), step: S.step, reqs: S.reqs, reqVal: S.reqVal, req: $('#req').value })); } catch (e) { } };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, Math.round((v || a) / 10) * 10));
 const shareUrl = () => location.origin + location.pathname + '#' + hashStr();
 
@@ -1571,10 +1618,13 @@ function draw() {
   fixShelf();
   const L = LINES[S.line], P = PRICES ? priceOf() : null, base = baseOf(S.W, S.D), m = MODELS[(S.line === 'mono' ? 'mono_' : 'pure_') + base[0]];
   const BEST_T = '<span class="best">BEST</span>';
+  ORDER = P ? orderOf(P) : null;
   document.querySelectorAll('.step').forEach(s => s.classList.toggle('on', +s.dataset.s === S.step));
   $('.hero').hidden = S.step > 0;      // 첫 단계만 소개 글
   document.querySelectorAll('#bar button').forEach((b, i) => b.classList.toggle('on', i <= S.step));
-  $('#stepno').textContent = `${S.step + 1} / ${STEPS.length} · ${STEPS[S.step]}`;
+  $('#stepno').textContent = `${S.step + 1} / ${STEPS.length} · ${S.step === 4 && ORDER ? '주문' : STEPS[S.step]}`;
+  $('#s4-h').textContent = ORDER ? '이대로 주문하세요.' : '이대로 상담받으세요.';
+  $('#s4-l').innerHTML = ORDER ? '이름·전화번호만 적으면 고르신 구성이 네이버 주문에 그대로 붙습니다. <b>궁금한 점은 아래 상담 버튼으로.</b>' : '버튼을 누르면 구성이 복사되고 상담 창이 열립니다. <b>붙여 넣기만 하세요.</b>';
   const cheapest = k => { const l = (PRICES && PRICES.lines[k]) || {}; const all = Object.values(l).flat(); return all.length ? Math.min(...all.map(x => x.sale)) : 0; };
   opt($('#o-line'), Object.entries(LINES).map(([k, v]) => ({ k, n: `${v.name} · ${v.mat}${k === BEST.line ? BEST_T : ''}`, d: v.desc, dp: PRICES ? won(cheapest(k)) + '부터' : '', on: k === S.line })), x => {
     S.line = x.k; if (!LINES[x.k].fins.some(f => f.k === S.fin)) S.fin = LINES[x.k].fins[0].k; });
@@ -1608,11 +1658,12 @@ function draw() {
   if (!SHELF_N[S.shelf]) $('#shelfsz').textContent = '';
   drawTankUI();
   // 색
-  $('#fin-lead').textContent = `${L.name} 라인의 색입니다. 고르면 왼쪽 그림이 바로 바뀝니다.`;
+  const nar = narrowNow(), pipTip = nar ? '' : ' 왼쪽 위 <b>단면 확대</b>를 보세요.';      // 휴대폰은 그림이 위에 있고 단면 단추가 없음
+  $('#fin-lead').textContent = `${L.name} 라인의 색입니다. 고르면 ${nar ? '위' : '왼쪽'} 그림이 바로 바뀝니다.`;
   opt($('#o-fin'), L.fins.map(f => { const keep = S.fin; S.fin = f.k; const q = PRICES ? priceOf() : null; S.fin = keep;
     return { ...f, n: f.k + (S.line === BEST.line && f.k === BEST.fin ? BEST_T : ''), d: L.mat, on: f.k === S.fin, dp: q && P ? (q.sale === P.sale ? '' : (q.sale > P.sale ? '+' : '−') + won(Math.abs(q.sale - P.sale))) : '' }; }), x => { S.fin = x.k; });
-  $('#fin-info').innerHTML = S.line === 'mono' ? `<b>겉은 HPL, 속은 자작합판.</b> 판 옆면에 자작합판 겹이 보입니다. 왼쪽 위 <b>단면 확대</b>를 보세요. <button class="linkbtn" data-mat>소재 비교 →</button>`
-    : `<b>원목 쪽을 이어 붙인 집성판.</b> 쪽마다 결과 색이 조금씩 다릅니다. 왼쪽 위 <b>단면 확대</b>를 보세요. <button class="linkbtn" data-mat>소재 비교 →</button>`;
+  $('#fin-info').innerHTML = S.line === 'mono' ? `<b>겉은 HPL, 속은 자작합판.</b> 판 옆면에 자작합판 겹이 보입니다.${pipTip} <button class="linkbtn" data-mat>소재 비교 →</button>`
+    : `<b>원목 쪽을 이어 붙인 집성판.</b> 쪽마다 결과 색이 조금씩 다릅니다.${pipTip} <button class="linkbtn" data-mat>소재 비교 →</button>`;
   $('#fin-info [data-mat]').onclick = openMat;
   drawPip();
   // 안쪽 공간
@@ -1644,9 +1695,11 @@ function draw() {
     + (links.length ? '' : '<p class="small">상담 연결 주소를 준비 중입니다. 구성을 복사해 아카인 채널로 보내 주세요.</p>');
   $('#ctas').querySelectorAll('.cta').forEach(b => b.onclick = () => consult(b.dataset.k));
   $('#back').hidden = S.step === 0;
-  $('#next').textContent = S.step === STEPS.length - 1 ? (links.length ? (LK.kakao ? '카카오톡으로 상담하기' : '톡톡으로 상담하기') : '구성 복사하기') : '다음';
+  const last = S.step === STEPS.length - 1;
+  $('#next').textContent = !last ? '다음' : ORDER ? (orderBusy ? '구성 저장 중…' : '스토어에서 주문하기') : (links.length ? (LK.kakao ? '카카오톡으로 상담하기' : '톡톡으로 상담하기') : '구성 복사하기');
   drawPage();
-  history.replaceState(null, '', '#' + hashStr());
+  $('#next').classList.toggle('buy', last && !!ORDER && $('#next').textContent !== '다음');
+  history.replaceState(null, '', '#' + hashStr()); keepUi();
 }
 function shelfText() { const n = SHELF_N[S.shelf] || 0; if (!n) return '없음'; const w = { '1': '1개', '2': '2개 (한 칸에 위아래)', L: '좌측 칸 1개', R: '우측 칸 1개', B: '양쪽 칸 1개씩 (2개)' }[S.shelf]; return `${w} · +${won(n * SHELF_FEE)}`; }
 // 단면 확대: 고른 색으로 판의 층을 크게 그림 (그림 — 실제 층 수 · 두께 비율과 다를 수 있음)
@@ -1739,6 +1792,7 @@ function openSheet() {
   el.scrollTop = 0;
 }
 $('#sheet-open').onclick = openSheet;
+$('#req').addEventListener('input', keepUi);
 const typingEl = e => e && (e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && /^(text|number)$/.test(e.type)));
 document.addEventListener('focusin', e => { if (innerWidth <= 900 && typingEl(e.target)) { document.body.classList.add('typing'); setTimeout(() => e.target.scrollIntoView({ block: 'center' }), 250); } });
 document.addEventListener('focusout', () => setTimeout(() => { if (!typingEl(document.activeElement)) document.body.classList.remove('typing'); }, 150));
@@ -1757,6 +1811,7 @@ $('#back').onclick = () => {
 $('#next').onclick = () => {
   if (narrowNow() && S.page < pagesOf(S.step) - 1) { S.page++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (S.step < STEPS.length - 1) { S.step++; stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); if (innerWidth <= 900) window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (ORDER) { goOrder(); return; }
   const links = ['kakao', 'talk'].filter(k => LK[k]); consult(links[0] || '');
 };
 $('#t-door').onclick = () => toggleDoor();
@@ -1817,7 +1872,11 @@ function endIntro() {
   draw(); setView('angle', true); resize();
 }
 $('#i-go').onclick = endIntro;
-startIntro();
+const LINKED = readHash();      // 구성 주소(공유 · 새로고침)로 들어옴 → 환영 화면 없이 그 구성으로
+if (LINKED) {
+  $('#intro').classList.add('out'); S.step = 4;      // 공유받은 구성은 요약이 보이는 마지막 단계부터
+  try { const u = JSON.parse(sessionStorage.getItem('sr_ui') || 'null'); if (u && u.h === hashStr()) { S.step = Math.min(4, Math.max(0, u.step | 0)); S.reqs = reqItems().map(x => x[0]).filter(n => (u.reqs || []).includes(n)); S.reqVal = Object.assign({}, u.reqVal); $('#req').value = String(u.req || '').slice(0, 500); } } catch (e) { }
+} else startIntro();
 
 
 // ---------- v0.4 수조 올려 보기: 크기를 넣어 상판 위에 놓고, 그림에서 끌어 옮김 (예: 9045 에 30큐브 2개) ----------
@@ -1863,7 +1922,7 @@ function drawTankUI() {
   $('#o-tankpre').querySelectorAll('.chip').forEach(b => b.onclick = () => { const p = TANKPRE[+b.dataset.i]; addTank(p[1], p[2], p[3]); });
   const b = geoBox ? topBox() : null, tw = b ? b.max.x - b.min.x : 0, td = b ? b.max.z - b.min.z : 0;
   $('#tanks').innerHTML = S.tanks.map((t, i) => `<div><span>수조 ${i + 1} · ${t.w / 10}×${t.d / 10}×${t.h / 10}cm${b && (t.w > tw + 1 || t.d > td + 1) ? ' <span class="warn">상판보다 큽니다</span>' : ''}</span><button data-r="${i}">↻ 돌리기</button><button data-x="${i}">빼기</button></div>`).join('')
-    + (S.tanks.length ? `<p class="small" style="margin:2px 0 0">왼쪽 그림에서 수조를 끌어 옮겨 보세요. 상판 크기: ${(tw / 10).toFixed(1)} × ${(td / 10).toFixed(1)}cm</p>` : '');
+    + (S.tanks.length ? `<p class="small" style="margin:2px 0 0">${narrowNow() ? '위' : '왼쪽'} 그림에서 수조를 끌어 옮겨 보세요. 상판 크기: ${(tw / 10).toFixed(1)} × ${(td / 10).toFixed(1)}cm</p>` : '');
   $('#tanks').querySelectorAll('[data-x]').forEach(x => x.onclick = () => { S.tanks.splice(+x.dataset.x, 1); buildTanks(); drawDims(); draw(); setView(view); });
   $('#tanks').querySelectorAll('[data-r]').forEach(x => x.onclick = () => { const t = S.tanks[+x.dataset.r]; [t.w, t.d] = [t.d, t.w]; buildTanks(); syncTanks(); draw(); });
 }
@@ -1918,6 +1977,7 @@ addEventListener('pointerup', e => {
   if (drag) {
     const g = drag.item, did = drag.moved; drag = null; ctl.enabled = true; renderer.domElement.style.cursor = '';
     if (g) { const it = S.items[g.userData.item]; if (it && did) Object.assign(it, { x: g.position.x, z: g.position.z, ww: g.userData.size[0], dd: g.userData.size[1] }); showFit(); drawDims(); }
+    else { history.replaceState(null, '', '#' + hashStr()); keepUi(); }      // 수조를 옮긴 자리를 주소에
     down = null; return;
   }
   if (!down || e.target !== renderer.domElement || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }      // 돌리기(끌기)였으면 무시
@@ -1989,12 +2049,12 @@ fetch('best.json?v=5').then(r => r.json()).then(j => { BESTDATA = j; if (!$('#mb
 drawAds();
 
 window.__sr = { showFit: () => showFit(), S, cam, ctl, INTRO, endIntro, bays: () => bays(), parts: () => parts.map(q => ({ r: q.role, b: q.mesh.geometry.boundingBox })) };      // 점검용
-readHash();
+buildTanks();
 cam.position.set(2, 1.4, 3); ctl.target.set(0, 0.35, 0);
 resize(); draw();
 Promise.all([fetch('models_public.json?v=1').then(r => r.json()), fetch('prices.json?v=5').then(r => r.json())]).then(([m, p]) => {
   MODELS = m; PRICES = p; $('#loading').remove(); lastKey = ''; loop(); draw();
-  requestAnimationFrame(() => setView('angle', true));
+  requestAnimationFrame(() => { setView('angle', true); if (LINKED) stepDoor(); });
 }).catch(e => { console.error(e); const l = $('#loading'); if (l) l.textContent = '불러오지 못했습니다. 새로고침해 주세요.'; });
 </script>
 </body>
