@@ -404,6 +404,9 @@
     #stage .ergo { bottom: 168px; max-height: calc(100% - 250px); }
   }
   @media (max-width: 900px) { .bottom .bar .pr b { font-size: 23px; line-height: 1.2; } .bottom .bar .pr s { font-size: 12px; } }
+  /* v3.13 요즘 주문 현황 */
+  .proof { display: grid; gap: 5px; margin: 0 0 16px; padding: 12px 14px; border-radius: 14px; background: #fff6ec; border: 1px solid #f6d3a6; font-size: 13.5px; line-height: 1.45; word-break: keep-all; } .proof[hidden] { display: none; } .proof b { color: #c2410c; font-weight: 900; }
+  @media (max-width: 900px) { .proof { font-size: 12.5px; padding: 10px 12px; margin-bottom: 12px; } }
 </style>
 <script src="config.js?v=5"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
@@ -447,6 +450,7 @@
     </div>
   </section>
   <aside id="aside">
+    <div class="proof" id="proof" hidden></div>
     <div class="hero">
       <h1>수조 가구가<br>필요하신가요?</h1>
       <p><b>크기, 색, 가격, 안쪽 공간까지.</b><br>아카인은 모든 정보를 보여 드립니다.<br>편하게 둘러보고, 마음에 들면 바로 물어보세요.</p>
@@ -642,6 +646,24 @@ const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;'
 // (아래 키는 공개용(anon) 키. 이 키로 쇼룸이 할 수 있는 것은 showroom_submit 저장뿐이며 저장 내용은 조회할 수 없음)
 const SAVE_URL = 'https://csjaahxrllmfdcjhjqxd.supabase.co/rest/v1/rpc/showroom_submit', SAVE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzamFhaHhybGxtZmRjamhqcXhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NDI2MjgsImV4cCI6MjA5NDQxODYyOH0.p7o_qZXWPIozPmiJv9s1q0JUcPLyFmxyevzICSKdbOA';
 const BUYER = { name: '', phone: '', agree: false };
+// 요즘 주문 현황: 실제 주문·후기에서 계산해 내림한 값만 받음(적은 항목은 안 옴). 지어낸 숫자를 넣지 않는다
+const PROOF = new Map();
+function renderProof() {
+  const model = LINES[S.line].name, key = model + '|' + S.fin, v = PROOF.get(key), box = $('#proof');
+  if (v === undefined) {
+    PROOF.set(key, null);
+    fetch(SAVE_URL.replace('showroom_submit', 'showroom_stats'), { method: 'POST', headers: { apikey: SAVE_KEY, Authorization: 'Bearer ' + SAVE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_model: model, p_color: S.fin }) })
+      .then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { PROOF.set(key, j || {}); renderProof(); });
+  }
+  const d = PROOF.get(key) || {}, rows = [
+    d.orders30 && `🔥 최근 30일 <b>${d.orders30}건 이상</b> 주문`,
+    d.color90 && `👀 ${model} ${S.fin}, 최근 90일 <b>${d.color90}건 이상</b> 주문`,
+    d.making && `🛠 지금 <b>${d.making}건 이상</b> 제작 대기·진행 중`,
+    d.reviews && d.score && `⭐ 구매 후기 <b>${d.reviews}개 이상</b> · 평균 <b>${Number(d.score).toFixed(1)}점</b>`].filter(Boolean);
+  box.hidden = !rows.length;
+  const html = rows.map(x => `<div>${x}</div>`).join('');
+  if (box.innerHTML !== html) box.innerHTML = html;
+}
 const buyerOk = () => BUYER.name.trim().length >= 2 && /^01[016789][0-9]{7,8}$/.test(BUYER.phone.replace(/[^0-9]/g, '')) && BUYER.agree;
 async function sendConfig(cfg) {
   try {
@@ -1513,6 +1535,7 @@ function draw() {
   $('#sum').innerHTML = rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
   renderReqs();
   renderOrder(P);
+  renderProof();
   const links = [['kakao', '카카오톡 채널로 상담하기'], ['talk', '네이버 톡톡으로 상담하기']].filter(([k]) => LK[k]);
   $('#ctas').innerHTML = links.map(([k, t]) => `<button class="cta ${k}" data-k="${k}">${t}</button>`).join('') + `<button class="cta copy" data-k="">구성만 복사하기</button>`
     + (links.length ? '' : '<p class="small">상담 연결 주소를 준비 중입니다. 구성을 복사해 아카인 채널로 보내 주세요.</p>');
