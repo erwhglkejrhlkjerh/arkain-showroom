@@ -50,6 +50,7 @@
   #stage::after, .real::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: .09;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170'%3E%3Ctext x='130' y='92' text-anchor='middle' font-family='Arial,sans-serif' font-size='26' font-weight='800' letter-spacing='6' fill='%23000' transform='rotate(-24 130 85)'%3EARKAIN%3C/text%3E%3C/svg%3E"); }
   .real::after { opacity: .22; filter: invert(1); bottom: 56px; }
+  .sum span { white-space: nowrap; flex: none; } .rq-g { font-size: 12px; font-weight: 700; color: var(--sub); margin: 8px 0 6px; } #o-reqs .chips { margin-bottom: 4px; }
   .note { position: absolute; top: 16px; left: 16px; max-width: 300px; font-size: 12px; color: var(--sub); line-height: 1.5; background: rgba(255,255,255,.75); padding: 8px 12px; border-radius: 10px; backdrop-filter: blur(8px); }
   .bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 12px; align-items: center; background: linear-gradient(transparent, rgba(244,244,242,.95) 40%); }
   .views { display: flex; gap: 6px; background: #fff; padding: 4px; border-radius: 999px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
@@ -365,8 +366,10 @@
     <div class="step" data-s="4">
       <h2>이대로 상담받으세요.</h2><p class="lead">버튼을 누르면 구성이 복사되고 상담 창이 열립니다. <b>붙여 넣기만 하세요.</b></p>
       <div class="sum" id="sum"></div>
-      <div class="sec-h">추가 요청사항 <span style="color:var(--sub);font-weight:600;font-size:13px">· 선택</span></div>
-      <textarea class="req" id="req" maxlength="500" placeholder="예) 수조 무게 약 150kg 입니다 · 뒷판에 전선 구멍이 필요해요 · 설치 날짜 문의"></textarea>
+      <div class="sec-h">자주 하시는 요청 <span style="color:var(--sub);font-weight:600;font-size:13px">· 해당하는 것만 눌러 주세요</span></div>
+      <div id="o-reqs"></div>
+      <div class="sec-h">더 하실 말씀 <span style="color:var(--sub);font-weight:600;font-size:13px">· 선택</span></div>
+      <textarea class="req" id="req" maxlength="500" placeholder="예) 받고 싶은 날짜 · 수조 무게 · 설치 장소"></textarea>
       <div class="ctas" id="ctas"></div>
       <p class="small">맞춤 크기 가격은 예상가이며 상담 때 확정됩니다. 표준 크기 가격은 스마트스토어 판매가(할인가) 기준입니다. 3D 그림은 크기와 색을 이해하기 위한 것으로 실제 모습과 다릅니다.</p>
     </div>
@@ -448,6 +451,13 @@ const PRESETS = [['3030', 300, 300], ['4530', 450, 300], ['4545', 450, 450], ['6
 // 외부여과기 크기: 업체별 공개 규격(에하임·플루발·테트라·오아제)을 묶은 대표값 [id, 이름, 가로, 깊이, 높이(cm), 호스 mm]
 const FSIZE = [['small', '소형 (19×19×37cm)', 19, 19, 37, '12/16'], ['large', '대형 (24×24×45cm)', 24, 24, 45, '16/22']];
 const filterOf = id => FSIZE.find(f => f[0] === id);
+// 지금까지 상담·주문 요청에서 자주 나온 것 (약속이 아니라 「확인·상의해 달라」는 말로)
+const REQS = [
+  ['배송·설치', ['희망 받는 날짜가 있어요', '배송 전에 연락 주세요', '엘리베이터가 없어요(계단)', '방문 수령을 원해요']],
+  ['제작', ['전선·콘센트 구멍 상의', '조명 거치 상의', '선반 높이 상의', '문 변경 상의', '바닥이 고르지 않아요(수평)']],
+  ['확인해 주세요', ['제 수조를 올려도 되는지(무게)', '물 닿는 부분 관리 방법', '세금계산서·현금영수증 필요']]
+];
+const reqText = () => REQS.flatMap(g => g[1]).filter(n => S.reqs.includes(n)).join(', ');
 // 뒷판의 큰 구멍 하나하나에 이름을 붙임 (앞에서 볼 때 기준) → { 구멍 번호: '위 왼쪽' }
 function backHoleNames(model) {
   const p = model && model.inst.find(x => x.r === '뒷판'); if (!p) return {};
@@ -465,7 +475,7 @@ const plugText = () => {
   const back = Object.values(backHoleNames(curModel())).filter(n => S.plug.hole[n]).map(n => `뒷판 ${n} 구멍`);
   return back.concat(S.plug.left ? ['왼쪽 옆판'] : [], S.plug.right ? ['오른쪽 옆판'] : []).join(', ') || '없음 (모두 뚫림)';
 };
-const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, stature: 173, plug: { left: false, right: false, hole: {} }, filter: 'small', hose: true, fit: [19, 19, 37], shelf: '0', pip: null, tanks: [] };
+const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, stature: 173, reqs: [], plug: { left: false, right: false, hole: {} }, filter: 'small', hose: true, fit: [19, 19, 37], shelf: '0', pip: null, tanks: [] };
 const BEST = { line: 'mono', fin: '화이트', W: 600, D: 450 };      // 사용자: 판매 자료가 생기기 전까진 % 없이 BEST 만
 const isBest = () => S.line === BEST.line && S.fin === BEST.fin && S.W === BEST.W && S.D === BEST.D && S.H === 750;
 // 선반: 칸 1개 → 0 · 1 · 2개 / 칸 2개(900~1200, 가운데 칸막이) → 0 · 좌측 · 우측 · 양쪽
@@ -1116,7 +1126,10 @@ function draw() {
     ['본품 정가', P ? won(P.base.price) : ''], ['본품 할인가', P ? `${won(P.base.sale)} (${P.off}% 할인)` : '상담'],
     ...addList.map(([n, v]) => [`${n} (추가상품)`, `${v > 0 ? '+' : '−'}${won(Math.abs(v))}`]),
     ['합계', P ? `${won(P.sale)}${P.std ? '' : ' (예상가)'}` : '상담'], ['배송비', P ? won(P.ship) : '']];
+  if (reqText()) rows.splice(rows.findIndex(r => r[0] === '올릴 수조') + 1, 0, ['요청', reqText()]);
   $('#sum').innerHTML = rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+  $('#o-reqs').innerHTML = REQS.map(([g, list]) => `<div class="rq-g">${g}</div><div class="chips">${list.map(n => `<button type="button" class="chip${S.reqs.includes(n) ? ' on' : ''}" aria-pressed="${S.reqs.includes(n)}">${n}</button>`).join('')}</div>`).join('');
+  $('#o-reqs').querySelectorAll('.chip').forEach(b => b.onclick = () => { const n = b.textContent; S.reqs = S.reqs.includes(n) ? S.reqs.filter(x => x !== n) : S.reqs.concat(n); draw(); });
   const links = [['kakao', '카카오톡 채널로 상담하기'], ['talk', '네이버 톡톡으로 상담하기']].filter(([k]) => LK[k]);
   $('#ctas').innerHTML = links.map(([k, t]) => `<button class="cta ${k}" data-k="${k}">${t}</button>`).join('') + `<button class="cta copy" data-k="">구성만 복사하기</button>`
     + (links.length ? '' : '<p class="small">상담 연결 주소를 준비 중입니다. 구성을 복사해 아카인 채널로 보내 주세요.</p>');
@@ -1161,7 +1174,7 @@ function openMat() {
 function closeMat() { $('#mat').hidden = true; document.body.style.overflow = ''; }
 function summaryText() {
   const L = LINES[S.line], P = PRICES ? priceOf() : null, req = $('#req').value.trim();
-  return `[아카인 쇼룸 상담 요청]\n${L.name} ${codeOf()} (${L.mat})\n크기: 가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm${P && !P.std ? ` (맞춤, ${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})` : ''}\n색: ${S.fin}\n선반: ${shelfText()}\n구멍 막기: ${plugText()}\n${P ? `가격: 합계 ${won(P.sale)} = 본품 할인가 ${won(P.base.sale)} (정가 ${won(P.base.price)}, ${P.off}% 할인)${P.sizeD ? ` ${P.sizeD > 0 ? '+' : '−'} 사이즈 조절 ${won(Math.abs(P.sizeD))}` : ''}${P.shelfD ? ` + 선반 ${won(P.shelfD)}` : ''}${P.std ? '' : ' · 맞춤 예상가'} · 배송비 ${won(P.ship)}\n` : ''}넣을 물건: ${S.fit.join(' × ')} cm\n${S.tanks.length ? `올릴 수조: ${S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ')} cm (위치는 구성 보기 그림)\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`;
+  return `[아카인 쇼룸 상담 요청]\n${L.name} ${codeOf()} (${L.mat})\n크기: 가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm${P && !P.std ? ` (맞춤, ${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})` : ''}\n색: ${S.fin}\n선반: ${shelfText()}\n구멍 막기: ${plugText()}\n${P ? `가격: 합계 ${won(P.sale)} = 본품 할인가 ${won(P.base.sale)} (정가 ${won(P.base.price)}, ${P.off}% 할인)${P.sizeD ? ` ${P.sizeD > 0 ? '+' : '−'} 사이즈 조절 ${won(Math.abs(P.sizeD))}` : ''}${P.shelfD ? ` + 선반 ${won(P.shelfD)}` : ''}${P.std ? '' : ' · 맞춤 예상가'} · 배송비 ${won(P.ship)}\n` : ''}넣을 물건: ${S.fit.join(' × ')} cm\n${S.tanks.length ? `올릴 수조: ${S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ')} cm (위치는 구성 보기 그림)\n` : ''}${reqText() ? `요청: ${reqText()}\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`;
 }
 async function consult(k) {
   const txt = summaryText(); let ok = false;
