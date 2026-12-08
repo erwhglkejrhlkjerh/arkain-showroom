@@ -380,7 +380,7 @@
   @media (max-width: 900px) {
     :root { --head: 112px; }
     header .ad { height: 58px; border-radius: 12px; }
-    .ad > div img { max-width: 30%; min-width: 58px; }
+    .ad > div img { max-width: 34%; min-width: 58px; }
     .ad .ad-t { padding: 0 8px 6px; gap: 0; justify-content: center; } .ad .ad-t b { font-size: 13px; line-height: 1.3; } .ad .ad-t small, .ad .tagad { display: none; }
     .ad em { width: 28px; height: 28px; } .ad em::after { font-size: 14px; }
     .ad-dots { bottom: 4px; gap: 4px; } .ad-dots button { width: 5px; height: 5px; } .ad-dots button.on { width: 12px; }
@@ -1000,7 +1000,7 @@ function showFit() {
   if (!geoBox) return;
   const B = bays(), r = $('#fit-res'), cm = v => (v / 10).toFixed(1), hr = $('#hose-res'); hr.hidden = true;
   if (!B.length) { r.className = 'res no'; r.innerHTML = '<b>안쪽 칸을 찾지 못했습니다.</b>'; return; }
-  $('#bays').innerHTML = '<b>안쪽 공간</b> (문 안쪽 기준)' + B.map((x, i) => `<br>칸 ${i + 1} — 가로 ${cm(x.w)} · 깊이 ${cm(x.d)} · 높이 ${cm(x.h)}cm${x.hFront > x.h + 5 ? ` (가장 높은 곳 ${cm(x.hFront)}cm)` : ''}`).join('');
+  $('#bays').innerHTML = `🚪 ${doorGapText()}<br>` + '<b>안쪽 공간</b> (문 안쪽 기준)' + B.map((x, i) => `<br>칸 ${i + 1} — 가로 ${cm(x.w)} · 깊이 ${cm(x.d)} · 높이 ${cm(x.h)}cm${x.hFront > x.h + 5 ? ` (가장 높은 곳 ${cm(x.hFront)}cm)` : ''}`).join('');
   // 큰 것부터 / 키 큰 것부터 두 가지로 놓아 보고 더 많이 들어가는 쪽
   const tries = [(a, c) => c.w * c.d - a.w * a.d, (a, c) => c.h - a.h].map(f => packItems(B, S.items.slice().sort(f)));
   const placed = tries[1].size > tries[0].size ? tries[1] : tries[0];
@@ -1171,6 +1171,9 @@ function drawErgo() {
   const ask = out.querySelector('.eg-ask'); if (ask) ask.onclick = () => { S.step = STEPS.length - 1; stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); };
 }
 
+// 바닥에서 문 아래까지 (mm) — 아이 매트를 깔아도 문이 열리는지 보는 값
+const doorGap = () => { const d = parts.filter(q => q.role === '문').map(q => BB(q).min.y); return d.length ? Math.max(0, Math.min(...d)) : null; };
+const doorGapText = () => { const g = doorGap(); return g == null ? '' : `바닥에서 문 아래까지 약 ${(g / 10).toFixed(1)}cm — 이보다 얇은 매트라면 깔아도 문이 열립니다.`; };
 function drawDims() {
   dimGroup.children.forEach(o => o.geometry.dispose()); dimGroup.clear(); labels.innerHTML = ''; dimPts = [];
   placePeople();
@@ -1183,6 +1186,7 @@ function drawDims() {
   seg(new THREE.Vector3(b.min.x, b.max.y + o + th, b.max.z), new THREE.Vector3(b.max.x, b.max.y + o + th, b.max.z), `가로 ${S.W / 10}cm`);
   seg(new THREE.Vector3(b.max.x + o, 0, b.max.z), new THREE.Vector3(b.max.x + o, b.max.y, b.max.z), `높이 ${S.H / 10}cm`);
   seg(new THREE.Vector3(b.max.x + o, b.max.y + o + th, b.min.z), new THREE.Vector3(b.max.x + o, b.max.y + o + th, b.max.z), `세로 ${S.D / 10}cm`);
+  const gap = doorGap(); if (gap != null) seg(new THREE.Vector3(b.min.x - o / 2, 0, b.max.z), new THREE.Vector3(b.min.x - o / 2, gap, b.max.z), `바닥~문 ${(gap / 10).toFixed(1)}cm`);
 }
 function placeLabels() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -1263,6 +1267,7 @@ function draw() {
   $('#o-pre').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.W = +b.dataset.w; S.D = +b.dataset.d; draw(); });
   for (const [k, id] of [['W', 'w'], ['D', 'd'], ['H', 'h']]) { $('#r' + id).value = S[k]; $('#l' + id).textContent = (S[k] / 10) + ' cm'; }
   if (m) { const st = structText(m); $('#i-struct').innerHTML = `이 폭은 <b>문 ${st.doors}개</b>${st.mids ? ` · <b>가운데 칸막이 ${st.mids}개</b>` : ''}로 만듭니다.<br><small>문 수는 폭에 맞춰 정해져 있습니다 (튼튼한 구조를 위해).</small>`; }
+  if (parts.length) $('#i-struct').insertAdjacentHTML('beforeend', `<br><b>🚪 ${doorGapText()}</b>`);
   const ch = $('#cheap');
   if (P && !P.std) {
     const parts_ = [['가로', P.st.W], ['세로', P.st.D], ['높이', P.st.H]].filter(x => x[1]).map(([n, k]) => `${n} ${k > 0 ? '+' : '−'}${won(Math.abs(k) * STEP_FEE)}`);
@@ -1395,7 +1400,7 @@ function openSheet() {
   const rows = [['제품', `${L.name} ${codeOf()} · ${L.mat}`], ['색', S.fin], ['크기', `가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm`],
     ['문·칸', m ? `문 ${structText(m).doors}개${structText(m).mids ? ` · 칸막이 ${structText(m).mids}개` : ''}` : ''],
     ['안쪽 칸 (약)', bays().map((x, i) => `칸 ${i + 1}: ${(x.w / 10).toFixed(0)} × ${(x.d / 10).toFixed(0)} × ${(x.h / 10).toFixed(0)}cm`).join(' / ')],
-    ['선반', shelfText()], ['구멍 막기', plugText()], ['안에 넣을 것', itemsText()], ['올릴 수조', S.tanks.length ? S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}cm`).join(', ') : '알려 주세요 (   ×   ×   cm)'],
+    ['선반', shelfText()], ['구멍 막기', plugText()], ['바닥~문 아래', `약 ${((doorGap() || 0) / 10).toFixed(1)}cm`], ['안에 넣을 것', itemsText()], ['올릴 수조', S.tanks.length ? S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}cm`).join(', ') : '알려 주세요 (   ×   ×   cm)'],
     ['요청', [reqText(), req].filter(Boolean).join(' / ') || '없음']];
   const money = !P ? [['가격', '상담']] : [['본품 할인가', `${won(P.base.sale)} (정가 ${won(P.base.price)}, ${P.off}%)`],
     ...[['사이즈 조절 (추가상품)', P.sizeD], ['선반 (추가상품)', P.shelfD]].filter(x => x[1]).map(([n, v]) => [n, `${v > 0 ? '+' : '−'}${won(Math.abs(v))}`]),
@@ -1579,11 +1584,11 @@ addEventListener('pointerup', e => {
 // ---------- 오른쪽 위 광고 배너 (테스트 — 문구 · 연결은 ADS 에서 바꿈) ----------
 const STORE = 'https://smartstore.naver.com/arkain/products/';
 const ADS = (window.ARKAIN_ADS || [
-  { img: 'img/ad/pure.jpg', t: '퓨어 원목 축양장', s: '2자·3자·4자 어항 받침대', cta: '스토어에서 보기', bg: '#f3e6d3', c: '#3a2613', url: STORE + '13249377200' },
-  { img: 'img/ad/mono.jpg', t: '모노 HPL 축양장 월넛', s: '물에 강한 HPL 하부장', cta: '스토어에서 보기', bg: '#241a14', c: '#fff', url: STORE + '13685192513' },
-  { img: 'img/ad/light1.jpg', t: '라이트 1단 선반 축양장', s: '작은 어항·사육장에', cta: '스토어에서 보기', bg: '#e8efe6', c: '#1f3b22', url: STORE + '12843621780' },
-  { img: 'img/ad/light2.jpg', t: '라이트 2단 선반 축양장', s: '위아래 두 단으로', cta: '스토어에서 보기', bg: '#cfcac6', c: '#111', url: STORE + '13685196354' },
-  { img: 'img/ad/cube.jpg', t: '조명 큐브 스탠드', s: '베타·소형 어항', cta: '스토어에서 보기', bg: '#dfe8d8', c: '#22331c', url: STORE + '13765557095' },
+  { img: 'img/ad/wide_pure.jpg', t: '퓨어 원목 축양장', s: '2자·3자·4자 어항 받침대', cta: '스토어에서 보기', bg: '#f3e6d3', c: '#3a2613', url: STORE + '13249377200' },
+  { img: 'img/ad/wide_mono.jpg', t: '모노 HPL 축양장 월넛', s: '물에 강한 HPL 하부장', cta: '스토어에서 보기', bg: '#241a14', c: '#fff', url: STORE + '13685192513' },
+  { img: 'img/ad/wide_light1.jpg', t: '라이트 1단 선반 축양장', s: '작은 어항·사육장에', cta: '스토어에서 보기', bg: '#e8efe6', c: '#1f3b22', url: STORE + '12843621780' },
+  { img: 'img/ad/wide_light2.jpg', t: '라이트 2단 선반 축양장', s: '위아래 두 단으로', cta: '스토어에서 보기', bg: '#cfcac6', c: '#111', url: STORE + '13685196354' },
+  { img: 'img/ad/wide_cube.jpg', t: '조명 큐브 스탠드', s: '베타·소형 어항', cta: '스토어에서 보기', bg: '#dfe8d8', c: '#22331c', url: STORE + '13765557095' },
   { img: 'img/intro/3.webp', t: '원하는 크기로 맞춤 제작', s: '5cm 마다 15,000원', cta: '크기 바꿔 보기', bg: '#0058a3', c: '#fff', step: 1 },
   { img: 'img/intro/2.webp', t: '이달의 월간 베스트', s: '많이 팔린 가구', cta: '보러 가기', bg: '#ffdb00', c: '#111', tab: 'best' },
 ]);
