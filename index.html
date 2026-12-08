@@ -20,7 +20,6 @@
   .ad { position: relative; height: 48px; width: 640px; max-width: 52vw; overflow: hidden; border-radius: 999px; cursor: pointer; flex: 0 0 auto; margin: 0 auto; box-shadow: 0 4px 16px rgba(0,0,0,.18); transition: transform .15s; }
   .ad:hover { transform: scale(1.02); } .ad em { margin-left: auto; flex: none; font-style: normal; font-size: 13px; font-weight: 900; background: #fff; color: #111; border: 1px solid rgba(0,0,0,.12); border-radius: 999px; padding: 6px 14px; animation: adNudge 1.8s ease-in-out infinite; }
   @keyframes adNudge { 0%, 100% { transform: none; } 50% { transform: translateX(-4px); } } @media (prefers-reduced-motion: reduce) { .ad em { animation: none; } }
-  @media (min-width: 1200px) { header .ad { position: absolute; left: 50%; margin-left: -320px; } header .ad:hover { transform: scale(1.02); } }
   .wm-logo { display: block; height: 30px; width: auto; }
   /* 한글은 단어 중간에서 줄바꿈하지 않음 (긴 영문·주소만 필요할 때 끊음) */
   body, body * { word-break: keep-all; overflow-wrap: break-word; }
@@ -292,6 +291,40 @@
     aside { border-left: 0; padding: 22px 18px 130px; overflow: visible; }
     .hero h1 { font-size: 27px; } h2 { font-size: 23px; }
     .foot { width: 100%; padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); }
+  }
+  /* ===== 휴대폰: 그림이 가려지지 않게 (2026-12-08 모바일 검수) ===== */
+  @media (max-width: 900px) {
+    #stage { height: 58vh; min-height: 380px; }
+    .tools { top: 6px; left: 6px; right: 6px; flex-direction: row; justify-content: center; gap: 5px; }
+    .tools button { padding: 0 9px; height: 32px; font-size: 11.5px; white-space: nowrap; text-align: center; }
+    .note { display: none !important; }      /* 안내 글은 상담 단계 아래에 있음 */
+    .labels span { font-size: 10px; padding: 1px 5px; border-radius: 5px; }
+    .pip { top: 44px; left: 8px; width: 150px; } .pip .win { height: 96px; } .pip .pl { display: none; } .pip .ph { font-size: 11px; padding: 5px 8px; }
+    .bottom { padding: 4px 8px 8px; gap: 6px; }
+    .vrow { gap: 6px; } .views { gap: 2px; padding: 3px; } .views button { padding: 6px 9px; font-size: 12px; }
+    .bar { padding: 8px 12px; }
+    .bar .pr .off { font-size: 11px; }
+  }
+  @media (max-width: 360px) { .tools button { padding: 0 6px; font-size: 11px; } .views button { padding: 6px 7px; } }
+  /* ===== 큰 광고 배너: 상단 메뉴 아래 한 줄 (사진 + 글 + 버튼), 그림은 그만큼 작게 ===== */
+  :root { --head: 184px; }
+  header { flex-wrap: wrap; align-content: flex-start; padding-top: 8px; row-gap: 8px; }
+  header .ad { order: 9; flex: 0 0 100%; width: 100%; max-width: none; height: 118px; margin: 0; border-radius: 18px; transform: none; }
+  header .ad:hover { transform: none; filter: brightness(1.03); }
+  .ad > div { padding: 0; gap: 0; } .ad > div img { height: 100%; width: clamp(210px, 20vw, 340px); object-fit: cover; flex: none; background: #fff; }
+  .ad .ad-t { display: flex; flex-direction: column; gap: 4px; padding: 0 22px; min-width: 0; align-items: flex-start; }
+  .ad .ad-t b { font-size: 26px; line-height: 1.25; white-space: normal; } .ad .ad-t small { font-size: 15px; display: block; white-space: normal; opacity: .85; }
+  .ad em { margin-right: 22px; font-size: 15px; padding: 10px 20px; }
+  .ad-dots { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); display: flex; gap: 6px; z-index: 2; }
+  .ad-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(127,127,127,.55); cursor: pointer; } .ad-dots button.on { width: 20px; background: #fff; box-shadow: 0 0 3px rgba(0,0,0,.5); }
+  @media (max-height: 940px) and (min-width: 901px) { .tools { flex-direction: row; } .ergo { max-height: calc(100% - 175px); bottom: 108px; } }
+  @media (max-width: 900px) {
+    :root { --head: 148px; }
+    header { padding: 6px 10px; row-gap: 6px; }
+    header .ad { height: 92px; border-radius: 14px; }
+    .ad > div img { width: 96px; } .ad .ad-t { padding: 0 10px; gap: 2px; flex: 1; } .ad .ad-t b { font-size: 15px; } .ad .ad-t small { display: block; font-size: 11.5px; } .ad .tagad { font-size: 8px; }
+    .ad em { margin-right: 8px; font-size: 0; padding: 0; width: 34px; height: 34px; display: grid; place-items: center; } .ad em::after { content: '→'; font-size: 17px; }
+    #stage { height: 46vh; min-height: 330px; }
   }
 </style>
 <script src="config.js?v=5"></script>
@@ -1054,7 +1087,7 @@ function setView(v, instant) {
   const mob = stage.clientWidth < 600, c = new THREE.Vector3(0, H * (v === 'inside' ? 0.3 : 0.36) - (mob ? 0.06 : 0.04), 0); let r = Math.max(W * 1.05, H * 1.25, D) * (mob ? 3.9 : 3.3);      // 아래 정보 막대에 가리지 않게 제품을 조금 위로
   if (showPeople()) {      // 사람까지 한 화면에: 폭 = 선 사람 ~ 앉은 사람, 높이 = 선 키
     const left = (standMan.position.x - 420) / 1000, right = (sitMan.position.x + 330) / 1000, tall = Math.max(H, S.stature / 100 + 0.15);
-    c.set((left + right) / 2 + (stage.clientWidth >= 760 ? (right - left) * 0.12 : 0), tall * (mob ? 0.22 : 0.43), 0); r = Math.max((right - left) * (mob ? 1.2 : 0.72), tall * 1.05) * (mob ? 5.1 : 3.0);      // 휴대폰은 아래 막대에 다리가 가리지 않게 작게·위로
+    c.set((left + right) / 2 + (stage.clientWidth >= 760 ? (right - left) * 0.12 : 0), tall * (mob ? 0.3 : 0.43), 0); r = Math.max((right - left) * (mob ? 1.2 : 0.72), tall * 1.05) * (mob ? 5.1 : 3.0);      // 휴대폰은 아래 막대에 다리가 가리지 않게 작게·위로
   }
   const dir = { front: [0, 0.12, 1], angle: [0.75, 0.42, 1], side: [1, 0.15, 0.08], rside: [1, 0.2, 0.25], lside: [-1, 0.2, 0.25], back: [0.25, 0.2, -1], top: [0.001, 1, 0.3], inside: [0.15, 0.25, 1] }[v];
   const to = new THREE.Vector3(...dir).normalize().multiplyScalar(v === 'inside' && !mob ? r * 0.8 : r).add(c);
@@ -1181,7 +1214,7 @@ function draw() {
 function shelfText() { const n = SHELF_N[S.shelf] || 0; if (!n) return '없음'; const w = { '1': '1개', '2': '2개 (한 칸에 위아래)', L: '좌측 칸 1개', R: '우측 칸 1개', B: '양쪽 칸 1개씩 (2개)' }[S.shelf]; return `${w} · +${won(n * SHELF_FEE)}`; }
 // 단면 확대: 고른 색으로 판의 층을 크게 그림 (그림 — 실제 층 수 · 두께 비율과 다를 수 있음)
 function drawPip() {
-  const pip = $('#pip'), show = S.pip ?? S.step === 2;      // 색 단계에선 저절로, 그 밖은 🔍 버튼
+  const pip = $('#pip'), show = S.pip ?? (S.step === 2 && innerWidth > 900);      // PC 는 색 단계에서 저절로, 휴대폰은 그림을 가려서 🔍 버튼으로만
   pip.hidden = !show; $('#t-pip').setAttribute('aria-pressed', show);
   if (!show) return;
   const L = LINES[S.line], f = L.fins.find(x => x.k === S.fin) || L.fins[0], sw = c => `<i style="background:${c}"></i>`;
@@ -1431,18 +1464,31 @@ addEventListener('pointerup', e => {
 });
 
 // ---------- 오른쪽 위 광고 배너 (테스트 — 문구 · 연결은 ADS 에서 바꿈) ----------
+const STORE = 'https://smartstore.naver.com/arkain/products/';
 const ADS = (window.ARKAIN_ADS || [
-  { t: '오리진2 월넛 HPL 출시 예정', s: '곧 만나요', cta: '출시 문의', bg: '#111', c: '#fff', step: 4 },
-  { t: 'BEST 모노 화이트 6045', s: '가장 많이 고르는 구성 보기 →', bg: '#ffdb00', c: '#111', go: ['mono', '화이트', 600, 450] },
-  { t: '원하는 크기로 맞춤 제작', s: '5cm 마다 15,000원', bg: '#0058a3', c: '#fff', step: 1 },
-  { t: '이달의 월간 베스트', s: '많이 팔린 가구 보기 →', bg: '#e8f0f8', c: '#0058a3', tab: 'best' },
+  { img: 'img/ad/pure.jpg', t: '퓨어 원목 축양장', s: '2자·3자·4자 어항 받침대', cta: '스토어에서 보기', bg: '#f3e6d3', c: '#3a2613', url: STORE + '13249377200' },
+  { img: 'img/ad/mono.jpg', t: '모노 HPL 축양장 월넛', s: '물에 강한 HPL 하부장', cta: '스토어에서 보기', bg: '#241a14', c: '#fff', url: STORE + '13685192513' },
+  { img: 'img/ad/light1.jpg', t: '라이트 1단 선반 축양장', s: '작은 어항·사육장에', cta: '스토어에서 보기', bg: '#e8efe6', c: '#1f3b22', url: STORE + '12843621780' },
+  { img: 'img/ad/light2.jpg', t: '라이트 2단 선반 축양장', s: '위아래 두 단으로', cta: '스토어에서 보기', bg: '#cfcac6', c: '#111', url: STORE + '13685196354' },
+  { img: 'img/ad/cube.jpg', t: '조명 큐브 스탠드', s: '베타·소형 어항', cta: '스토어에서 보기', bg: '#dfe8d8', c: '#22331c', url: STORE + '13765557095' },
+  { img: 'img/intro/3.webp', t: '원하는 크기로 맞춤 제작', s: '5cm 마다 15,000원', cta: '크기 바꿔 보기', bg: '#0058a3', c: '#fff', step: 1 },
+  { img: 'img/intro/2.webp', t: '이달의 월간 베스트', s: '많이 팔린 가구', cta: '보러 가기', bg: '#ffdb00', c: '#111', tab: 'best' },
 ]);
 let adI = 0;
 function drawAds() {
-  $('#ad').innerHTML = ADS.map((a, i) => `<div data-i="${i}" style="background:${a.bg};color:${a.c}"><span class="tagad">AD</span><b>${a.t}</b><small>${(a.s || '').replace(' →', '')}</small><em>${a.cta || '보러 가기'} →</em></div>`).join('');
-  $('#ad').firstElementChild?.classList.add('on');
-  setInterval(() => { const ds = $('#ad').children, a = ds[adI % ds.length]; a.classList.remove('on'); a.classList.add('prev'); const b = ds[++adI % ds.length]; b.classList.remove('prev'); b.classList.add('on'); setTimeout(() => a.classList.remove('prev'), 700); }, 4000);
-  $('#ad').onclick = () => { const a = ADS[adI % ADS.length]; if (a.go) openConfig(a.go); else if (a.tab) setTab(a.tab); else if (a.step != null) { setTab('room'); S.step = a.step; stepDoor(); draw(); } if (a.url) window.open(a.url, '_blank', 'noopener'); };
+  const box = $('#ad');
+  box.innerHTML = ADS.map((a, i) => `<div data-i="${i}" style="background:${a.bg};color:${a.c}">${a.img ? `<img src="${a.img}" alt="">` : ''}<span class="ad-t"><span class="tagad">AD</span><b>${a.t}</b><small>${a.s || ''}</small></span><em>${a.cta || '보러 가기'} →</em></div>`).join('') +
+    `<span class="ad-dots">${ADS.map((a, i) => `<button type="button" data-d="${i}" aria-label="광고 ${i + 1}"></button>`).join('')}</span>`;
+  const slides = box.querySelectorAll(':scope > div'), dots = box.querySelectorAll('.ad-dots button');
+  const show = n => { const from = slides[adI % ADS.length]; adI = (n + ADS.length) % ADS.length; slides.forEach(d => d.classList.remove('on', 'prev')); if (from !== slides[adI]) from.classList.add('prev'); slides[adI].classList.add('on'); dots.forEach((d, i) => d.classList.toggle('on', i === adI)); };
+  show(0);
+  let timer = setInterval(() => show(adI + 1), 4500);
+  const restart = () => { clearInterval(timer); timer = setInterval(() => show(adI + 1), 4500); };
+  dots.forEach(d => d.onclick = e => { e.stopPropagation(); show(+d.dataset.d); restart(); });
+  let x0 = null;      // 휴대폰: 옆으로 밀면 넘김
+  box.ontouchstart = e => { x0 = e.touches[0].clientX; };
+  box.ontouchend = e => { const dx = x0 == null ? 0 : e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { e.preventDefault(); show(adI + (dx < 0 ? 1 : -1)); restart(); } };
+  box.onclick = () => { const a = ADS[adI % ADS.length]; if (a.url) window.open(a.url, '_blank', 'noopener'); else if (a.go) openConfig(a.go); else if (a.tab) setTab(a.tab); else if (a.step != null) { setTab('room'); S.step = a.step; stepDoor(); draw(); } };
 }
 function openConfig(go) { const [line, fin, W, D] = go; Object.assign(S, { line, fin, W, D, H: 750, step: 1 }); setTab('room'); stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); }
 
