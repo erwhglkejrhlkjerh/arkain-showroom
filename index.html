@@ -51,6 +51,16 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170'%3E%3Ctext x='130' y='92' text-anchor='middle' font-family='Arial,sans-serif' font-size='26' font-weight='800' letter-spacing='6' fill='%23000' transform='rotate(-24 130 85)'%3EARKAIN%3C/text%3E%3C/svg%3E"); }
   .real::after { opacity: .22; filter: invert(1); bottom: 56px; }
   .sum span { white-space: nowrap; flex: none; } .rq-g { font-size: 12px; font-weight: 700; color: var(--sub); margin: 8px 0 6px; } #o-reqs .chips { margin-bottom: 4px; }
+  .sheet-open { display: block; width: 100%; border: 2px solid var(--ink); background: #fff; border-radius: 12px; padding: 13px; font: inherit; font-weight: 800; cursor: pointer; margin: 12px 0; }
+  #sheet { position: fixed; inset: 0; z-index: 90; background: #e9e9e6; overflow: auto; padding: 16px; } #sheet[hidden] { display: none; }
+  .sh-bar { max-width: 780px; margin: 0 auto 10px; display: flex; gap: 8px; justify-content: flex-end; } .sh-bar button { border: 0; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; background: #fff; } .sh-bar .sh-print { background: var(--ink); color: #fff; }
+  .sh-page { max-width: 780px; margin: 0 auto; background: #fff; padding: 28px 30px; font-size: 13px; color: #111; word-break: keep-all; }
+  .sh-page .sh-head { display: flex; align-items: baseline; gap: 14px; border-bottom: 3px solid #111; padding-bottom: 8px; } .sh-page .sh-head b { letter-spacing: 4px; } .sh-page h1 { margin: 0; font-size: 22px; flex: 1; } .sh-page h2 { font-size: 15px; margin: 14px 0 4px; }
+  .sh-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; } .sh-pics figure { margin: 0; } .sh-pics img { width: 100%; display: block; border: 1px solid #ddd; } .sh-pics figcaption { text-align: center; font-size: 11px; color: #555; }
+  .sh-page table { width: 100%; border-collapse: collapse; } .sh-page th, .sh-page td { border: 1px solid #ccc; padding: 6px 9px; text-align: left; vertical-align: top; } .sh-page th { width: 150px; background: #f5f5f3; white-space: nowrap; }
+  .sh-page ul { padding-left: 16px; color: #555; font-size: 11.5px; } .sh-sign { display: flex; flex-wrap: wrap; gap: 8px 22px; border-top: 1px solid #111; padding-top: 12px; font-weight: 700; }
+  @media (max-width: 600px) { #sheet { padding: 8px; } .sh-page { padding: 16px 12px; } .sh-page th { width: 96px; white-space: normal; } .sh-pics { grid-template-columns: 1fr; } }
+  @media print { @page { size: A4; margin: 9mm; } body.sheet-on > *:not(#sheet) { display: none !important; } body.sheet-on, html { height: auto !important; overflow: visible !important; } #sheet { position: static; padding: 0; background: #fff; overflow: visible; } .sh-bar { display: none; } .sh-page { max-width: none; padding: 0; font-size: 11px; } .sh-pics { grid-template-columns: repeat(3, 1fr) !important; } .sh-page th, .sh-page td { padding: 4px 7px; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
   .note { position: absolute; top: 16px; left: 16px; max-width: 300px; font-size: 12px; color: var(--sub); line-height: 1.5; background: rgba(255,255,255,.75); padding: 8px 12px; border-radius: 10px; backdrop-filter: blur(8px); }
   .bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 12px; align-items: center; background: linear-gradient(transparent, rgba(244,244,242,.95) 40%); }
   .views { display: flex; gap: 6px; background: #fff; padding: 4px; border-radius: 999px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
@@ -370,6 +380,7 @@
       <div id="o-reqs"></div>
       <div class="sec-h">더 하실 말씀 <span style="color:var(--sub);font-weight:600;font-size:13px">· 선택</span></div>
       <textarea class="req" id="req" maxlength="500" placeholder="예) 받고 싶은 날짜 · 수조 무게 · 설치 장소"></textarea>
+      <button type="button" class="sheet-open" id="sheet-open">📄 제작 확인서 보기 (인쇄·PDF 저장)</button>
       <div class="ctas" id="ctas"></div>
       <p class="small">맞춤 크기 가격은 예상가이며 상담 때 확정됩니다. 표준 크기 가격은 스마트스토어 판매가(할인가) 기준입니다. 3D 그림은 크기와 색을 이해하기 위한 것으로 실제 모습과 다릅니다.</p>
     </div>
@@ -1176,6 +1187,56 @@ function summaryText() {
   const L = LINES[S.line], P = PRICES ? priceOf() : null, req = $('#req').value.trim();
   return `[아카인 쇼룸 상담 요청]\n${L.name} ${codeOf()} (${L.mat})\n크기: 가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm${P && !P.std ? ` (맞춤, ${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})` : ''}\n색: ${S.fin}\n선반: ${shelfText()}\n구멍 막기: ${plugText()}\n${P ? `가격: 합계 ${won(P.sale)} = 본품 할인가 ${won(P.base.sale)} (정가 ${won(P.base.price)}, ${P.off}% 할인)${P.sizeD ? ` ${P.sizeD > 0 ? '+' : '−'} 사이즈 조절 ${won(Math.abs(P.sizeD))}` : ''}${P.shelfD ? ` + 선반 ${won(P.shelfD)}` : ''}${P.std ? '' : ' · 맞춤 예상가'} · 배송비 ${won(P.ship)}\n` : ''}넣을 물건: ${S.fit.join(' × ')} cm\n${S.tanks.length ? `올릴 수조: ${S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ')} cm (위치는 구성 보기 그림)\n` : ''}${reqText() ? `요청: ${reqText()}\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`;
 }
+// ---------- 제작 확인서: 주문 전에 고객이 모양·치수·옵션을 한 장으로 확인 ----------
+function snapViews() {
+  const keep = { people: people.visible, dim: dimGroup.visible, tank: tankRoot.visible, wall: wall.visible, fit: fitMesh && fitMesh.visible, door: doorPiv.map(d => d.piv.rotation.y) };
+  people.visible = dimGroup.visible = tankRoot.visible = wall.visible = false; if (fitMesh) fitMesh.visible = false;
+  const W = (geoBox.max.x - geoBox.min.x) / 1000, H = geoBox.max.y / 1000, c = new THREE.Vector3(0, H * 0.5, 0), r = Math.max(W * 1.15, H * 1.35) * 2.5;
+  const cm2 = new THREE.PerspectiveCamera(28, 4 / 3, 0.01, 60);
+  renderer.setSize(800, 600, false);
+  const fill = new THREE.DirectionalLight(0xffffff, 0);
+  fill.position.set(-0.6, 1.5, -3); scene.add(fill);      // 뒷면 그림이 어둡지 않게 뒤에서 비추는 빛
+  const shot = (dir, open) => {
+    doorPiv.forEach(d => { d.piv.rotation.y = open ? (d.left ? -1 : 1) * Math.PI * 0.55 : 0; });
+    cm2.position.set(...dir).normalize().multiplyScalar(r).add(c); cm2.lookAt(c); fill.intensity = dir[2] < 0 ? 1.6 : 0; renderer.render(scene, cm2);
+    const out = document.createElement('canvas'); out.width = 800; out.height = 600; const g = out.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 800, 600); g.drawImage(renderer.domElement, 0, 0, 800, 600);
+    g.save(); g.globalAlpha = 0.1; g.fillStyle = '#000'; g.font = '800 30px Arial'; g.rotate(-0.42);      // 워터마크를 그림 안에 넣음(인쇄해도 남게)
+    for (let y = -80; y < 900; y += 130) for (let x = -420; x < 900; x += 240) g.fillText('ARKAIN', x, y); g.restore();
+    return out.toDataURL('image/jpeg', 0.88);
+  };
+  const shots = [['앞 (문 닫음)', shot([0.65, 0.35, 1], false)], ['안쪽 (문 열음)', shot([0.12, 0.3, 1], true)], ['뒤 (구멍)', shot([0.25, 0.25, -1], false)]];
+  doorPiv.forEach((d, i) => { d.piv.rotation.y = keep.door[i]; });
+  people.visible = keep.people; dimGroup.visible = keep.dim; tankRoot.visible = keep.tank; wall.visible = keep.wall; if (fitMesh) fitMesh.visible = keep.fit;
+  scene.remove(fill); resize();
+  return shots;
+}
+function openSheet() {
+  if (!geoBox) return;
+  const L = LINES[S.line], P = PRICES ? priceOf() : null, m = curModel(), req = $('#req').value.trim(), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const day = new Date(), date = `${day.getFullYear()}. ${day.getMonth() + 1}. ${day.getDate()}.`;
+  const rows = [['제품', `${L.name} ${codeOf()} · ${L.mat}`], ['색', S.fin], ['크기', `가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm`],
+    ['문·칸', m ? `문 ${structText(m).doors}개${structText(m).mids ? ` · 칸막이 ${structText(m).mids}개` : ''}` : ''],
+    ['안쪽 칸 (약)', bays().map((x, i) => `칸 ${i + 1}: ${(x.w / 10).toFixed(0)} × ${(x.d / 10).toFixed(0)} × ${(x.h / 10).toFixed(0)}cm`).join(' / ')],
+    ['선반', shelfText()], ['구멍 막기', plugText()], ['올릴 수조', S.tanks.length ? S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}cm`).join(', ') : '알려 주세요 (   ×   ×   cm)'],
+    ['요청', [reqText(), req].filter(Boolean).join(' / ') || '없음']];
+  const money = !P ? [['가격', '상담']] : [['본품 할인가', `${won(P.base.sale)} (정가 ${won(P.base.price)}, ${P.off}%)`],
+    ...[['사이즈 조절 (추가상품)', P.sizeD], ['선반 (추가상품)', P.shelfD]].filter(x => x[1]).map(([n, v]) => [n, `${v > 0 ? '+' : '−'}${won(Math.abs(v))}`]),
+    ['합계', `${won(P.sale)}${P.std ? '' : ' (맞춤 예상가)'}`], ['배송비', `${won(P.ship)} (지역에 따라 다를 수 있음)`]];
+  const table = list => `<table>${list.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table>`;
+  let el = $('#sheet'); if (!el) { el = document.createElement('div'); el.id = 'sheet'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="sh-bar"><button type="button" class="sh-print">🖨 인쇄 · PDF 저장</button><button type="button" class="sh-close">닫기</button></div>
+    <div class="sh-page"><div class="sh-head"><b>ARKAIN</b><h1>제작 확인서</h1><span>${date}</span></div>
+    <div class="sh-pics">${snapViews().map(([n, src]) => `<figure><img src="${src}" alt="${n}"><figcaption>${n}</figcaption></figure>`).join('')}</div>
+    ${table(rows)}<h2>금액</h2>${table(money)}
+    <ul><li>그림은 모양을 이해하기 위한 것으로 실제 색·세부와 다를 수 있습니다.</li><li>맞춤 크기와 구멍·선반 변경은 상담에서 가능 여부와 금액을 확정합니다. 최종 내용은 상담에서 확인해 주신 것이 우선합니다.</li></ul>
+    <div class="sh-sign"><span>☐ 위 크기·색·구멍·선반을 확인했습니다.</span><span>이름 ______________</span><span>날짜 ______________</span></div></div>`;
+  el.hidden = false; document.body.classList.add('sheet-on');
+  el.querySelector('.sh-print').onclick = () => window.print();
+  el.querySelector('.sh-close').onclick = () => { el.hidden = true; document.body.classList.remove('sheet-on'); };
+  el.scrollTop = 0;
+}
+$('#sheet-open').onclick = openSheet;
 async function consult(k) {
   const txt = summaryText(); let ok = false;
   try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { }
