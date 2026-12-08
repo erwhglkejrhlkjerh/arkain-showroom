@@ -626,7 +626,7 @@ const reqText = () => reqItems().filter(x => S.reqs.includes(x[0])).map(x => (S.
 const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // 구성 코드: 고객이 고른 구성을 아카인 주문관리에 저장하고 짧은 코드를 받음 → 배송 메시지에 코드만 있으면 구성 전체가 주문에 붙음
 // (아래 키는 공개용(anon) 키. 이 키로 쇼룸이 할 수 있는 것은 showroom_save 저장뿐이며 저장 내용은 조회할 수 없음)
-const SAVE_URL = 'https://abcdefghij.supabase.co/rest/v1/rpc/showroom_save', SAVE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzamFhaHhybGxtZmRjamhqcXhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NDI2MjgsImV4cCI6MjA5NDQxODYyOH0.p7o_qZXWPIozPmiJv9s1q0JUcPLyFmxyevzICSKdbOA';
+const SAVE_URL = 'https://csjaahxrllmfdcjhjqxd.supabase.co/rest/v1/rpc/showroom_save', SAVE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzamFhaHhybGxtZmRjamhqcXhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NDI2MjgsImV4cCI6MjA5NDQxODYyOH0.p7o_qZXWPIozPmiJv9s1q0JUcPLyFmxyevzICSKdbOA';
 const CODES = new Map(), ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 let codeWant = '', codeTimer = 0;
 function showroomCode(cfg, summary) {      // 저장된 코드 · '' = 저장 실패(글 전체로 대신) · null = 만드는 중
