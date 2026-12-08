@@ -34,6 +34,15 @@
   .tools { position: absolute; top: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px; }
   .tools button { border: 0; background: #fff; border-radius: 999px; padding: 9px 14px; font-size: 13px; font-weight: 700; box-shadow: 0 1px 6px rgba(0,0,0,.1); cursor: pointer; text-align: left; }
   .tools button[aria-pressed=true] { background: var(--ink); color: #fff; }
+  .ergo { position: absolute; left: 16px; bottom: 110px; width: 264px; background: rgba(255,255,255,.95); border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,.1); padding: 12px 14px; font-size: 13px; z-index: 4; }
+  .ergo[hidden] { display: none; }
+  .eg-row { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; } .eg-row b { width: 34px; flex: none; } .eg-row i { font-style: normal; color: var(--sub); }
+  .eg-row input { width: 40px; min-width: 0; border: 1px solid #ddd; border-radius: 8px; padding: 6px 4px; font: inherit; font-weight: 700; text-align: center; -moz-appearance: textfield; } .eg-row input::-webkit-inner-spin-button { display: none; }
+  .eg-row button, .eg-fix, .eg-ask { border: 0; border-radius: 999px; background: #eee; font: inherit; font-weight: 700; cursor: pointer; padding: 6px 11px; } .eg-add { margin-left: auto; white-space: nowrap; padding: 6px 9px !important; }
+  .eg-hint { font-size: 11px; color: var(--sub); margin: -2px 0 8px 38px; }
+  .eg-out { border-radius: 12px; padding: 9px 11px; line-height: 1.5; background: #fff3d6; word-break: keep-all; } .eg-out.good { background: #e5f5ea; } .eg-out.bad { background: #fde7e4; } .eg-out p { margin: 3px 0; } .eg-out small { color: var(--sub); display: block; }
+  .eg-fix, .eg-ask { display: block; width: 100%; margin-top: 8px; background: var(--ink); color: #fff; padding: 9px; }
+  aside .ergo { position: static; width: auto; box-shadow: none; border: 1px solid #eee; margin-bottom: 14px; }
   .note { position: absolute; top: 16px; left: 16px; max-width: 300px; font-size: 12px; color: var(--sub); line-height: 1.5; background: rgba(255,255,255,.75); padding: 8px 12px; border-radius: 10px; backdrop-filter: blur(8px); }
   .bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 12px; align-items: center; background: linear-gradient(transparent, rgba(244,244,242,.95) 40%); }
   .views { display: flex; gap: 6px; background: #fff; padding: 4px; border-radius: 999px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
@@ -426,7 +435,7 @@ const PRESETS = [['3030', 300, 300], ['4530', 450, 300], ['4545', 450, 450], ['6
 // 외부여과기 크기: 업체별 공개 규격(에하임·플루발·테트라·오아제)을 묶은 대표값 [id, 이름, 가로, 깊이, 높이(cm), 호스 mm]
 const FSIZE = [['small', '소형 (19×19×37cm)', 19, 19, 37, '12/16'], ['large', '대형 (24×24×45cm)', 24, 24, 45, '16/22']];
 const filterOf = id => FSIZE.find(f => f[0] === id);
-const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, filter: 'small', hose: true, fit: [19, 19, 37], shelf: '0', pip: null, tanks: [] };
+const S = { step: 0, line: 'mono', W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, stature: 173, filter: 'small', hose: true, fit: [19, 19, 37], shelf: '0', pip: null, tanks: [] };
 const BEST = { line: 'mono', fin: '화이트', W: 600, D: 450 };      // 사용자: 판매 자료가 생기기 전까진 % 없이 BEST 만
 const isBest = () => S.line === BEST.line && S.fin === BEST.fin && S.W === BEST.W && S.D === BEST.D && S.H === 750;
 // 선반: 칸 1개 → 0 · 1 · 2개 / 칸 2개(900~1200, 가운데 칸막이) → 0 · 좌측 · 우측 · 양쪽
@@ -744,64 +753,148 @@ function showFit() {
 // 치수선
 const dimGroup = new THREE.Group(); root.add(dimGroup); const labels = $('#labels'); let dimPts = [];
 // ---------- 크기 비교용 사람 (성인 남성 평균 체격: 선 키 173cm · 의자에 앉은 머리끝 135cm) ----------
-const MAN_H = 1730, SIT_H = 1350;
-const people = new THREE.Group(), standMan = new THREE.Group(), sitMan = new THREE.Group(); people.add(standMan, sitMan); people.visible = false; people.scale.setScalar(0.001); scene.add(people);      // 안은 mm — root 에 넣으면 모델을 새로 만들 때 지워짐
-(function buildPeople() {      // 남자 마네킹: 넓은 어깨 · 짧은 머리 · 셔츠와 바지
-  const mat = (c, r) => new THREE.MeshStandardMaterial({ color: c, roughness: r || 0.75 });
-  const skin = mat(0xd8bda6, 0.6), hair = mat(0x2b2420, 0.85), shirt = mat(0x4a6d96), pants = mat(0x383b42), shoe = mat(0x1c1c1e, 0.5), wood = mat(0x8a6a4a, 0.8);
-  const add = (g, geo, M, x, y, z) => { const m = new THREE.Mesh(geo, M); m.position.set(x || 0, y || 0, z || 0); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
-  const ball = (g, r, M, x, y, z) => add(g, new THREE.SphereGeometry(r, 24, 18), M, x, y, z);
-  const box = (g, w, h, d, x, y, z, M) => add(g, new THREE.BoxGeometry(w, h, d), M, x, y, z);
-  // 위아래 굵기가 다른 팔다리 + 둥근 마디
-  const seg = (g, a, b, ra, rb, M) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), m = add(g, new THREE.CylinderGeometry(rb, ra, d.length(), 20, 1, true), M); m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); ball(g, ra, M, ...a); ball(g, rb, M, ...b); };
-  const lathe = (g, pts, M, y, z) => { const m = add(g, new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(q[0], q[1])), 40), M, 0, y, z); m.scale.z = 0.6; return m; };
-  const shoeAt = (g, x, z) => { const m = ball(g, 52, shoe, x, 40, z); m.scale.set(0.95, 0.76, 1.95); };
-  // 몸통(허리 위): y0 = 골반 높이 기준. 가슴·어깨가 넓고 허리가 좁은 남자 체형
-  const torso = (g, y0, z) => {
-    lathe(g, [[0, -95], [118, -85], [150, -30], [146, 35], [132, 75]], pants, y0, z);                       // 골반
-    lathe(g, [[132, 75], [128, 170], [150, 280], [180, 380], [196, 455], [175, 505], [105, 540], [56, 552], [0, 552]], shirt, y0, z);      // 셔츠
-    lathe(g, [[135, 60], [135, 86]], shoe, y0, z);                                                              // 벨트
-  };
-  const head = (g, top, z) => {
-    const cy = top - 118;
-    seg(g, [0, cy - 175, z - 6], [0, cy - 75, z], 62, 54, skin);                                            // 목
-    const f = ball(g, 100, skin, 0, cy, z); f.scale.set(0.9, 1.12, 0.98);
-    ball(g, 52, skin, 0, cy - 58, z + 22).scale.set(1.05, 0.8, 0.9);                                         // 턱
-    ball(g, 17, skin, 0, cy - 8, z + 98).scale.set(0.8, 1.3, 1);                                             // 코
-    for (const x of [-92, 92]) ball(g, 24, skin, x, cy - 4, z).scale.set(0.45, 1.1, 0.8);                    // 귀
-    const h = add(g, new THREE.SphereGeometry(107, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.46), hair, 0, cy + 4, z - 5); h.scale.set(0.92, 1.12, 1.02); h.rotation.x = -0.42;      // 짧은 머리
-  };
-  const arm = (g, s, sh, el, wr, hand) => { ball(g, 59, shirt, ...sh); seg(g, sh, el, 56, 42, shirt); seg(g, el, wr, 40, 27, skin); const m = ball(g, 36, skin, ...hand); m.scale.set(0.65, 1.35, 0.9); };
-  // 선 사람 (골반 905)
+const MAN_H = 1730, SIT_H = 1350;      // 마네킹을 만드는 기준 치수(mm). 실제 크기는 S.stature(cm)에 맞춰 늘리고 줄임
+const people = new THREE.Group(), standMan = new THREE.Group(), sitMan = new THREE.Group(), siphon = new THREE.Group(); people.add(standMan, sitMan, siphon); people.visible = false; people.scale.setScalar(0.001); scene.add(people);      // 안은 mm — root 에 넣으면 모델을 새로 만들 때 지워짐
+// ---------- 마네킹 부품 (남자: 넓은 어깨 · 짧은 머리 · 셔츠와 바지) ----------
+const pm = (c, r) => new THREE.MeshStandardMaterial({ color: c, roughness: r || 0.75 });
+const PM = { skin: pm(0xd8bda6, 0.6), hair: pm(0x2b2420, 0.85), shirt: pm(0x4a6d96), pants: pm(0x383b42), shoe: pm(0x1c1c1e, 0.5), wood: pm(0x8a6a4a, 0.8), bucket: pm(0x2f6fb0, 0.5), hose: pm(0x2f6b52, 0.35), pipe: pm(0x777d83, 0.3) };
+const pAdd = (g, geo, M, x, y, z) => { const m = new THREE.Mesh(geo, M); m.position.set(x || 0, y || 0, z || 0); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+const pBall = (g, r, M, x, y, z) => pAdd(g, new THREE.SphereGeometry(r, 24, 18), M, x, y, z);
+const pBox = (g, w, h, d, x, y, z, M) => pAdd(g, new THREE.BoxGeometry(w, h, d), M, x, y, z);
+const pSeg = (g, a, b, ra, rb, M) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), m = pAdd(g, new THREE.CylinderGeometry(rb, ra, d.length(), 20, 1, true), M); m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); pBall(g, ra, M, ...a); pBall(g, rb, M, ...b); };
+const pLathe = (g, pts, M, y, z) => { const m = pAdd(g, new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(q[0], q[1])), 40), M, 0, y, z); m.scale.z = 0.6; return m; };
+const pShoe = (g, x, z) => { pBall(g, 52, PM.shoe, x, 40, z).scale.set(0.95, 0.76, 1.95); };
+const pTorso = (g, y0, z) => {
+  pLathe(g, [[0, -95], [118, -85], [150, -30], [146, 35], [132, 75]], PM.pants, y0, z);
+  pLathe(g, [[132, 75], [128, 170], [150, 280], [180, 380], [196, 455], [175, 505], [105, 540], [56, 552], [0, 552]], PM.shirt, y0, z);
+  pLathe(g, [[135, 60], [135, 86]], PM.shoe, y0, z);
+};
+const pHead = (g, top, z) => {
+  const cy = top - 118;
+  pSeg(g, [0, cy - 175, z - 6], [0, cy - 75, z], 62, 54, PM.skin);
+  pBall(g, 100, PM.skin, 0, cy, z).scale.set(0.9, 1.12, 0.98);
+  pBall(g, 52, PM.skin, 0, cy - 58, z + 22).scale.set(1.05, 0.8, 0.9);
+  pBall(g, 17, PM.skin, 0, cy - 8, z + 98).scale.set(0.8, 1.3, 1);
+  for (const x of [-92, 92]) pBall(g, 24, PM.skin, x, cy - 4, z).scale.set(0.45, 1.1, 0.8);
+  const h = pAdd(g, new THREE.SphereGeometry(107, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.46), PM.hair, 0, cy + 4, z - 5); h.scale.set(0.92, 1.12, 1.02); h.rotation.x = -0.42;
+};
+const pArm = (g, sh, el, wr, hand) => { pBall(g, 59, PM.shirt, ...sh); pSeg(g, sh, el, 56, 42, PM.shirt); pSeg(g, el, wr, 40, 27, PM.skin); pBall(g, 36, PM.skin, ...hand).scale.set(0.65, 1.35, 0.9); };
+// 의자에 앉은 사람 (+z 를 보고 앉게 만든 뒤 가구 쪽으로 돌림)
+(function () {
   for (const x of [-1, 1]) {
-    seg(standMan, [x * 82, 880, 0], [x * 98, 490, 8], 86, 58, pants); seg(standMan, [x * 98, 490, 8], [x * 108, 92, 0], 58, 42, pants); shoeAt(standMan, x * 110, 48);
-    arm(standMan, x, [x * 208, 1385, 0], [x * 248, 1095, -8], [x * 266, 855, 18], [x * 270, 790, 24]);
+    pSeg(sitMan, [x * 85, 520, -10], [x * 100, 515, 390], 86, 62, PM.pants); pSeg(sitMan, [x * 100, 515, 390], [x * 105, 92, 420], 58, 42, PM.pants); pShoe(sitMan, x * 106, 468);
+    pArm(sitMan, [x * 208, 1005, -30], [x * 236, 745, 15], [x * 150, 635, 215], [x * 128, 618, 268]);
   }
-  torso(standMan, 905, 0); head(standMan, MAN_H, 0);
-  // 의자에 앉은 사람 (+z 를 보고 앉게 만든 뒤 가구 쪽으로 돌림, 골반 525)
-  for (const x of [-1, 1]) {
-    seg(sitMan, [x * 85, 520, -10], [x * 100, 515, 390], 86, 62, pants); seg(sitMan, [x * 100, 515, 390], [x * 105, 92, 420], 58, 42, pants); shoeAt(sitMan, x * 106, 468);
-    arm(sitMan, x, [x * 208, 1005, -30], [x * 236, 745, 15], [x * 150, 635, 215], [x * 128, 618, 268]);
-  }
-  torso(sitMan, 525, -30); head(sitMan, SIT_H, -20);
-  box(sitMan, 440, 40, 440, 0, 412, 10, wood); box(sitMan, 420, 130, 30, 0, 880, -215, wood);
-  for (const x of [-190, 190]) { box(sitMan, 36, 392, 36, x, 196, 200, wood); box(sitMan, 36, 940, 36, x, 470, -215, wood); }
-  sitMan.rotation.y = -Math.PI / 2;      // 가구를 보고 앉음
+  pTorso(sitMan, 525, -30); pHead(sitMan, SIT_H, -20);
+  pBox(sitMan, 440, 40, 440, 0, 412, 10, PM.wood); pBox(sitMan, 420, 130, 30, 0, 880, -215, PM.wood);
+  for (const x of [-190, 190]) { pBox(sitMan, 36, 392, 36, x, 196, 200, PM.wood); pBox(sitMan, 36, 940, 36, x, 470, -215, PM.wood); }
+  sitMan.rotation.y = -Math.PI / 2;
 })();
-function placePeople() {      // 가구 왼쪽에 선 사람, 오른쪽에 앉은 사람 (치수 글자와 겹치지 않게 띄움)
+const emptyG = g => { g.children.slice().forEach(o => { g.remove(o); o.traverse(c => c.geometry && c.geometry.dispose()); }); };
+// 올려 둔 수조(없으면 가구 크기에 맞춘 예시 수조)의 위치와 크기 (mm)
+function workTank() {
+  const top = topBox().max.y, u = S.tanks[0];
+  const t = u ? { w: u.w, d: u.d, h: u.h, x: u.x, z: u.z, user: true } : { w: Math.max(200, S.W - 20), d: Math.max(200, S.D - 20), h: 360, x: 0, z: (geoBox.min.z + geoBox.max.z) / 2, user: false };
+  t.base = top; t.rim = top + t.h; t.left = t.x - t.w / 2; return t;
+}
+// 선 사람: 옆에서 수조에 손을 넣고 사이펀으로 물을 빼는 자세. 수조 높이에 맞춰 허리를 숙이고 팔을 뻗음
+let siphonKey = '', standTop = MAN_H, standHead = [0, 0];
+function buildSiphon() {
+  const k = S.stature * 10 / MAN_H, T = workTank(), key = [S.stature, T.left, T.z, T.base, T.h, T.w, T.d, T.user, geoBox.min.x].join();
+  if (key === siphonKey) return; siphonKey = key;
+  emptyG(standMan); emptyG(siphon);
+  const hip = 905, reach = 470, handY = (T.rim - 70) / k, A = 295, B = 270;
+  const shoulder = th => [208, hip + 480 * Math.cos(th), 480 * Math.sin(th)];
+  let th = 0.1; while (th < 0.95 && Math.hypot(shoulder(th)[1] - handY, reach - shoulder(th)[2]) > A + B - 25) th += 0.03;      // 손이 닿을 때까지 허리를 숙임
+  const elbow = (S0, H0) => {      // 어깨 → 손: 팔꿈치는 아래·뒤로 꺾임
+    const d = H0.clone().sub(S0), L = Math.min(d.length(), A + B - 1), u = d.normalize(), a = (A * A - B * B + L * L) / (2 * L), h = Math.sqrt(Math.max(0, A * A - a * a));
+    const side = new THREE.Vector3(0, -1, -0.5); side.addScaledVector(u, -side.dot(u)).normalize();
+    return S0.clone().addScaledVector(u, a).addScaledVector(side, h);
+  };
+  for (const x of [-1, 1]) {
+    pSeg(standMan, [x * 82, 880, -20], [x * 105, 490, 12], 86, 58, PM.pants); pSeg(standMan, [x * 105, 490, 12], [x * 120, 92, x * 70 - 10], 58, 42, PM.pants); pShoe(standMan, x * 122, x * 70 + 38);
+  }
+  const upper = new THREE.Group(); upper.position.set(0, hip, -10); upper.rotation.x = th; standMan.add(upper);
+  pTorso(upper, 0, 0);
+  const headG = new THREE.Group(); headG.position.set(0, 545, 0); headG.rotation.x = -th * 0.45; upper.add(headG); pHead(headG, MAN_H - hip - 545, 0);
+  const hands = [new THREE.Vector3(70, handY, reach), new THREE.Vector3(-95, T.rim / k + 55, reach - 130)];      // 한 손은 물속 사이펀, 한 손은 호스
+  [1, -1].forEach((x, i) => {
+    const sh = shoulder(th), S0 = new THREE.Vector3(x * 208, sh[1], sh[2] - 10), H0 = hands[i], E = elbow(S0, H0), W = H0.clone().sub(E).setLength(Math.max(20, H0.distanceTo(E) - 45)).add(E);
+    pArm(standMan, S0.toArray(), E.toArray(), W.toArray(), H0.toArray());
+  });
+  standMan.scale.setScalar(k); standMan.rotation.y = Math.PI / 2;      // 수조(+x)를 향함
+  const handX = T.left + Math.min(130, T.w * 0.4), baseX = handX - reach * k;
+  standMan.position.set(baseX, 0, T.z);
+  const world = v => new THREE.Vector3(baseX + v.z * k, v.y * k, T.z - v.x * k);
+  const h1 = world(hands[0]), h2 = world(hands[1]), bx = baseX + 120 * k, bz = T.z + 360;
+  // 사이펀: 흡입관(바닥 가까이) → 손 → 테두리 넘어 → 바닥의 물통
+  const tip = new THREE.Vector3(h1.x + 40, T.base + 55, h1.z);
+  pSeg(siphon, tip.toArray(), h1.toArray(), 24, 24, PM.pipe);
+  const curve = new THREE.CatmullRomCurve3([h1, new THREE.Vector3((h1.x + h2.x) / 2, T.rim + 110, (h1.z + h2.z) / 2), h2, new THREE.Vector3(h2.x - 90, Math.max(420, h2.y - 330), (h2.z + bz) / 2), new THREE.Vector3(bx, 330, bz), new THREE.Vector3(bx + 25, 170, bz)], false, 'centripetal');
+  pAdd(siphon, new THREE.TubeGeometry(curve, 90, 11, 10), PM.hose);
+  pAdd(siphon, new THREE.CylinderGeometry(150, 125, 280, 32, 1, true), PM.bucket, bx, 140, bz).material.side = THREE.DoubleSide;
+  pAdd(siphon, new THREE.CylinderGeometry(138, 138, 6, 32), waterM, bx, 110, bz);
+  if (!T.user) {
+    const g1 = pAdd(siphon, new THREE.BoxGeometry(T.w, T.h, T.d), glassM, T.x, T.base + T.h / 2, T.z); g1.castShadow = false;
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(g1.geometry), edgeM); e.position.copy(g1.position); siphon.add(e);
+    pAdd(siphon, new THREE.BoxGeometry(T.w - 8, T.h * 0.86, T.d - 8), waterM, T.x, T.base + T.h * 0.43 + 3, T.z).castShadow = false;
+  }
+  standTop = (hip + (MAN_H - hip) * Math.cos(th)) * k; standHead = [baseX + (MAN_H - hip) * Math.sin(th) * k * 0.8, T.z];
+}
+function placePeople() {      // 왼쪽에 사이펀 작업 중인 사람, 오른쪽에 앉아서 감상하는 사람
   if (!geoBox) return;
-  const z = (geoBox.min.z + geoBox.max.z) / 2;
-  standMan.position.set(geoBox.min.x - 450, 0, z); sitMan.position.set(geoBox.max.x + 720, 0, z);
   people.visible = showPeople();
   const nt = document.querySelector('.note'); if (nt) nt.style.display = people.visible && stage.clientWidth < 600 ? 'none' : '';
+  drawErgo();
+  if (!people.visible) return;
+  buildSiphon();
+  const k = S.stature * 10 / MAN_H; sitMan.scale.setScalar(k); sitMan.position.set(Math.max(geoBox.max.x, workTank().x + workTank().w / 2) + 720 * k, 0, (geoBox.min.z + geoBox.max.z) / 2);
 }
 function showPeople() { return S.people && view !== 'inside' && S.step !== 3; }
+
+// ---------- 내 키·어항에 맞는 높이인지 (일반 인체 비율: 팔꿈치 0.63 · 어깨 0.82 · 앉은 눈높이 0.69 × 키) ----------
+function ergoOf(stature, cabH, tankH) {
+  const rim = (cabH + tankH) / 10, elbow = stature * 0.63, shoulder = stature * 0.82, eye = stature * 0.69, mid = (cabH + tankH / 2) / 10;
+  const want = Math.max(750, Math.min(900, Math.round((elbow * 10 - tankH) / 10) * 10));      // 맞춤 가능한 높이 75~90cm 안에서 팔꿈치에 맞는 값
+  let level, title, text;
+  if (rim >= shoulder - 5) { level = 'bad'; title = '작업하기에는 높아요'; text = '어항 윗면이 어깨 가까이라 발판이 필요할 수 있어요.'; }
+  else if (rim - elbow > 10) { level = 'mid'; title = '조금 높은 편이에요'; text = '팔을 들어 올려 작업하게 됩니다.'; }
+  else if (elbow - rim > 10) { level = 'mid'; title = '조금 낮은 편이에요'; text = '물갈이할 때 허리를 숙이게 됩니다.'; }
+  else { level = 'good'; title = '작업하기 이상적인 높이예요'; text = '어항 윗면이 팔꿈치 높이와 비슷해 허리를 거의 숙이지 않고 물갈이할 수 있어요.'; }
+  const gap = Math.round(mid - eye), view2 = Math.abs(gap) <= 18 ? '앉으면 어항 가운데가 눈높이에 가까워 감상하기 좋아요.' : gap < 0 ? '앉으면 어항을 살짝 내려다보게 돼요.' : '앉으면 어항을 올려다보게 돼요.';
+  return { rim: Math.round(rim), elbow: Math.round(elbow), level, title, text, view: view2, want: (level !== 'good' && Math.abs(want - cabH) >= 20) ? want : 0 };
+}
+const ergoEl = document.createElement('div'); ergoEl.className = 'ergo';
+ergoEl.innerHTML = '<div class="eg-row"><b>내 키</b><button type="button" data-k="-1">−</button><input type="number" class="eg-h" min="140" max="200" inputmode="numeric"><i>cm</i><button type="button" data-k="1">+</button></div>' +
+  '<div class="eg-row"><b>어항</b><input type="number" class="eg-w" value="60" min="10" max="200" aria-label="어항 가로"><i>×</i><input type="number" class="eg-d" value="30" min="10" max="100" aria-label="어항 세로"><i>×</i><input type="number" class="eg-t" value="36" min="10" max="100" aria-label="어항 높이"><button type="button" class="eg-add">올리기</button></div><div class="eg-hint">가로 × 세로 × 높이 (cm)</div><div class="eg-out"></div>';
+const setStature = v => { S.stature = Math.max(140, Math.min(200, Math.round(v) || 173)); siphonKey = ''; drawDims(); setView(view); };
+ergoEl.querySelectorAll('[data-k]').forEach(b => b.onclick = () => setStature(S.stature + +b.dataset.k * 3));
+ergoEl.querySelector('.eg-h').onchange = e => setStature(+e.target.value);
+ergoEl.querySelector('.eg-add').onclick = () => {
+  const v = c => Math.round(parseFloat(ergoEl.querySelector(c).value) * 10), w = v('.eg-w'), d = v('.eg-d'), h = v('.eg-t');
+  if (!(w >= 100 && d >= 100 && h >= 100)) { toast('어항 크기를 10cm 이상으로 넣어 주세요.'); return; }
+  S.tanks = []; siphonKey = ''; addTank(w, d, h);
+};
+function drawErgo() {
+  const on = S.people && S.step !== 3 && !!geoBox; ergoEl.hidden = !on; if (!on) return;
+  const home = stage.clientWidth < 600 ? $('#bar').parentElement : stage;
+  if (ergoEl.parentElement !== home) { if (home === stage) stage.appendChild(ergoEl); else home.insertBefore(ergoEl, $('#bar')); }
+  const inp = ergoEl.querySelector('.eg-h'); if (document.activeElement !== inp) inp.value = S.stature;
+  const T = workTank(), E = ergoOf(S.stature, S.H, T.h), top = topBox(), big = T.user && (T.w > top.max.x - top.min.x + 5 || T.d > top.max.z - top.min.z + 5);
+  const out = ergoEl.querySelector('.eg-out');
+  out.className = 'eg-out ' + (big ? 'bad' : E.level);
+  out.innerHTML = (big ? '<b>⚠ 어항이 상판보다 커요</b><p>가구 가로·세로를 어항보다 크게 골라 주세요.</p>' : `<b>${E.level === 'good' ? '✓ ' : ''}${E.title}</b><p>${E.text}</p>`) +
+    `<p>${E.view}</p><small>어항 윗면 ${E.rim}cm · 내 팔꿈치 약 ${E.elbow}cm${T.user ? '' : ' · 어항은 예시(높이 36cm)'}</small>` +
+    (E.want && !big ? `<button type="button" class="eg-fix">높이 ${E.want / 10}cm 로 맞춰 보기</button>` : '') + (E.level === 'good' && !big ? '<button type="button" class="eg-ask">이 높이로 상담받기</button>' : '');
+  const fix = out.querySelector('.eg-fix'); if (fix) fix.onclick = () => { S.H = E.want; siphonKey = ''; draw(); };
+  const ask = out.querySelector('.eg-ask'); if (ask) ask.onclick = () => { S.step = STEPS.length - 1; stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); };
+}
 
 function drawDims() {
   dimGroup.children.forEach(o => o.geometry.dispose()); dimGroup.clear(); labels.innerHTML = ''; dimPts = [];
   placePeople();
   if (!geoBox) return;
-  if (people.visible) for (const [g, h, txt] of [[standMan, MAN_H, '성인 남성 173cm'], [sitMan, SIT_H, '앉은 남성 135cm']]) { const s = document.createElement('span'); s.textContent = txt; labels.appendChild(s); dimPts.push([new THREE.Vector3(g.position.x, h + 90, g.position.z), s]); }
+  if (people.visible) for (const [x, y, z, txt] of [[standHead[0], standTop + 110, standHead[1], `${S.stature}cm · 물갈이(사이펀)`], [sitMan.position.x, SIT_H * S.stature * 10 / MAN_H + 90, sitMan.position.z, '앉아서 감상']]) { const s = document.createElement('span'); s.textContent = txt; labels.appendChild(s); dimPts.push([new THREE.Vector3(x, y, z), s]); }
   if (hoseInfo && S.step === 3) for (const [pt, txt] of hoseInfo.tips) { const s = document.createElement('span'); s.textContent = txt; labels.appendChild(s); dimPts.push([pt, s]); }
   if (!S.dim) return;
   const b = geoBox, o = 60, th = Math.max(0, ...S.tanks.map(t => t.h)), M = new THREE.LineBasicMaterial({ color: 0x111111 });      // 수조가 있으면 위 치수선을 수조 위로
@@ -824,7 +917,7 @@ function setView(v, instant) {
   const W = (geoBox.max.x - geoBox.min.x) / 1000, H = (geoBox.max.y + Math.max(0, ...S.tanks.map(t => t.h), S.step === 3 && S.hose && v !== 'inside' && hoseInfo ? hoseInfo.tankH : 0)) / 1000, D = (geoBox.max.z - geoBox.min.z) / 1000;
   const mob = stage.clientWidth < 600, c = new THREE.Vector3(0, H * (v === 'inside' ? 0.3 : 0.36) - (mob ? 0.06 : 0.04), 0); let r = Math.max(W * 1.05, H * 1.25, D) * (mob ? 3.9 : 3.3);      // 아래 정보 막대에 가리지 않게 제품을 조금 위로
   if (showPeople()) {      // 사람까지 한 화면에: 폭 = 선 사람 ~ 앉은 사람, 높이 = 선 키
-    const left = (geoBox.min.x - 720) / 1000, right = (geoBox.max.x + 1000) / 1000, tall = Math.max(H, MAN_H / 1000 + 0.15);
+    const left = (standMan.position.x - 420) / 1000, right = (sitMan.position.x + 330) / 1000, tall = Math.max(H, S.stature / 100 + 0.15);
     c.set((left + right) / 2, tall * (mob ? 0.22 : 0.43), 0); r = Math.max((right - left) * (mob ? 1.2 : 0.72), tall * 1.05) * (mob ? 5.1 : 3.0);      // 휴대폰은 아래 막대에 다리가 가리지 않게 작게·위로
   }
   const dir = { front: [0, 0.12, 1], angle: [0.75, 0.42, 1], side: [1, 0.15, 0.08], top: [0.001, 1, 0.3], inside: [0.15, 0.25, 1] }[v];
