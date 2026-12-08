@@ -404,9 +404,64 @@
     #stage .ergo { bottom: 168px; max-height: calc(100% - 250px); }
   }
   @media (max-width: 900px) { .bottom .bar .pr b { font-size: 23px; line-height: 1.2; } .bottom .bar .pr s { font-size: 12px; } }
-  /* v3.13 요즘 주문 현황 */
-  .proof { display: grid; gap: 5px; margin: 0 0 16px; padding: 12px 14px; border-radius: 14px; background: #fff6ec; border: 1px solid #f6d3a6; font-size: 13.5px; line-height: 1.45; word-break: keep-all; } .proof[hidden] { display: none; } .proof b { color: #c2410c; font-weight: 900; }
-  @media (max-width: 900px) { .proof { font-size: 12.5px; padding: 10px 12px; margin-bottom: 12px; } }
+  /* ===== v3.15 반응형 정리 ===== */
+  .pg { display: contents; }
+  .blockmsg { display: grid; gap: 6px; background: #fdecea; border: 2px solid #e0402f; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; word-break: keep-all; } .blockmsg[hidden] { display: none; }
+  .blockmsg b { color: #b3200f; font-size: 15px; } .blockmsg span { font-size: 13px; } .blockmsg button { border: 0; border-radius: 10px; background: #e0402f; color: #fff; font: inherit; font-weight: 900; padding: 11px; cursor: pointer; }
+  /* PC: 화면 크기에 맞춰 */
+  @media (min-width: 901px) {
+    main { grid-template-columns: minmax(0, 1fr) clamp(330px, 25vw, 440px); } .foot { width: clamp(330px, 25vw, 440px); padding-left: clamp(18px, 2vw, 32px); padding-right: clamp(18px, 2vw, 32px); }
+    aside { padding-left: clamp(18px, 2vw, 32px); padding-right: clamp(18px, 2vw, 32px); }
+  }
+  @media (min-width: 901px) and (max-height: 980px), (min-width: 901px) and (max-width: 1599px) {
+    :root { --head: 138px; }
+    header .ad { height: 74px; border-radius: 14px; } .ad .ad-t b { font-size: 19px; } .ad .ad-t small { font-size: 13px; } .ad em { font-size: 13px; padding: 7px 14px; } .ad-dots { bottom: 4px; }
+    .hero h1 { font-size: 26px; } h2 { font-size: 22px; } aside { padding-top: 18px; }
+    .tools { flex-direction: row; } .tools button { padding: 7px 11px; font-size: 12px; }
+    #stage .ergo { width: auto; max-width: 276px; bottom: 150px; max-height: calc(100% - 220px); }
+    #stage .ergo .eg-fold { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+    #stage .ergo.fold > :not(.eg-fold) { display: none; }
+    .bottom { gap: 8px; padding-bottom: 12px; } .bottom .bar { padding: 12px 22px; gap: 28px; } .bottom .bar .nm b { font-size: 19px; } .bottom .bar .nm small { font-size: 13px; }
+    .bottom .bar .pr b { font-size: clamp(28px, 2.6vw, 40px); } .bottom .bar .pr .off { font-size: 15px; } .bottom .bar .pr s { font-size: 15px; } .bottom .bar .pr small, .bottom .bar .pr small s { font-size: 13px; }
+  }
+  @media (min-width: 901px) and (max-height: 720px) { :root { --head: 56px; } header .ad { display: none; } .note { display: none; } }
+  /* 휴대폰: 그림은 그림만, 단추·가격은 아래, 한 화면에 한 가지 */
+  #mctl { display: none; }
+  @media (max-width: 900px) {
+    .pg:not(.cur) { display: none; }
+    body:not([data-step="0"]) header .ad { display: none; }
+    #stage { height: 46vh; min-height: 300px; }
+    #mctl { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px 4px; background: #fff; }
+    #mctl .bottom { position: static; background: none; padding: 0; gap: 8px; align-items: stretch; }
+    #mctl .vrow { justify-content: space-between; gap: 6px; flex-wrap: nowrap; } #mctl .views { flex: 1; display: flex; justify-content: space-between; box-shadow: none; background: #f2f1ee; } #mctl .views button { flex: 1; padding: 9px 2px; font-size: 13px; white-space: nowrap; } #mctl .doorbtn { padding: 9px 12px; font-size: 13px; white-space: nowrap; }
+    #mctl .bar { box-shadow: none; border: 1px solid #e6e3dd; padding: 12px 14px; width: 100%; box-sizing: border-box; }
+    #mctl .bar .nm b { font-size: 17px; } #mctl .bar .nm small { font-size: 12px; } #mctl .bar .pr b { font-size: 25px; } #mctl .bar .pr small { font-size: 11.5px; } #mctl .bar .pr s { font-size: 12.5px; } #mctl .badge, #mctl .bar .best { font-size: 10.5px; }
+    #mctl .tools { position: static; display: flex; flex-direction: row; gap: 6px; margin: 0; } #mctl .tools button { flex: 1; height: 36px; font-size: 12.5px; padding: 0 2px; box-shadow: none; border: 1px solid #e6e3dd; white-space: nowrap; }
+    .labels span { font-size: 12px; padding: 2px 7px; }
+    aside { padding: 14px 16px 96px; font-size: 15px; } aside .hero { display: none; }
+    aside h2 { font-size: 21px; margin: 8px 0 6px; } aside .lead, aside p.small { font-size: 14px; line-height: 1.6; }
+    .sec-h { font-size: 15.5px; margin: 14px 0 8px; } .sec-h span { font-size: 12px !important; display: block; }
+    .opt { padding: 14px; } .opt b { font-size: 16px; } .opt small { font-size: 13px; }
+    .step .chips .chip { min-height: 44px; font-size: 14px; } .info, .res { font-size: 13.5px; padding: 12px 13px; line-height: 1.6; }
+    .sum div { padding: 9px 0; font-size: 14px; } .rq-b { min-height: 44px; font-size: 14px; } .stepno { font-size: 13px; }
+    body:not([data-step="1"]) aside .ergo, body[data-step="1"]:not([data-page="0"]) aside .ergo { display: none; }
+    .foot .btn { height: 50px; font-size: 16px; }
+    body.typing #mctl { display: none; }
+  }
+  @media (max-width: 370px) { #mctl .views button { font-size: 12px; } #mctl .doorbtn { padding: 9px 8px; } #mctl .tools button { font-size: 11.5px; } }
+  @media (max-width: 900px) {
+    body:not([data-step="0"]) header { height: auto; padding-bottom: 6px; }
+    #stage { height: 42vh; min-height: 270px; }
+    body:not([data-step="0"]) #mctl .tools { display: none; }
+    body[data-step="4"] #stage { height: 32vh; min-height: 220px; }
+    .foot { flex-wrap: wrap; gap: 8px; background: #fff; box-shadow: 0 -4px 18px rgba(0,0,0,.08); }
+    .foot .bar { flex: 1 0 100%; flex-wrap: nowrap !important; display: flex; align-items: center; gap: 10px; background: none; box-shadow: none; border: 0; padding: 0; width: auto; }
+    .foot .bar .nm { flex: 1 1 0; min-width: 130px; } .foot .bar .nm b { font-size: 14px; display: block; } .foot .bar .nm small { font-size: 11px; color: var(--sub); word-break: keep-all; }
+    .foot .bar .pr { flex: 0 1 auto; display: block; text-align: right; max-width: 60%; }
+    .foot .bar .pr b { display: block; font-size: 22px; font-weight: 900; line-height: 1.2; } .foot .bar .pr s { font-size: 12px; color: var(--sub); } .foot .bar .pr small { display: block; font-size: 10.5px; color: var(--sub); line-height: 1.4; word-break: keep-all; }
+    .foot .bar .badge, .foot .bar .best { font-size: 9.5px; padding: 1px 5px; } .foot .bar.add .pr small s { font-size: 10.5px; }
+    aside { padding-bottom: 150px; } .foot .bar.add .nm, .foot .bar.add .pr { flex-basis: auto; }
+  }
 </style>
 <script src="config.js?v=5"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
@@ -450,7 +505,6 @@
     </div>
   </section>
   <aside id="aside">
-    <div class="proof" id="proof" hidden></div>
     <div class="hero">
       <h1>수조 가구가<br>필요하신가요?</h1>
       <p><b>크기, 색, 가격, 안쪽 공간까지.</b><br>아카인은 모든 정보를 보여 드립니다.<br>편하게 둘러보고, 마음에 들면 바로 물어보세요.</p>
@@ -493,6 +547,9 @@
     <div class="step" data-s="3">
       <h2>여과기, 들어갈까요?</h2><p class="lead">여과기 여러 대와 CO2 봄베를 함께 넣어 보고, 호스 연결까지 확인합니다.</p>
       <div class="info" id="bays" style="margin-bottom:12px"></div>
+      <div class="sec-h">안쪽 선반 <span style="color:var(--sub);font-weight:600;font-size:13px">· 여기서 바로 빼고 넣기</span></div>
+      <div class="chips" id="o-shelf2" style="margin-bottom:10px"></div>
+      <div class="blockmsg" id="blockmsg" hidden></div>
       <div class="sec-h">넣을 것 추가</div>
       <div class="chips" id="o-add" style="margin-bottom:10px"></div>
       <div id="o-items"></div>
@@ -646,24 +703,6 @@ const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;'
 // (아래 키는 공개용(anon) 키. 이 키로 쇼룸이 할 수 있는 것은 showroom_submit 저장뿐이며 저장 내용은 조회할 수 없음)
 const SAVE_URL = 'https://csjaahxrllmfdcjhjqxd.supabase.co/rest/v1/rpc/showroom_submit', SAVE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzamFhaHhybGxtZmRjamhqcXhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NDI2MjgsImV4cCI6MjA5NDQxODYyOH0.p7o_qZXWPIozPmiJv9s1q0JUcPLyFmxyevzICSKdbOA';
 const BUYER = { name: '', phone: '', agree: false };
-// 요즘 주문 현황: 실제 주문·후기에서 계산해 내림한 값만 받음(적은 항목은 안 옴). 지어낸 숫자를 넣지 않는다
-const PROOF = new Map();
-function renderProof() {
-  const model = LINES[S.line].name, key = model + '|' + S.fin, v = PROOF.get(key), box = $('#proof');
-  if (v === undefined) {
-    PROOF.set(key, null);
-    fetch(SAVE_URL.replace('showroom_submit', 'showroom_stats'), { method: 'POST', headers: { apikey: SAVE_KEY, Authorization: 'Bearer ' + SAVE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_model: model, p_color: S.fin }) })
-      .then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { PROOF.set(key, j || {}); renderProof(); });
-  }
-  const d = PROOF.get(key) || {}, rows = [
-    d.orders30 && `🔥 최근 30일 <b>${d.orders30}건 이상</b> 주문`,
-    d.color90 && `👀 ${model} ${S.fin}, 최근 90일 <b>${d.color90}건 이상</b> 주문`,
-    d.making && `🛠 지금 <b>${d.making}건 이상</b> 제작 대기·진행 중`,
-    d.reviews && d.score && `⭐ 구매 후기 <b>${d.reviews}개 이상</b> · 평균 <b>${Number(d.score).toFixed(1)}점</b>`].filter(Boolean);
-  box.hidden = !rows.length;
-  const html = rows.map(x => `<div>${x}</div>`).join('');
-  if (box.innerHTML !== html) box.innerHTML = html;
-}
 const buyerOk = () => BUYER.name.trim().length >= 2 && /^01[016789][0-9]{7,8}$/.test(BUYER.phone.replace(/[^0-9]/g, '')) && BUYER.agree;
 async function sendConfig(cfg) {
   try {
@@ -1044,6 +1083,20 @@ function drawShelves() {
   el.innerHTML = info.length ? info.map((s, i) => `선반 ${info.length > 1 ? i + 1 : ''} — 가로 <b>${cm(s.w)}</b> × 깊이 <b>${cm(s.d)}</b>cm${B.length > 1 ? ` (${s.bay === 1 ? '좌측' : '우측'} 칸)` : ''} · 바닥판에서 ${cm(s.y)}cm`).join('<br>') + '<br><small style="color:var(--sub)">원하는 선반 높이가 있으면 추가 요청사항에 적어 주세요.</small>' : '';
 }
 let fitMesh = null;
+const SHELF_BLOCK = new THREE.MeshStandardMaterial({ color: 0xe0402f, roughness: 0.6, transparent: true, opacity: 0.55, depthWrite: false });
+// 직접 옮긴 물건의 자리 판정: 어느 칸인지, 안 되면 이유
+function spotOf(B, it, moved) {
+  const w = it.ww, d = it.dd, h = it.h * 10;
+  const box = (x, z, ww, dd, y) => new THREE.Box3(new THREE.Vector3(x - ww / 2, y, z - dd / 2), new THREE.Vector3(x + ww / 2, y + h, z + dd / 2));
+  const bi = B.findIndex(b => it.x >= b.x0 - 1 && it.x <= b.x1 + 1 && it.z >= b.z0 - 1 && it.z <= b.z1 + 1);
+  if (bi < 0) return { bi: -1, ww: w, dd: d, y: 0, mh: 0, why: '가구 밖에 있음', box: box(it.x, it.z, w, d, 0) };
+  const b = B[bi], room = maxH(b, it.x - w / 2, it.x + w / 2, it.z - d / 2, it.z + d / 2);
+  let why = '';
+  if (w > b.w + 0.5 || d > b.d + 0.5) why = '칸보다 큼';
+  else if (room < h - 0.5) why = b.obs.some(o => o.r === '선반' && hitXZ(o, it.x - w / 2, it.x + w / 2, it.z - d / 2, it.z + d / 2)) ? '선반에 걸림' : '이 자리는 높이가 모자람';
+  else if (moved.some(o => o !== it && Math.abs(o.x - it.x) < (o.ww + w) / 2 - 1 && Math.abs(o.z - it.z) < (o.dd + d) / 2 - 1)) why = '다른 것과 겹침';
+  return { bi, ww: w, dd: d, y: b.y0, mh: room - h, why, box: box(it.x, it.z, w + 20, d + 20, b.y0) };
+}
 // 외부여과기 모양: 몸통 + 모터 머리 + 잠금쇠 + 위쪽 호스 꼭지 2개 (전체 크기 = 넣은 가로·높이·깊이)
 let hoseInfo = null;
 function filterShape(w, h, d, round, color) {
@@ -1106,23 +1159,39 @@ function showFit() {
   const B = bays(), r = $('#fit-res'), cm = v => (v / 10).toFixed(1), hr = $('#hose-res'); hr.hidden = true;
   if (!B.length) { r.className = 'res no'; r.innerHTML = '<b>안쪽 칸을 찾지 못했습니다.</b>'; return; }
   $('#bays').innerHTML = `🚪 ${doorGapText()}<br>` + '<b>안쪽 공간</b> (문 안쪽 기준)' + B.map((x, i) => `<br>칸 ${i + 1} — 가로 ${cm(x.w)} · 깊이 ${cm(x.d)} · 높이 ${cm(x.h)}cm${x.hFront > x.h + 5 ? ` (가장 높은 곳 ${cm(x.hFront)}cm)` : ''}`).join('');
-  // 큰 것부터 / 키 큰 것부터 두 가지로 놓아 보고 더 많이 들어가는 쪽
-  const tries = [(a, c) => c.w * c.d - a.w * a.d, (a, c) => c.h - a.h].map(f => packItems(B, S.items.slice().sort(f)));
-  const placed = tries[1].size > tries[0].size ? tries[1] : tries[0];
+  // 직접 옮긴 것은 그 자리에 두고(다른 것의 장애물), 나머지는 큰 것부터 / 키 큰 것부터 두 가지로 놓아 보고 더 많이 들어가는 쪽
+  const moved = S.items.filter(it => it.x !== undefined), spots = new Map(moved.map(it => [it, spotOf(B, it, moved)]));
+  const withMoved = bs => bs.map((bay, bi) => ({ ...bay, obs: bay.obs.concat([...spots.values()].filter(q => q.bi === bi).map(q => ({ r: '물건', b: q.box }))) }));
+  const rest = S.items.filter(it => it.x === undefined);
+  const best = bs => { const t = [(a, c) => c.w * c.d - a.w * a.d, (a, c) => c.h - a.h].map(f => packItems(bs, rest.slice().sort(f))); return t[1].size > t[0].size ? t[1] : t[0]; };
+  const placed = best(withMoved(B));
+  const noShelf = withMoved(B.map(bay => { const x = { ...bay, obs: bay.obs.filter(o => o.r !== '선반') }; x.h = maxH(x, x.x0, x.x1, x.z0, x.z1); return x; })), free = S.items.some(it => spots.has(it) ? spots.get(it).why : !placed.get(it)) ? best(noShelf) : null;
   fitMesh = new THREE.Group(); root.add(fitMesh);
+  let miss = 0, outX = 0, blocked = 0; const filters = [], notes_ = [];
   const big = B.slice().sort((a, c) => c.w * c.d * c.h - a.w * a.d * a.h)[0];
-  let miss = 0, outX = 0; const filters = [];
-  for (const it of S.items) {
-    const p = placed.get(it), b = p ? B[p.bi] : big, ww = p ? p.ww : it.w * 10, dd = p ? p.dd : it.d * 10, h = it.h * 10;
-    const G = it.type === 'co2' ? bombeShape(ww, h, dd, p ? 0x1f5fbf : 0xd4351c) : filterShape(ww, h, dd, 0, p ? 0x3d6b57 : 0xd4351c);
-    if (p) G.position.set(p.x + ww / 2, b.y0, p.z + dd / 2);
-    else { G.position.set(geoBox.max.x + 60 + outX + ww / 2, 0, geoBox.max.z - dd / 2); outX += ww + 30; miss++; }      // 안 들어간 것은 빨갛게 가구 밖에
-    fitMesh.add(G);
-    if (p && it.type === 'filter') filters.push({ G, b, h, it });
-  }
-  const lines = S.items.map((it, i) => { const p = placed.get(it); return `${p ? '✓' : '✗'} ${i + 1}. ${it.name} ${it.w}×${it.d}×${it.h}cm — ${p ? `칸 ${p.bi + 1}, 위 ${cm(p.mh)}cm 남음${it.type === 'co2' && p.mh < 100 ? ' (조절기 달 공간이 좁음)' : ''}` : '자리가 없음'}`; });
+  S.items.forEach((it, i) => {
+    const h = it.h * 10, q = spots.get(it), p = q ? null : placed.get(it);
+    const ww = q ? q.ww : p ? p.ww : it.w * 10, dd = q ? q.dd : p ? p.dd : it.d * 10;
+    const byShelf = q ? q.why === '선반에 걸림' : !p && !!free && free.has(it) && !!SHELF_N[S.shelf];
+    const ok = q ? !q.why : !!p;
+    const G = it.type === 'co2' ? bombeShape(ww, h, dd, ok ? 0x1f5fbf : 0xd4351c) : filterShape(ww, h, dd, 0, ok ? 0x3d6b57 : 0xd4351c);
+    if (q) G.position.set(it.x, q.y, it.z);
+    else if (p) G.position.set(p.x + ww / 2, B[p.bi].y0, p.z + dd / 2);
+    else { G.position.set(geoBox.max.x + 60 + outX + ww / 2, 0, geoBox.max.z - dd / 2); outX += ww + 30; }      // 안 들어간 것은 빨갛게 가구 밖에
+    G.userData.item = i; G.userData.size = [ww, dd]; G.userData.parts = G.children.length; fitMesh.add(G);
+    if (!ok) { miss++; if (byShelf) blocked++; }
+    notes_.push(`${ok ? '✓' : '✗'} ${i + 1}. ${it.name} ${it.w}×${it.d}×${it.h}cm — ${ok ? `칸 ${(q ? q.bi : p.bi) + 1}, 위 ${cm(q ? q.mh : p.mh)}cm 남음${it.type === 'co2' && (q ? q.mh : p.mh) < 100 ? ' (조절기 달 공간이 좁음)' : ''}` : byShelf ? '<b style="display:inline;color:#c0261a">선반에 걸림</b>' : q ? q.why : '자리가 없음'}`);
+    if (ok && it.type === 'filter') filters.push({ G, b: B[q ? q.bi : p.bi] || big, h, it });
+  });
   r.className = miss ? 'res no' : 'res ok';
-  r.innerHTML = !S.items.length ? '<b>넣을 것을 추가해 주세요.</b>' : `<b>${miss ? `✗ ${miss}개가 들어가지 않습니다.` : `✓ ${S.items.length}개 모두 들어갑니다.`}</b>${lines.join('<br>')}${miss ? '<br>크기를 키우거나 상담해 주세요.' : ''}`;
+  r.innerHTML = !S.items.length ? '<b>넣을 것을 추가해 주세요.</b>' : `<b>${miss ? `✗ ${miss}개가 들어가지 않습니다.` : `✓ ${S.items.length}개 모두 들어갑니다.`}</b>${notes_.join('<br>')}${miss && !blocked ? '<br>자리를 옮기거나 크기를 키워 보세요.' : ''}<br><small style="color:var(--sub)">그림에서 여과기·봄베를 끌어 옮길 수 있어요.</small>${moved.length ? ' <button type="button" class="linkbtn" id="autofit">자동 배치로 되돌리기</button>' : ''}`;
+  const auto = $('#autofit'); if (auto) auto.onclick = () => { S.items.forEach(it => { delete it.x; delete it.z; delete it.ww; delete it.dd; }); showFit(); drawDims(); };
+  const msg = $('#blockmsg'); msg.hidden = !blocked;
+  shelfMeshes.forEach(m => { m.material = blocked ? SHELF_BLOCK : mats(); });
+  if (blocked) {
+    msg.innerHTML = `<b>⚠ 선반 때문에 ${blocked}개가 안 들어갑니다</b><span>빨갛게 표시된 선반을 빼면 들어갑니다.</span><button type="button" id="shelfoff">선반 빼고 넣기</button>`;
+    $('#shelfoff').onclick = () => { S.shelf = '0'; fitDirty = true; draw(); };
+  }
   if (!S.hose || !filters.length) return;
   if (!(parts.find(q => q.role === '뒷판')?.holes || []).length) { hr.hidden = false; hr.innerHTML = '<b>호스 연결</b><br>⚠ 뒷판 구멍을 모두 막아 호스가 나갈 곳이 없습니다. 외부여과기를 쓰시면 구멍 하나는 남겨 두세요.'; return; }
   const notes = filters.map((f, i) => drawHoses(f.G, f.b, f.h, f.it, cm, i === 0));
@@ -1400,7 +1469,7 @@ function drawDims() {
   seg(new THREE.Vector3(b.min.x, b.max.y + o + th, b.max.z), new THREE.Vector3(b.max.x, b.max.y + o + th, b.max.z), `가로 ${S.W / 10}cm`);
   seg(new THREE.Vector3(b.max.x + o, 0, b.max.z), new THREE.Vector3(b.max.x + o, b.max.y, b.max.z), `높이 ${S.H / 10}cm`);
   seg(new THREE.Vector3(b.max.x + o, b.max.y + o + th, b.min.z), new THREE.Vector3(b.max.x + o, b.max.y + o + th, b.max.z), `세로 ${S.D / 10}cm`);
-  const gap = doorGap(); if (gap != null) seg(new THREE.Vector3(b.min.x - o / 2, 0, b.max.z), new THREE.Vector3(b.min.x - o / 2, gap, b.max.z), `바닥~문 ${(gap / 10).toFixed(1)}cm`);
+  const gap = doorGap(); if (gap != null && innerWidth > 900) seg(new THREE.Vector3(b.min.x - o / 2, 0, b.max.z), new THREE.Vector3(b.min.x - o / 2, gap, b.max.z), `바닥~문 ${(gap / 10).toFixed(1)}cm`);
 }
 function placeLabels() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -1428,7 +1497,11 @@ function setView(v, instant) {
 }
 let doorAng = 0;
 function toggleDoor(on) { S.door = on ?? !S.door; $('#t-door').setAttribute('aria-pressed', S.door); $('#t-door').textContent = S.door ? '문 닫기' : '문 열기'; }
-function resize() { const host = renderer.domElement.parentElement || stage, w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+function resize() {
+  const host = renderer.domElement.parentElement || stage, w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false);
+  const low = document.querySelector('#stage > .bottom'), k = innerWidth > 900 && low ? Math.round(low.offsetHeight * 0.75) : 0;
+  cam.aspect = w / (h - k); if (k) cam.setViewOffset(w, h - k, 0, 0, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix();      // 단추·가격 위쪽 영역에 맞춰 담김
+}
 new ResizeObserver(() => resize()).observe(stage);
 
 let lastKey = '', lastMat = '', fitDirty = true, refit = 0, lastHose = '', lastStep = 0;
@@ -1456,6 +1529,36 @@ function loop() {
 const STEPS = ['라인', '크기', '색', '안쪽 공간', '상담'];
 $('#bar').innerHTML = STEPS.map((s, i) => `<button title="${s}" data-i="${i}"></button>`).join('');
 $('#bar').querySelectorAll('button').forEach(b => b.onclick = () => { S.step = +b.dataset.i; stepDoor(); draw(); });
+// 휴대폰은 한 화면에 한 가지: 긴 단계를 여러 쪽(.pg)으로 나눔 (PC 는 그대로 이어서 보임)
+const narrowNow = () => matchMedia('(max-width: 900px)').matches;
+const PAGE_AT = { 1: ['o-shelf', 'o-tankpre'], 4: ['o-reqs', 'order'] };
+for (const [st, ids] of Object.entries(PAGE_AT)) {
+  const step = document.querySelector(`.step[data-s="${st}"]`), starts = ids.map(id => { const el = document.getElementById(id), prev = el.previousElementSibling; return prev && prev.classList.contains('sec-h') ? prev : el; });
+  let pg = document.createElement('div'); pg.className = 'pg';
+  const pages = [pg];
+  [...step.children].forEach(c => { if (starts.includes(c)) { pg = document.createElement('div'); pg.className = 'pg'; pages.push(pg); } pg.appendChild(c); });
+  pages.forEach(x => step.appendChild(x));
+}
+const pagesOf = i => document.querySelectorAll(`.step[data-s="${i}"] > .pg`).length || 1;
+let pageStep = 0; S.page = 0;
+function drawPage() {
+  if (S.step !== pageStep) { pageStep = S.step; S.page = 0; }
+  const n = pagesOf(S.step); S.page = Math.min(S.page, n - 1);
+  document.body.dataset.step = S.step; document.body.dataset.page = S.page;
+  document.querySelectorAll('.step').forEach(st => st.querySelectorAll(':scope > .pg').forEach((x, i) => x.classList.toggle('cur', i === (+st.dataset.s === S.step ? S.page : 0))));
+  if (!narrowNow()) return;
+  $('#back').hidden = S.step === 0 && S.page === 0;
+  if (n > 1) { $('#stepno').textContent = $('#stepno').textContent.replace(/ \(\d+\/\d+\)$/, '') + ` (${S.page + 1}/${n})`; if (S.page < n - 1) $('#next').textContent = '다음'; }
+}
+// 단추·가격을 휴대폰에서는 그림 아래로 내림
+const mctl = document.createElement('div'); mctl.id = 'mctl'; $('#stage').after(mctl);
+function layoutMode() {
+  const narrow = narrowNow(), box = $('.bottom'), tools = $('.tools'), foot = $('.foot'), bar = $('#b-price').closest('.bar');
+  if (narrow && box.parentElement !== mctl) { mctl.append(box, tools); foot.prepend(bar); }      // 가격은 아래 고정 단추 위에 늘 보이게
+  else if (!narrow && box.parentElement === mctl) { box.append(bar); $('#stage').append(tools, box); }
+}
+layoutMode();
+addEventListener('resize', () => { layoutMode(); drawPage(); resize(); });
 // 안쪽 공간 단계에선 문을 열고, 다른 단계로 가면 닫음 (선반을 고른 크기 단계는 열린 채로)
 function stepDoor() { if (S.pip === false) S.pip = null; if (S.step === 3) { toggleDoor(true); setView('inside'); } else if (S.step === 1 && SHELF_N[S.shelf]) toggleDoor(true); else { toggleDoor(false); if (view === 'inside') setView('angle'); } }
 function opt(el, items, pick) {
@@ -1500,7 +1603,8 @@ function draw() {
     const { h, k } = b.dataset; if (h) S.plug.hole[h] = !S.plug.hole[h]; else S.plug[k] = !S.plug[k];
     lastKey = ''; draw(); setView(h ? 'back' : k === 'left' ? 'lside' : 'rside');
   });
-  $('#o-shelf').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.shelf = b.dataset.k; fitDirty = true; if (SHELF_N[S.shelf]) { toggleDoor(true); } draw(); });
+  $('#o-shelf2').innerHTML = $('#o-shelf').innerHTML;
+  document.querySelectorAll('#o-shelf .chip, #o-shelf2 .chip').forEach(b => b.onclick = () => { S.shelf = b.dataset.k; fitDirty = true; if (SHELF_N[S.shelf]) { toggleDoor(true); } draw(); });
   if (!SHELF_N[S.shelf]) $('#shelfsz').textContent = '';
   drawTankUI();
   // 색
@@ -1535,13 +1639,13 @@ function draw() {
   $('#sum').innerHTML = rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
   renderReqs();
   renderOrder(P);
-  renderProof();
   const links = [['kakao', '카카오톡 채널로 상담하기'], ['talk', '네이버 톡톡으로 상담하기']].filter(([k]) => LK[k]);
   $('#ctas').innerHTML = links.map(([k, t]) => `<button class="cta ${k}" data-k="${k}">${t}</button>`).join('') + `<button class="cta copy" data-k="">구성만 복사하기</button>`
     + (links.length ? '' : '<p class="small">상담 연결 주소를 준비 중입니다. 구성을 복사해 아카인 채널로 보내 주세요.</p>');
   $('#ctas').querySelectorAll('.cta').forEach(b => b.onclick = () => consult(b.dataset.k));
   $('#back').hidden = S.step === 0;
   $('#next').textContent = S.step === STEPS.length - 1 ? (links.length ? (LK.kakao ? '카카오톡으로 상담하기' : '톡톡으로 상담하기') : '구성 복사하기') : '다음';
+  drawPage();
   history.replaceState(null, '', '#' + hashStr());
 }
 function shelfText() { const n = SHELF_N[S.shelf] || 0; if (!n) return '없음'; const w = { '1': '1개', '2': '2개 (한 칸에 위아래)', L: '좌측 칸 1개', R: '우측 칸 1개', B: '양쪽 칸 1개씩 (2개)' }[S.shelf]; return `${w} · +${won(n * SHELF_FEE)}`; }
@@ -1646,8 +1750,12 @@ async function consult(k) {
   if (k && LK[k]) window.open(LK[k], '_blank', 'noopener');
 }
 for (const [k, id] of [['W', 'w'], ['D', 'd'], ['H', 'h']]) $('#r' + id).oninput = e => { S[k] = +e.target.value; draw(); };
-$('#back').onclick = () => { S.step = Math.max(0, S.step - 1); stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); };
+$('#back').onclick = () => {
+  if (narrowNow() && S.page > 0) { S.page--; draw(); window.scrollTo({ top: 0 }); return; }
+  S.step = Math.max(0, S.step - 1); pageStep = S.step; S.page = narrowNow() ? pagesOf(S.step) - 1 : 0; stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); if (narrowNow()) window.scrollTo({ top: 0 });
+};
 $('#next').onclick = () => {
+  if (narrowNow() && S.page < pagesOf(S.step) - 1) { S.page++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (S.step < STEPS.length - 1) { S.step++; stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); if (innerWidth <= 900) window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   const links = ['kakao', 'talk'].filter(k => LK[k]); consult(links[0] || '');
 };
@@ -1670,6 +1778,7 @@ function drawReal() {
 }
 $('#t-real').onclick = () => { realOn = !realOn; $('#t-real').setAttribute('aria-pressed', realOn); drawReal(); };
 $('#t-dim').onclick = () => { S.dim = !S.dim; $('#t-dim').setAttribute('aria-pressed', S.dim); drawDims(); };
+if (innerWidth <= 900) { S.people = false; $('#t-man').setAttribute('aria-pressed', false); }
 $('#t-man').onclick = () => { S.people = !S.people; $('#t-man').setAttribute('aria-pressed', S.people); if (S.people && view === 'inside') view = 'angle'; drawDims(); setView(view); };
 document.querySelectorAll('#views button').forEach(b => b.onclick = () => setView(b.dataset.v));
 
@@ -1765,8 +1874,22 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let drag = null, d
 function pick(e, objs) { const r = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, cam); return ray.intersectObjects(objs, false)[0]; }
 const ROLE = { '문': '문', '측판': '옆판', '중간 측판': '가운데 칸막이', '뒷판': '뒷판', '상판': '상판', '바닥판': '바닥판', '가로에이프런': '보강대 (가로 에이프런)', '상단에이프런': '위 보강대', '보조선반': '보조 선반', '툴거치대': '도구 거치대', '선반': '선반 (옵션)' };
 function hideTip() { $('#ptip').hidden = true; if (selMesh) { selMesh.material = selMat; selMesh = null; } }
+const pickItem = e => {      // 안쪽 공간 단계의 여과기·봄베
+  if (!fitMesh || !fitMesh.visible || S.step !== 3) return null;
+  const r = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, cam);
+  const hit = ray.intersectObjects(fitMesh.children, true)[0]; if (!hit) return null;
+  let g = hit.object; while (g.parent && g.parent !== fitMesh) g = g.parent;
+  return g.userData.item === undefined ? null : g;
+};
 renderer.domElement.addEventListener('pointerdown', e => {
   down = { x: e.clientX, y: e.clientY }; hideTip();
+  const G = pickItem(e);
+  if (G) {
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -G.position.y * 0.001), pt = new THREE.Vector3(); ray.ray.intersectPlane(plane, pt);
+    while (G.children.length > G.userData.parts) G.remove(G.children[G.children.length - 1]);      // 옮기는 동안 호스는 감춤
+    drag = { item: G, plane, ox: pt.x / 0.001 - G.position.x, oz: pt.z / 0.001 - G.position.z }; ctl.enabled = false; renderer.domElement.setPointerCapture(e.pointerId);
+    e.stopImmediatePropagation(); e.preventDefault(); return;
+  }
   const h = pick(e, tankObjs.map(o => o.gl)); if (!h) return;
   const i = h.object.userData.tank, t = S.tanks[i], top = topBox().max.y * 0.001;
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -top), pt = new THREE.Vector3(); ray.ray.intersectPlane(plane, pt);
@@ -1774,9 +1897,17 @@ renderer.domElement.addEventListener('pointerdown', e => {
   e.stopImmediatePropagation(); e.preventDefault();
 }, { capture: true });
 renderer.domElement.addEventListener('pointermove', e => {
-  if (!drag) { if (e.pointerType === 'mouse') renderer.domElement.style.cursor = tankObjs.length && pick(e, tankObjs.map(o => o.gl)) ? 'grab' : ''; return; }
+  if (!drag) { if (e.pointerType === 'mouse') renderer.domElement.style.cursor = pickItem(e) || (tankObjs.length && pick(e, tankObjs.map(o => o.gl))) ? 'grab' : ''; return; }
   renderer.domElement.style.cursor = 'grabbing';
   pick(e, []); const pt = new THREE.Vector3(); if (!ray.ray.intersectPlane(drag.plane, pt)) return;
+  if (drag.item) {      // 칸 위에 있으면 벽을 뚫지 않게 칸 안으로 붙임
+    const [w, d] = drag.item.userData.size; let x = pt.x / 0.001 - drag.ox, z = pt.z / 0.001 - drag.oz;
+    x = Math.max(geoBox.min.x - 500, Math.min(geoBox.max.x + 500, x)); z = Math.max(geoBox.min.z, Math.min(geoBox.max.z + 500, z));
+    const B = bays(), b = B.find(q => x >= q.x0 && x <= q.x1 && z <= q.z1 + 40);
+    if (b) { if (w <= b.w) x = Math.max(b.x0 + w / 2, Math.min(b.x1 - w / 2, x)); if (d <= b.d) z = Math.max(b.z0 + d / 2, Math.min(b.z1 - d / 2, z)); drag.item.position.y = b.y0; }
+    else drag.item.position.y = 0;
+    drag.item.position.x = x; drag.item.position.z = z; drag.moved = true; return;
+  }
   const t = S.tanks[drag.i]; let [x, z] = clampTank(t, pt.x / 0.001 - drag.ox, pt.z / 0.001 - drag.oz);
   const others = S.tanks.filter((_, k) => k !== drag.i);
   if (!others.some(o => overlap(t, x, z, o))) { t.x = x; t.z = z; }
@@ -1784,7 +1915,11 @@ renderer.domElement.addEventListener('pointermove', e => {
   else if (!others.some(o => overlap(t, t.x, z, o))) t.z = z;
 });
 addEventListener('pointerup', e => {
-  if (drag) { drag = null; ctl.enabled = true; renderer.domElement.style.cursor = ''; return; }
+  if (drag) {
+    const g = drag.item, did = drag.moved; drag = null; ctl.enabled = true; renderer.domElement.style.cursor = '';
+    if (g) { const it = S.items[g.userData.item]; if (it && did) Object.assign(it, { x: g.position.x, z: g.position.z, ww: g.userData.size[0], dd: g.userData.size[1] }); showFit(); drawDims(); }
+    down = null; return;
+  }
   if (!down || e.target !== renderer.domElement || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }      // 돌리기(끌기)였으면 무시
   down = null;
   const meshes = parts.map(q => q.mesh).concat(shelfMeshes), h = pick(e, meshes); if (!h) return;
