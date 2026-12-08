@@ -58,13 +58,23 @@
   .eg-out { border-radius: 12px; padding: 9px 11px; line-height: 1.5; background: #fff3d6; word-break: keep-all; } .eg-out.good { background: #e5f5ea; } .eg-out.bad { background: #fde7e4; } .eg-out p { margin: 3px 0; } .eg-out small { color: var(--sub); display: block; }
   .eg-fix, .eg-ask { display: block; width: 100%; margin-top: 8px; background: var(--ink); color: #fff; padding: 9px; }
   aside .ergo { position: static; max-height: none; width: auto; box-shadow: none; border: 1px solid #eee; margin-bottom: 14px; }
-  .real { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); background: #fff; border-radius: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.22); overflow: hidden; z-index: 6; }
-  .real[hidden] { display: none; } .real img { display: block; width: 100%; height: min(62vh, 520px); object-fit: cover; }
-  .real-b { display: flex; align-items: center; gap: 10px; padding: 10px 14px; } .real-b span { flex: 1; min-width: 0; } .real-b small { display: block; color: var(--sub); font-size: 12px; } .real-b button { border: 0; border-radius: 999px; background: #eee; font: inherit; font-size: 13px; font-weight: 700; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
-  @media (max-width: 900px) { .real img { height: 30vh; } }
+  .mode { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 8; display: flex; gap: 2px; padding: 3px; background: rgba(255,255,255,.94); border-radius: 999px; box-shadow: 0 4px 18px rgba(0,0,0,.16); white-space: nowrap; }
+  .mode button { border: 0; background: none; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; color: #555; } .mode button.on { background: #111; color: #fff; }
+  .real { position: absolute; inset: 0; z-index: 5; background: #efece6; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 58px 12px 0; box-sizing: border-box; }
+  .real[hidden] { display: none; }
+  .rp-main { position: relative; flex: 1; min-height: 0; width: 100%; border-radius: 16px; overflow: hidden; }
+  .rp-main .rp-bg { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(28px) brightness(.8); }
+  .rp-main .rp-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .rp-cap { position: absolute; left: 12px; top: 12px; background: rgba(17,17,17,.78); color: #fff; border-radius: 12px; padding: 8px 12px; font-size: 13px; line-height: 1.45; max-width: calc(100% - 24px); box-sizing: border-box; word-break: keep-all; } .rp-cap small { display: block; opacity: .8; font-size: 11.5px; }
+  .rp-row { display: flex; gap: 6px; max-width: 100%; overflow-x: auto; flex: none; align-items: center; }
+  .rp-row .rp-t { border: 0; background: #fff; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; flex: none; } .rp-row .rp-t.on { background: #111; color: #fff; }
+  .rp-row .rp-th { border: 2px solid transparent; padding: 0; border-radius: 9px; overflow: hidden; width: 52px; height: 52px; flex: none; cursor: pointer; background: none; } .rp-row .rp-th.on { border-color: #111; } .rp-row .rp-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .stage-photo .tools, .stage-photo .vrow, .stage-photo .ptip, .stage-photo .pip, .stage-photo .note, .stage-photo .ergo, .stage-photo .eg { display: none !important; }
+  .stage-photo .bottom { z-index: 6; }
+  @media (max-width: 900px) { .mode { top: 6px; } .mode button { padding: 6px 12px; font-size: 12px; } .real { padding: 44px 8px 0; gap: 5px; } .rp-row .rp-th { width: 38px; height: 38px; } .rp-cap { font-size: 11.5px; padding: 5px 9px; left: 6px; top: 6px; } .rp-cap small { display: none; } .rp-row .rp-t { padding: 5px 9px; } #stage:not(.stage-photo) .tools { margin-top: 50px; } #stage.stage-photo { height: 56vh !important; min-height: 380px; } .rp-main::after { width: 70px; height: 20px; } }
   /* 브랜드 서명: 반복 무늬 대신 매장 간판(3D 벽) + 구석 로고 하나 */
   #stage::after { content: ''; position: absolute; left: 18px; bottom: 22px; width: 96px; height: 28px; pointer-events: none; z-index: 3; background: url(img/logo.png) left center / contain no-repeat; mix-blend-mode: multiply; opacity: .55; }
-  .real::after { content: ''; position: absolute; right: 14px; bottom: 70px; width: 104px; height: 30px; pointer-events: none; background: url(img/logo.png) right center / contain no-repeat; filter: invert(1); mix-blend-mode: screen; opacity: .85; }
+  .rp-main::after { content: ''; position: absolute; right: 14px; bottom: 12px; width: 104px; height: 30px; pointer-events: none; background: url(img/logo.png) right center / contain no-repeat; filter: invert(1); mix-blend-mode: screen; opacity: .85; }
   @media (max-width: 900px) { #stage::after { display: none; } }
   .sum span { white-space: nowrap; flex: none; } .rq-g { font-size: 12px; font-weight: 700; color: var(--sub); margin: 12px 0 6px; }
   .rq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -422,10 +432,10 @@
       <button id="t-dim" aria-pressed="true">📏 치수</button>
       <button id="t-man" aria-pressed="true" title="성인 남성과 크기 비교">🧍 사람</button>
       <button id="t-pip" aria-pressed="false">🔍 단면</button>
-      <button id="t-real" aria-pressed="false">📷 실물</button>
       <button id="t-mat">📖 소재</button>
     </div>
     <div class="ptip" id="ptip" hidden></div>
+    <div class="mode" id="mode"><button type="button" data-m="photo">📷 실제 사진</button><button type="button" data-m="3d">🧊 3D 치수</button></div>
     <div class="real" id="real" hidden></div>
     <div class="pip" id="pip" hidden><div class="ph"><span id="pip-t">단면 확대</span><button id="pip-x" aria-label="닫기">✕</button></div><div class="win" id="pip-win"></div><div class="pl" id="pip-l"></div></div>
     <div class="bottom">
@@ -1629,17 +1639,36 @@ $('#t-mat').onclick = openMat; $('#l-mat').onclick = openMat; $('#mat-x').onclic
 $('#mat').onclick = e => { if (e.target.id === 'mat') closeMat(); };
 addEventListener('keydown', e => { if (e.key === 'Escape') closeMat(); });
 $('#quick').onclick = () => { Object.assign(S, { line: BEST.line, fin: BEST.fin, W: BEST.W, D: BEST.D, H: 750 }); S.step = 1; stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); };
-// 지금 고른 라인·색의 실제 제품 사진 (첫 화면 사진 가운데서)
-let realOn = false, realI = 0;
-function drawReal() {
-  const box = $('#real'); box.hidden = !realOn; if (!realOn) return;
-  const list = INTRO_PICS.filter(x => x.go && x.go[0] === S.line && x.go[1] === S.fin), x = list[realI % (list.length || 1)];
-  box.innerHTML = x ? `<img src="img/intro/${x.f}" alt="${x.n}" style="object-position:${x.o}"><div class="real-b"><span><b>${x.n}</b><small>실제 제품 사진 · 고른 크기와 다를 수 있어요</small></span>${list.length > 1 ? '<button type="button" class="real-n">다음 사진</button>' : ''}<button type="button" class="real-x">닫기</button></div>`
-    : `<div class="real-b"><span><b>${S.fin} 실물 사진은 준비 중입니다</b><small>상담 때 보내 드립니다</small></span><button type="button" class="real-x">닫기</button></div>`;
-  box.querySelector('.real-x').onclick = () => { realOn = false; $('#t-real').setAttribute('aria-pressed', false); drawReal(); };
-  const n = box.querySelector('.real-n'); if (n) n.onclick = () => { realI++; drawReal(); };
+// ---------- 실제 사진 보기: 고른 라인·색·크기의 구매 고객 설치 사진(사용 허락 받은 리뷰 사진, img/review) ----------
+const SHOTS = {"mono|화이트|120|45":{"o":["007"],"i":["002"]},"mono|화이트|45|30":{"o":["008"],"i":[]},"mono|화이트|45|45":{"o":["011","010"],"i":[]},"mono|화이트|60|30":{"o":["015","016","012","020"],"i":[]},"mono|화이트|60|45":{"o":["024","025"],"i":[]},"mono|화이트|90|45":{"o":["032","037","036","034"],"i":["033"]},"pure|고무나무|120|45":{"o":["044","040","041"],"i":["046"]},"pure|고무나무|30|30":{"o":["048","050"],"i":["049"]},"pure|고무나무|45|30":{"o":["051","052"],"i":[]},"pure|고무나무|60|30":{"o":["054","057"],"i":["060"]},"pure|고무나무|60|45":{"o":["071","063"],"i":["066","061"]},"pure|고무나무|90|45":{"o":["073","077","075"],"i":["074","076"]},"pure|멀바우|120|45":{"o":["087","086"],"i":[]},"pure|멀바우|30|30":{"o":["090","092"],"i":["093"]},"pure|멀바우|45|30":{"o":["099","102"],"i":["101","103"]},"pure|멀바우|60|30":{"o":["110","106"],"i":["117","118"]},"pure|멀바우|60|45":{"o":["141","147","149","121"],"i":["142","146","119"]},"pure|멀바우|90|45":{"o":["160","159","164"],"i":["158","166"]}};
+let realWant = true, realOn = false, realI = 0, realTab = 'o', realKey = '';
+function shotSet() {      // 같은 크기 → 없으면 같은 색의 가장 가까운 크기
+  const P = PRICES ? priceOf() : null, w = P ? P.base.W / 10 : S.W / 10, d = P ? P.base.D / 10 : S.D / 10, head = `${S.line}|${S.fin}|`;
+  const keys = Object.keys(SHOTS).filter(k => k.startsWith(head)); if (!keys.length) return null;
+  const dist = k => { const [, , a, b] = k.split('|'); return Math.abs(a - w) * 3 + Math.abs(b - d); };
+  const k = keys.sort((x, y) => dist(x) - dist(y))[0], [, , sw, sd] = k.split('|');
+  return { k, w, d, sw: +sw, sd: +sd, exact: dist(k) === 0, set: SHOTS[k] };
 }
-$('#t-real').onclick = () => { realOn = !realOn; $('#t-real').setAttribute('aria-pressed', realOn); drawReal(); };
+function drawReal() {
+  const box = $('#real'), got = shotSet(), allow = S.step !== 3;      // 4단계(여과기 넣어 보기)는 3D 로
+  realOn = realWant && allow && !!got;
+  $('#mode').style.display = allow && got ? '' : 'none';
+  document.querySelectorAll('#mode button').forEach(m => m.classList.toggle('on', (m.dataset.m === 'photo') === realOn));
+  box.hidden = !realOn; $('#stage').classList.toggle('stage-photo', realOn);
+  if (!realOn) { realKey = ''; return; }
+  const tab = got.set[realTab].length ? realTab : 'o', list = got.set[tab], i = realI % list.length;
+  box.style.paddingBottom = ($('.bottom') ? $('.bottom').offsetHeight + 18 : 90) + 'px';
+  const key = [got.k, got.w, got.d, tab, i].join();
+  if (key === realKey) return; realKey = key;
+  const name = `${LINES[S.line].name} ${S.fin} ${got.sw}×${got.sd}`;
+  box.innerHTML = `<div class="rp-main"><img class="rp-bg" src="img/review/${list[i]}.jpg" alt=""><img class="rp-img" src="img/review/${list[i]}.jpg" alt="${name} 구매 고객 설치 사진">
+      <div class="rp-cap"><b>구매 고객 사진 · ${name}</b><small>${got.exact ? '고르신 크기와 같은 제품이에요' : `고르신 ${got.w}×${got.d} 사진은 아직 없어 같은 색의 다른 크기를 보여 드려요`} · 조명에 따라 색이 달라 보일 수 있어요</small></div></div>
+    <div class="rp-row"><button type="button" class="rp-t${tab === 'o' ? ' on' : ''}" data-t="o">겉모습</button>${got.set.i.length ? `<button type="button" class="rp-t${tab === 'i' ? ' on' : ''}" data-t="i">문 열면</button>` : ''}${list.map((f, j) => `<button type="button" class="rp-th${j === i ? ' on' : ''}" data-i="${j}" aria-label="사진 ${j + 1}"><img src="img/review/${f}.jpg" alt="" loading="lazy"></button>`).join('')}</div>`;
+  box.querySelectorAll('.rp-t').forEach(x => x.onclick = () => { realTab = x.dataset.t; realI = 0; drawReal(); });
+  box.querySelectorAll('.rp-th').forEach(x => x.onclick = () => { realI = +x.dataset.i; drawReal(); });
+  box.querySelector('.rp-img').onclick = () => { realI = i + 1; drawReal(); };
+}
+document.querySelectorAll('#mode button').forEach(m => m.onclick = () => { realWant = m.dataset.m === 'photo'; drawReal(); if (!realWant) resize(); });
 $('#t-dim').onclick = () => { S.dim = !S.dim; $('#t-dim').setAttribute('aria-pressed', S.dim); drawDims(); };
 $('#t-man').onclick = () => { S.people = !S.people; $('#t-man').setAttribute('aria-pressed', S.people); if (S.people && view === 'inside') view = 'angle'; drawDims(); setView(view); };
 document.querySelectorAll('#views button').forEach(b => b.onclick = () => setView(b.dataset.v));
