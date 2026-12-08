@@ -34,7 +34,7 @@
   .tools { position: absolute; top: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px; }
   .tools button { border: 0; background: #fff; border-radius: 999px; padding: 9px 14px; font-size: 13px; font-weight: 700; box-shadow: 0 1px 6px rgba(0,0,0,.1); cursor: pointer; text-align: left; }
   .tools button[aria-pressed=true] { background: var(--ink); color: #fff; }
-  .ergo { position: absolute; left: 16px; bottom: 110px; width: 264px; background: rgba(255,255,255,.95); border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,.1); padding: 12px 14px; font-size: 13px; z-index: 4; }
+  .ergo { position: absolute; right: 16px; bottom: 112px; width: 276px; max-height: calc(100% - 310px); overflow: auto; background: rgba(255,255,255,.95); border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,.1); padding: 12px 14px; font-size: 13px; z-index: 4; }
   .ergo[hidden] { display: none; }
   .eg-row { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; } .eg-row b { width: 34px; flex: none; } .eg-row i { font-style: normal; color: var(--sub); }
   .eg-row input { width: 40px; min-width: 0; border: 1px solid #ddd; border-radius: 8px; padding: 6px 4px; font: inherit; font-weight: 700; text-align: center; -moz-appearance: textfield; } .eg-row input::-webkit-inner-spin-button { display: none; }
@@ -42,8 +42,11 @@
   .eg-hint { font-size: 11px; color: var(--sub); margin: -2px 0 8px 38px; }
   .eg-out { border-radius: 12px; padding: 9px 11px; line-height: 1.5; background: #fff3d6; word-break: keep-all; } .eg-out.good { background: #e5f5ea; } .eg-out.bad { background: #fde7e4; } .eg-out p { margin: 3px 0; } .eg-out small { color: var(--sub); display: block; }
   .eg-fix, .eg-ask { display: block; width: 100%; margin-top: 8px; background: var(--ink); color: #fff; padding: 9px; }
-  aside .ergo { position: static; width: auto; box-shadow: none; border: 1px solid #eee; margin-bottom: 14px; }
-  aside:has(.ergo:not([hidden])) .hero p { display: none; } aside:has(.ergo:not([hidden])) .hero h1 { font-size: 22px; margin-bottom: 8px; }
+  aside .ergo { position: static; max-height: none; width: auto; box-shadow: none; border: 1px solid #eee; margin-bottom: 14px; }
+  .real { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); background: #fff; border-radius: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.22); overflow: hidden; z-index: 6; }
+  .real[hidden] { display: none; } .real img { display: block; width: 100%; height: min(62vh, 520px); object-fit: cover; }
+  .real-b { display: flex; align-items: center; gap: 10px; padding: 10px 14px; } .real-b span { flex: 1; min-width: 0; } .real-b small { display: block; color: var(--sub); font-size: 12px; } .real-b button { border: 0; border-radius: 999px; background: #eee; font: inherit; font-size: 13px; font-weight: 700; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
+  @media (max-width: 900px) { .real img { height: 30vh; } }
   .note { position: absolute; top: 16px; left: 16px; max-width: 300px; font-size: 12px; color: var(--sub); line-height: 1.5; background: rgba(255,255,255,.75); padding: 8px 12px; border-radius: 10px; backdrop-filter: blur(8px); }
   .bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 12px; align-items: center; background: linear-gradient(transparent, rgba(244,244,242,.95) 40%); }
   .views { display: flex; gap: 6px; background: #fff; padding: 4px; border-radius: 999px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
@@ -288,9 +291,11 @@
       <button id="t-dim" aria-pressed="true">📏 치수</button>
       <button id="t-man" aria-pressed="true" title="성인 남성과 크기 비교">🧍 사람</button>
       <button id="t-pip" aria-pressed="false">🔍 단면</button>
+      <button id="t-real" aria-pressed="false">📷 실물</button>
       <button id="t-mat">📖 소재</button>
     </div>
     <div class="ptip" id="ptip" hidden></div>
+    <div class="real" id="real" hidden></div>
     <div class="pip" id="pip" hidden><div class="ph"><span id="pip-t">단면 확대</span><button id="pip-x" aria-label="닫기">✕</button></div><div class="win" id="pip-win"></div><div class="pl" id="pip-l"></div></div>
     <div class="bottom">
       <div class="vrow"><div class="views" id="views"><button data-v="angle" class="on">비스듬히</button><button data-v="front">정면</button><button data-v="side">옆</button><button data-v="top">위</button><button data-v="inside">안쪽</button></div><button class="doorbtn" id="t-door" aria-pressed="false">문 열기</button></div>
@@ -501,7 +506,16 @@ ctl.enableDamping = true; ctl.minDistance = 0.6; ctl.maxDistance = 7; ctl.maxPol
 const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(1.2, 3, 2.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 6;
 Object.assign(sun.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5, near: 0.5, far: 8 }); sun.shadow.bias = -0.0004; scene.add(sun);
 scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e4dc, 0.35));
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.16 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+// 실제 질감 사진(img/tex) — 못 읽으면 아래 grainTex 그림을 그대로 씀
+const PHOTO = {};
+for (const [k, f] of [['walnut', 'walnut'], ['merbau', 'merbau'], ['rubber', 'rubber'], ['floor', 'floor']]) new THREE.TextureLoader().load(`img/tex/${f}.jpg`, t => {
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 8; PHOTO[k] = t;
+  if (k === 'floor') { t.repeat.set(20, 20); floor.material.map = t; floor.material.color.set(0xffffff); floor.material.needsUpdate = true; } else { t.repeat.set(1 / 600, 1 / 600); lastMat = ''; lastKey = ''; }
+});
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 5), new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.95 })); wall.position.set(0, 2.5, -0.6); wall.receiveShadow = true; scene.add(wall);
+const contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 12, 64, 64, 64); r.addColorStop(0, 'rgba(30,22,14,.55)'); r.addColorStop(0.55, 'rgba(30,22,14,.28)'); r.addColorStop(1, 'rgba(30,22,14,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })() }));
+contact.rotation.x = -Math.PI / 2; contact.position.y = 0.002; scene.add(contact);      // 가구 밑 부드러운 그림자
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: 0xcdb894, roughness: 0.72 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 const root = new THREE.Group(); root.scale.setScalar(0.001); scene.add(root);      // 안은 mm
 
 function grainTex(kind, base) {      // 나뭇결 (실제 자재 사진이 생기면 바꿈)
@@ -536,16 +550,17 @@ function noiseTex() {      // HPL 표면의 아주 고운 결 (빛 반사가 살
 }
 const matCache = {};
 function mats() {
+  const photo = (kind, color) => PHOTO[kind] || grainTex(kind, color);
   const L = LINES[S.line], f = L.fins.find(x => x.k === S.fin) || L.fins[0], key = S.line + f.k;
   if (matCache[key]) return matCache[key];
-  const map = f.tex ? grainTex(f.tex, f.c) : null;
+  const map = f.tex ? photo(f.tex, f.c) : null;
   if (S.line === 'mono') {
-    const face = new THREE.MeshPhysicalMaterial({ color: map ? 0xffffff : f.c, map, roughness: 1, roughnessMap: noiseTex(), clearcoat: 0.12, clearcoatRoughness: 0.35, specularIntensity: 0.6 });
+    const face = new THREE.MeshPhysicalMaterial({ color: map ? 0xc9bfb8 : f.c, map, roughness: 1, roughnessMap: noiseTex(), clearcoat: 0.12, clearcoatRoughness: 0.35, specularIntensity: 0.6 });
     const edge = new THREE.MeshStandardMaterial({ map: plyTex(f.c, L.t), roughness: 0.8 });
     return (matCache[key] = [face, edge]);
   }
   const face = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map, roughness: 0.62, clearcoat: 0.08, clearcoatRoughness: 0.5 });
-  const edge = new THREE.MeshStandardMaterial({ color: new THREE.Color(f.c).multiplyScalar(0.72), map: grainTex(f.tex, f.c), roughness: 0.7 });
+  const edge = new THREE.MeshStandardMaterial({ color: new THREE.Color(f.c).multiplyScalar(0.72), map: photo(f.tex, f.c), roughness: 0.7 });
   return (matCache[key] = [face, edge]);
 }
 
@@ -886,7 +901,10 @@ ergoEl.querySelector('.eg-add').onclick = () => {
 };
 function drawErgo() {
   const on = S.people && S.step !== 3 && !!geoBox; ergoEl.hidden = !on; if (!on) return;
-  if (ergoEl.nextElementSibling !== $('#bar')) $('#bar').parentElement.insertBefore(ergoEl, $('#bar'));      // 오른쪽 안내 칸에서 한눈에(PC·휴대폰 같음)
+  // PC: 메뉴와 분리해 그림 오른쪽 가장자리(메뉴 바로 옆)에 따로. 휴대폰(좁은 화면): 그림 아래 안내 칸
+  const narrow = stage.clientWidth < 760;
+  if (narrow) { if (ergoEl.nextElementSibling !== $('#bar')) $('#bar').parentElement.insertBefore(ergoEl, $('#bar')); }
+  else if (ergoEl.parentElement !== stage) stage.appendChild(ergoEl);
   const inp = ergoEl.querySelector('.eg-h'); if (document.activeElement !== inp) inp.value = S.stature;
   const T = workTank(), E = ergoOf(S.stature, S.H, T.h), top = topBox(), big = T.user && (T.w > top.max.x - top.min.x + 5 || T.d > top.max.z - top.min.z + 5);
   const out = ergoEl.querySelector('.eg-out');
@@ -926,7 +944,7 @@ function setView(v, instant) {
   const mob = stage.clientWidth < 600, c = new THREE.Vector3(0, H * (v === 'inside' ? 0.3 : 0.36) - (mob ? 0.06 : 0.04), 0); let r = Math.max(W * 1.05, H * 1.25, D) * (mob ? 3.9 : 3.3);      // 아래 정보 막대에 가리지 않게 제품을 조금 위로
   if (showPeople()) {      // 사람까지 한 화면에: 폭 = 선 사람 ~ 앉은 사람, 높이 = 선 키
     const left = (standMan.position.x - 420) / 1000, right = (sitMan.position.x + 330) / 1000, tall = Math.max(H, S.stature / 100 + 0.15);
-    c.set((left + right) / 2, tall * (mob ? 0.22 : 0.43), 0); r = Math.max((right - left) * (mob ? 1.2 : 0.72), tall * 1.05) * (mob ? 5.1 : 3.0);      // 휴대폰은 아래 막대에 다리가 가리지 않게 작게·위로
+    c.set((left + right) / 2 + (stage.clientWidth >= 760 ? (right - left) * 0.12 : 0), tall * (mob ? 0.22 : 0.43), 0); r = Math.max((right - left) * (mob ? 1.2 : 0.72), tall * 1.05) * (mob ? 5.1 : 3.0);      // 휴대폰은 아래 막대에 다리가 가리지 않게 작게·위로
   }
   const dir = { front: [0, 0.12, 1], angle: [0.75, 0.42, 1], side: [1, 0.15, 0.08], rside: [1, 0.2, 0.25], lside: [-1, 0.2, 0.25], back: [0.25, 0.2, -1], top: [0.001, 1, 0.3], inside: [0.15, 0.25, 1] }[v];
   const to = new THREE.Vector3(...dir).normalize().multiplyScalar(v === 'inside' && !mob ? r * 0.8 : r).add(c);
@@ -957,6 +975,7 @@ function loop() {
   const hk = `${S.step}|${S.hose}|${S.filter}|${S.tanks.map(t => [t.x, t.z, t.w, t.h].join()).join(';')}`;
   if (hk !== lastHose) { lastHose = hk; fitDirty = true; drawDims(); if (S.step !== lastStep) { lastStep = S.step; setView(view); } }
   syncTanks(); ctl.update();
+  if (geoBox) { wall.position.z = geoBox.min.z / 1000 - 0.12; wall.visible = cam.position.z > wall.position.z + 0.15; contact.scale.set((geoBox.max.x - geoBox.min.x) / 1000 * 1.55, (geoBox.max.z - geoBox.min.z) / 1000 * 1.9, 1); contact.position.z = (geoBox.min.z + geoBox.max.z) / 2000; }      // 뒤에서 볼 때는 벽을 치움
   renderer.render(scene, cam); renderPip(); placeLabels(); requestAnimationFrame(loop);
 }
 
@@ -972,6 +991,7 @@ function opt(el, items, pick) {
 }
 function codeOf() { return `${S.W >= 1000 ? S.W / 100 : S.W / 10}${S.D / 10}`; }
 function draw() {
+  if (typeof realOn !== 'undefined') queueMicrotask(drawReal);
   fixShelf();
   const L = LINES[S.line], P = PRICES ? priceOf() : null, base = baseOf(S.W, S.D), m = MODELS[(S.line === 'mono' ? 'mono_' : 'pure_') + base[0]];
   const BEST_T = '<span class="best">BEST</span>';
@@ -1093,6 +1113,17 @@ $('#t-mat').onclick = openMat; $('#l-mat').onclick = openMat; $('#mat-x').onclic
 $('#mat').onclick = e => { if (e.target.id === 'mat') closeMat(); };
 addEventListener('keydown', e => { if (e.key === 'Escape') closeMat(); });
 $('#quick').onclick = () => { Object.assign(S, { line: BEST.line, fin: BEST.fin, W: BEST.W, D: BEST.D, H: 750 }); S.step = 1; stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); };
+// 지금 고른 라인·색의 실제 제품 사진 (첫 화면 사진 가운데서)
+let realOn = false, realI = 0;
+function drawReal() {
+  const box = $('#real'); box.hidden = !realOn; if (!realOn) return;
+  const list = INTRO_PICS.filter(x => x.go && x.go[0] === S.line && x.go[1] === S.fin), x = list[realI % (list.length || 1)];
+  box.innerHTML = x ? `<img src="img/intro/${x.f}" alt="${x.n}" style="object-position:${x.o}"><div class="real-b"><span><b>${x.n}</b><small>실제 제품 사진 · 고른 크기와 다를 수 있어요</small></span>${list.length > 1 ? '<button type="button" class="real-n">다음 사진</button>' : ''}<button type="button" class="real-x">닫기</button></div>`
+    : `<div class="real-b"><span><b>${S.fin} 실물 사진은 준비 중입니다</b><small>상담 때 보내 드립니다</small></span><button type="button" class="real-x">닫기</button></div>`;
+  box.querySelector('.real-x').onclick = () => { realOn = false; $('#t-real').setAttribute('aria-pressed', false); drawReal(); };
+  const n = box.querySelector('.real-n'); if (n) n.onclick = () => { realI++; drawReal(); };
+}
+$('#t-real').onclick = () => { realOn = !realOn; $('#t-real').setAttribute('aria-pressed', realOn); drawReal(); };
 $('#t-dim').onclick = () => { S.dim = !S.dim; $('#t-dim').setAttribute('aria-pressed', S.dim); drawDims(); };
 $('#t-man').onclick = () => { S.people = !S.people; $('#t-man').setAttribute('aria-pressed', S.people); if (S.people && view === 'inside') view = 'angle'; drawDims(); setView(view); };
 document.querySelectorAll('#views button').forEach(b => b.onclick = () => setView(b.dataset.v));
