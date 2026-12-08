@@ -1641,13 +1641,17 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeMat(); });
 $('#quick').onclick = () => { Object.assign(S, { line: BEST.line, fin: BEST.fin, W: BEST.W, D: BEST.D, H: 750 }); S.step = 1; stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); };
 // ---------- 실제 사진 보기: 고른 라인·색·크기의 구매 고객 설치 사진(사용 허락 받은 리뷰 사진, img/review) ----------
 const SHOTS = {"mono|화이트|120|45":{"o":["007"],"i":["002"]},"mono|화이트|45|30":{"o":["008"],"i":[]},"mono|화이트|45|45":{"o":["011","010"],"i":[]},"mono|화이트|60|30":{"o":["015","016","012","020"],"i":[]},"mono|화이트|60|45":{"o":["024","025"],"i":[]},"mono|화이트|90|45":{"o":["032","037","036","034"],"i":["033"]},"pure|고무나무|120|45":{"o":["044","040","041"],"i":["046"]},"pure|고무나무|30|30":{"o":["048","050"],"i":["049"]},"pure|고무나무|45|30":{"o":["051","052"],"i":[]},"pure|고무나무|60|30":{"o":["054","057"],"i":["060"]},"pure|고무나무|60|45":{"o":["071","063"],"i":["066","061"]},"pure|고무나무|90|45":{"o":["073","077","075"],"i":["074","076"]},"pure|멀바우|120|45":{"o":["087","086"],"i":[]},"pure|멀바우|30|30":{"o":["090","092"],"i":["093"]},"pure|멀바우|45|30":{"o":["099","102"],"i":["101","103"]},"pure|멀바우|60|30":{"o":["110","106"],"i":["117","118"]},"pure|멀바우|60|45":{"o":["141","147","149","121"],"i":["142","146","119"]},"pure|멀바우|90|45":{"o":["160","159","164"],"i":["158","166"]}};
+// 아카인 제품 사진(스튜디오·연출 이미지 포함) — 색상별
+const OWN = {"mono|월넛":["img/intro/3.webp","img/own/s00.jpg"],"mono|화이트":["img/intro/2.webp","img/intro/7.webp","img/own/s07.jpg","img/own/s08.jpg","img/own/s05.jpg","img/own/s09.jpg"],"pure|고무나무":["img/own/s15.jpg","img/own/s14.jpg","img/own/s11.jpg"],"pure|멀바우":["img/intro/8.webp","img/own/s12.jpg","img/own/s13.jpg","img/own/s16.jpg"]};
+const TABS = { o: '고객 사진', i: '문 열면', a: '아카인 사진' };
 let realWant = true, realOn = false, realI = 0, realTab = 'o', realKey = '';
-function shotSet() {      // 같은 크기 → 없으면 같은 색의 가장 가까운 크기
+function shotSet() {      // 고객 사진: 같은 크기 → 없으면 같은 색의 가장 가까운 크기. 아카인 사진: 색상별
   const P = PRICES ? priceOf() : null, w = P ? P.base.W / 10 : S.W / 10, d = P ? P.base.D / 10 : S.D / 10, head = `${S.line}|${S.fin}|`;
-  const keys = Object.keys(SHOTS).filter(k => k.startsWith(head)); if (!keys.length) return null;
+  const own = OWN[`${S.line}|${S.fin}`] || [], keys = Object.keys(SHOTS).filter(k => k.startsWith(head));
+  if (!keys.length) return own.length ? { k: head, w, d, set: { o: [], i: [], a: own } } : null;
   const dist = k => { const [, , a, b] = k.split('|'); return Math.abs(a - w) * 3 + Math.abs(b - d); };
-  const k = keys.sort((x, y) => dist(x) - dist(y))[0], [, , sw, sd] = k.split('|');
-  return { k, w, d, sw: +sw, sd: +sd, exact: dist(k) === 0, set: SHOTS[k] };
+  const k = keys.sort((x, y) => dist(x) - dist(y))[0], [, , sw, sd] = k.split('|'), path = f => `img/review/${f}.jpg`;
+  return { k, w, d, sw: +sw, sd: +sd, exact: dist(k) === 0, set: { o: SHOTS[k].o.map(path), i: SHOTS[k].i.map(path), a: own } };
 }
 function drawReal() {
   const box = $('#real'), got = shotSet(), allow = S.step !== 3;      // 4단계(여과기 넣어 보기)는 3D 로
@@ -1656,14 +1660,17 @@ function drawReal() {
   document.querySelectorAll('#mode button').forEach(m => m.classList.toggle('on', (m.dataset.m === 'photo') === realOn));
   box.hidden = !realOn; $('#stage').classList.toggle('stage-photo', realOn);
   if (!realOn) { realKey = ''; return; }
-  const tab = got.set[realTab].length ? realTab : 'o', list = got.set[tab], i = realI % list.length;
+  const tab = got.set[realTab].length ? realTab : ['o', 'a'].find(t => got.set[t].length), list = got.set[tab], i = realI % list.length;
   box.style.paddingBottom = ($('.bottom') ? $('.bottom').offsetHeight + 18 : 90) + 'px';
   const key = [got.k, got.w, got.d, tab, i].join();
   if (key === realKey) return; realKey = key;
-  const name = `${LINES[S.line].name} ${S.fin} ${got.sw}×${got.sd}`;
-  box.innerHTML = `<div class="rp-main"><img class="rp-bg" src="img/review/${list[i]}.jpg" alt=""><img class="rp-img" src="img/review/${list[i]}.jpg" alt="${name} 구매 고객 설치 사진">
-      <div class="rp-cap"><b>구매 고객 사진 · ${name}</b><small>${got.exact ? '고르신 크기와 같은 제품이에요' : `고르신 ${got.w}×${got.d} 사진은 아직 없어 같은 색의 다른 크기를 보여 드려요`} · 조명에 따라 색이 달라 보일 수 있어요</small></div></div>
-    <div class="rp-row"><button type="button" class="rp-t${tab === 'o' ? ' on' : ''}" data-t="o">겉모습</button>${got.set.i.length ? `<button type="button" class="rp-t${tab === 'i' ? ' on' : ''}" data-t="i">문 열면</button>` : ''}${list.map((f, j) => `<button type="button" class="rp-th${j === i ? ' on' : ''}" data-i="${j}" aria-label="사진 ${j + 1}"><img src="img/review/${f}.jpg" alt="" loading="lazy"></button>`).join('')}</div>`;
+  const mine = tab === 'a', color = `${LINES[S.line].name} ${S.fin}`, name = mine ? color : `${color} ${got.sw}×${got.sd}`;
+  const title = mine ? `아카인 사진(연출 포함) · ${name}` : `구매 고객 사진 · ${name}`;
+  const note = mine ? '색상 참고용이에요(연출 이미지 포함) · 크기·문 수는 고르신 것과 다를 수 있어요'
+    : `${got.exact ? '고르신 크기와 같은 제품이에요' : `고르신 ${got.w}×${got.d} 사진은 아직 없어 같은 색의 다른 크기를 보여 드려요`} · 조명에 따라 색이 달라 보일 수 있어요`;
+  box.innerHTML = `<div class="rp-main"><img class="rp-bg" src="${list[i]}" alt=""><img class="rp-img" src="${list[i]}" alt="${title}">
+      <div class="rp-cap"><b>${title}</b><small>${note}</small></div></div>
+    <div class="rp-row">${Object.keys(TABS).filter(t => got.set[t].length).map(t => `<button type="button" class="rp-t${t === tab ? ' on' : ''}" data-t="${t}">${TABS[t]}</button>`).join('')}${list.map((f, j) => `<button type="button" class="rp-th${j === i ? ' on' : ''}" data-i="${j}" aria-label="사진 ${j + 1}"><img src="${f}" alt="" loading="lazy"></button>`).join('')}</div>`;
   box.querySelectorAll('.rp-t').forEach(x => x.onclick = () => { realTab = x.dataset.t; realI = 0; drawReal(); });
   box.querySelectorAll('.rp-th').forEach(x => x.onclick = () => { realI = +x.dataset.i; drawReal(); });
   box.querySelector('.rp-img').onclick = () => { realI = i + 1; drawReal(); };
