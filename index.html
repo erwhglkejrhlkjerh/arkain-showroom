@@ -1214,7 +1214,7 @@ function drawDims() {
   dimGroup.children.forEach(o => o.geometry.dispose()); dimGroup.clear(); labels.innerHTML = ''; dimPts = [];
   placePeople();
   if (!geoBox) return;
-  if (people.visible) for (const [x, y, z, txt] of [[standHead[0], standTop + 110, standHead[1], `${S.stature}cm · 물갈이(사이펀)`], [sitMan.position.x, SIT_H * S.stature * 10 / MAN_H + 90, sitMan.position.z, '앉아서 감상']]) { const s = document.createElement('span'); s.textContent = txt; labels.appendChild(s); dimPts.push([new THREE.Vector3(x, y, z), s]); }
+  if (people.visible) { const s = document.createElement('span'); s.textContent = `${S.stature}cm`; labels.appendChild(s); dimPts.push([new THREE.Vector3(standHead[0], standTop + 110, standHead[1]), s]); }
   if (hoseInfo && S.step === 3) for (const [pt, txt] of hoseInfo.tips) { const s = document.createElement('span'); s.textContent = txt; labels.appendChild(s); dimPts.push([pt, s]); }
   if (!S.dim) return;
   const b = geoBox, o = 60, th = Math.max(0, ...S.tanks.map(t => t.h)), M = new THREE.LineBasicMaterial({ color: 0x111111 });      // 수조가 있으면 위 치수선을 수조 위로
