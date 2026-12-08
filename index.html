@@ -92,6 +92,10 @@
   .it-row b { grid-column: 1 / -1; font-size: 13px; } .it-row label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 700; color: var(--sub); }
   .it-row input { height: 38px; width: 100%; min-width: 0; box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 9px; padding: 0 8px; font: inherit; font-size: 15px; font-weight: 700; } .it-row button { height: 38px; border: 0; border-radius: 9px; background: var(--bg); cursor: pointer; font-weight: 800; }
   .res.ok, .res.no { line-height: 1.6; }
+  .order ol { margin: 0 0 10px; padding-left: 20px; line-height: 1.7; font-size: 13.5px; }
+  .od-memo { display: flex; gap: 8px; align-items: center; background: var(--bg); border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 700; margin-bottom: 8px; } .od-memo span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .od-memo button { flex: none; border: 0; border-radius: 999px; background: #fff; font: inherit; font-weight: 800; padding: 6px 12px; cursor: pointer; }
+  .od-go { display: block; text-align: center; background: #03c75a; color: #fff; font-weight: 900; border-radius: 12px; padding: 14px; text-decoration: none; margin-bottom: 4px; }
+  .order small { display: block; color: var(--sub); font-size: 11.5px; margin-bottom: 6px; } .od-no { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 6px; }
   .note { position: absolute; top: 16px; left: 16px; max-width: 360px; font-size: 12px; color: var(--sub); line-height: 1.5; background: rgba(255,255,255,.75); padding: 8px 12px; border-radius: 10px; backdrop-filter: blur(8px); }
   .bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 12px; align-items: center; background: linear-gradient(transparent, rgba(244,244,242,.95) 40%); }
   .views { display: flex; gap: 6px; background: #fff; padding: 4px; border-radius: 999px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
@@ -481,6 +485,7 @@
     <div class="step" data-s="4">
       <h2>이대로 상담받으세요.</h2><p class="lead">버튼을 누르면 구성이 복사되고 상담 창이 열립니다. <b>붙여 넣기만 하세요.</b></p>
       <div class="sum" id="sum"></div>
+      <div class="order" id="order"></div>
       <div class="sec-h">자주 하시는 요청 <span style="color:var(--sub);font-weight:600;font-size:13px">· 해당하는 것만 눌러 주세요</span></div>
       <div id="o-reqs"></div>
       <div class="sec-h">더 하실 말씀 <span style="color:var(--sub);font-weight:600;font-size:13px">· 선택</span></div>
@@ -567,6 +572,8 @@ const PRESETS = [['3030', 300, 300], ['4530', 450, 300], ['4545', 450, 450], ['6
 // 안에 넣어 볼 것: [id, 이름, 종류, 가로, 깊이, 높이(cm), 호스 mm] — 여과기는 업체 규격을 묶은 대표값, 봄베는 국내 판매처 표기(밸브 포함)
 const KINDS = [['fs', '소형 여과기', 'filter', 19, 19, 37, '12/16'], ['fl', '대형 여과기', 'filter', 24, 24, 45, '16/22'], ['c34', 'CO2 봄베 2kg', 'co2', 15, 15, 42], ['c49', 'CO2 봄베 4.9L', 'co2', 14, 14, 53]];
 const itemOf = id => { const k = KINDS.find(x => x[0] === id); return { kind: k[0], name: k[1], type: k[2], w: k[3], d: k[4], h: k[5], hose: k[6] }; };
+// 표준 구성 → 네이버 스토어 상품 번호 (라인|색|가로|깊이 mm). 2026-12-07 스토어 상품 목록 기준, 높이 75cm
+const STORE_ID = {"mono|월넛|300|300":"13685192508","mono|월넛|450|300":"13685192509","mono|월넛|600|300":"13685192510","mono|월넛|600|450":"13685192511","mono|월넛|900|450":"13685192512","mono|월넛|1200|450":"13685192513","mono|화이트|300|300":"12831863455","mono|화이트|450|300":"12831863457","mono|화이트|600|300":"12831863461","mono|화이트|450|450":"13052671979","mono|화이트|600|450":"12831863463","mono|화이트|900|450":"12831863464","mono|화이트|1200|450":"12831863465","pure|고무나무|300|300":"13249377197","pure|고무나무|450|300":"13249377198","pure|고무나무|600|300":"13249377199","pure|고무나무|450|450":"13684690773","pure|고무나무|600|450":"13249377200","pure|고무나무|900|450":"13249377201","pure|고무나무|1200|450":"13249377202","pure|멀바우|300|300":"13249377191","pure|멀바우|450|300":"13249377192","pure|멀바우|600|300":"13249377193","pure|멀바우|450|450":"13684690772","pure|멀바우|600|450":"13249377194","pure|멀바우|900|450":"13249377195","pure|멀바우|1200|450":"13249377196"};
 const itemsText = () => S.items.map(x => `${x.name} ${x.w}×${x.d}×${x.h}cm`).join(', ') || '없음';
 // CO2 봄베 모양: 파란 몸통 + 둥근 어깨 + 밸브
 function bombeShape(w, h, d, color) {
@@ -613,6 +620,30 @@ const REQS = [
 const reqItems = () => REQS.flatMap(g => g[1]);
 const reqText = () => reqItems().filter(x => S.reqs.includes(x[0])).map(x => (S.reqVal[x[0]] || '').trim() ? `${x[0]}(${S.reqVal[x[0]].trim()})` : x[0]).join(', ');
 const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 스토어에서 바로 주문: 표준은 그 상품으로, 맞춤은 기준 상품 + 담을 추가상품 + 배송 메시지까지 알려 줌
+function renderOrder(P) {
+  const box = $('#order'), b = P && P.base, id = b && STORE_ID[`${S.line}|${S.fin}|${b.W}|${b.D}`];
+  const head = '<div class="sec-h">🛒 네이버 스토어에서 바로 주문</div>';
+  const shrink = P && Object.values(P.st).some(v => v < 0);
+  if (!id || shrink || P.shelfN) {
+    box.innerHTML = head + `<div class="od-no">${P && P.shelfN ? '선반을 추가한 구성은' : shrink ? '표준보다 줄이는 크기는' : '이 구성은'} 상담 후 주문할 수 있어요. 아래 상담 버튼을 눌러 주세요.</div>`;
+    return;
+  }
+  const url = 'https://smartstore.naver.com/arkain/products/' + id, name = `${LINES[S.line].name} ${S.fin} ${b.W / 10}×${b.D / 10}cm`;
+  const adds = [['가로', P.st.W], ['세로', P.st.D], ['높이', P.st.H]].filter(x => x[1] > 0);
+  const plugs = plugText(), plain = plugs.startsWith('없음');
+  const memo = [adds.length ? `맞춤 ${S.W / 10}x${S.D / 10}x${S.H / 10}` : '', plain ? '' : `구멍막기: ${plugs}`, reqText()].filter(Boolean).join(' / ');
+  const steps = [`<b>${name}</b> 상품 열기`].concat(
+    adds.length ? [`추가상품 <b>「사이즈 조절」</b> 담기 — ${adds.map(x => `${x[0]} ${x[1]}개`).join(' · ')} (1개 = 5cm)`] : [],
+    memo ? ['결제 화면의 <b>배송 메시지</b>에 아래 글 붙여 넣기'] : []);
+  box.innerHTML = head + `<ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol>` +
+    (memo ? `<div class="od-memo"><span>${escH(memo)}</span><button type="button" class="od-copy">복사</button></div>` : '') +
+    `<a class="od-go" href="${url}" target="_blank" rel="noopener">${memo ? '글 복사하고 ' : ''}스토어에서 주문하기 →</a>` +
+    `<small>스토어의 현재 가격·할인이 우선합니다.${memo.length > 50 ? ' 배송 메시지가 길면 톡톡 상담으로 보내 주세요.' : ''}</small>`;
+  const copy = () => { navigator.clipboard.writeText(memo).then(() => toast('배송 메시지를 복사했습니다.')).catch(() => toast('복사가 안 되면 글을 길게 눌러 복사해 주세요.')); };
+  const c = box.querySelector('.od-copy'); if (c) c.onclick = copy;
+  if (memo) box.querySelector('.od-go').addEventListener('click', copy);
+}
 function renderItems() {
   const box = $('#o-items'); if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
   box.innerHTML = S.items.map((x, i) => `<div class="it-row" data-i="${i}"><b>${i + 1}. ${x.name}</b>${['w', 'd', 'h'].map(k => `<label>${{ w: '가로', d: '깊이', h: '높이' }[k]}<input type="number" data-k="${k}" value="${x[k]}" min="1" max="200" step="0.5" inputmode="decimal"></label>`).join('')}<button type="button" aria-label="${x.name} 빼기">✕</button></div>`).join('');
@@ -1320,6 +1351,7 @@ function draw() {
   if (reqText()) rows.splice(rows.findIndex(r => r[0] === '올릴 수조') + 1, 0, ['요청', escH(reqText())]);
   $('#sum').innerHTML = rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
   renderReqs();
+  renderOrder(P);
   const links = [['kakao', '카카오톡 채널로 상담하기'], ['talk', '네이버 톡톡으로 상담하기']].filter(([k]) => LK[k]);
   $('#ctas').innerHTML = links.map(([k, t]) => `<button class="cta ${k}" data-k="${k}">${t}</button>`).join('') + `<button class="cta copy" data-k="">구성만 복사하기</button>`
     + (links.length ? '' : '<p class="small">상담 연결 주소를 준비 중입니다. 구성을 복사해 아카인 채널로 보내 주세요.</p>');
