@@ -393,6 +393,17 @@
     .ad em { width: 28px; height: 28px; } .ad em::after { font-size: 14px; }
     .ad-dots { bottom: 4px; gap: 4px; } .ad-dots button { width: 5px; height: 5px; } .ad-dots button.on { width: 12px; }
   }
+  /* v3.12 가격 패널: 왼쪽 끝까지 넓히고 금액을 크게 (이름 바로 옆) */
+  @media (min-width: 901px) {
+    .bottom .bar { align-self: stretch; width: auto; padding: 18px 30px; gap: 44px; border-radius: 20px; }
+    .bottom .bar .nm { flex: none; } .bottom .bar .nm b { font-size: 24px; } .bottom .bar .nm small { font-size: 15px; }
+    .bottom .bar .pr { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; row-gap: 2px; text-align: left; }
+    .bottom .bar .pr b { order: -1; display: block; font-size: clamp(34px, 3vw, 48px); line-height: 1.1; white-space: nowrap; }
+    .bottom .bar .pr .off { font-size: 18px; } .bottom .bar .pr s { font-size: 19px; margin-right: 0; } .bottom .bar .pr small, .bottom .bar .pr small s { font-size: 15px; }
+    #stage::after { bottom: auto; top: 56px; }
+    #stage .ergo { bottom: 168px; max-height: calc(100% - 250px); }
+  }
+  @media (max-width: 900px) { .bottom .bar .pr b { font-size: 23px; line-height: 1.2; } .bottom .bar .pr s { font-size: 12px; } }
 </style>
 <script src="config.js?v=5"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
