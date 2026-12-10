@@ -636,9 +636,11 @@
   html.embed #lcol .vrow .sep { display: none; } html.embed #lcol .vrow .doorbtn, html.embed #lcol .vrow .tb { width: 100%; padding: 0 6px; }
   html.embed #quote .bar { all: unset; display: block; padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
   html.embed #quote .bar .nm b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
-  html.embed #quote .bar .nm small { display: block; font-size: 12.5px; color: var(--sub); margin-top: 2px; }
+  html.embed #quote .bar .nm small { display: none; }      /* 아래 줄과 같은 내용이라 뺌 */
   html.embed #quote .bar .pr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 10px; text-align: left; }
-  html.embed #quote .bar .pr b { order: -1; flex-basis: 100%; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  html.embed #quote .bar .pr b { order: -2; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  html.embed #quote .bar .pr .off { order: -1; font-size: 30px; font-weight: 800; line-height: 1.15; color: var(--bad); background: none; padding: 0; margin: 0; letter-spacing: -.02em; vertical-align: 0; }
+  html.embed #quote .bar .pr s { order: 0; margin-left: auto; color: var(--sub); } html.embed #quote .bar .pr small { order: 1; flex-basis: 100%; }
   html.embed #quote .bar .pr small, html.embed #quote .bar .pr s { font-size: 12px; }
   #quote { display: none; }
   html.embed #quote { display: block; position: relative; flex: none; background: rgba(255,255,255,.94); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 12px; font-size: 12.5px; box-shadow: 0 4px 20px rgba(18,21,25,.05); }
@@ -652,13 +654,14 @@
   .v5sec { display: none; }
   html.embed .v5sec { display: block; padding: 48px 0 8px; border-top: 1px solid var(--line); }
   html.embed .v5sec:first-of-type { border-top: 0; padding-top: 6px; }
-  html.embed .v5sec .ey { font-size: 13px; font-weight: 700; color: var(--acc-deep); letter-spacing: .04em; margin-bottom: 6px; }
+  html.embed .v5sec .ey { font-size: 13px; font-weight: 700; color: var(--acc-deep); letter-spacing: .04em; margin-bottom: 12px; }
   html.embed .v5sec h2 { margin-bottom: 8px; } html.embed .v5sec .lead { margin-bottom: 18px; }
   html.embed .v5sec .sec-h { margin-top: 22px; }
-  html.embed .step, html.embed .sec-h:has(+ #o-reqs), html.embed #o-reqs, html.embed body[data-line="light"] .v5sec.cabsec, html.embed body[data-line="light"] .v5sec[data-k="fin"] { display: none !important; }
+  html.embed .step, html.embed .sec-h:has(+ #o-reqs), html.embed #o-reqs, html.embed body[data-line="light"] .v5sec.cabsec { display: none !important; }
   .bl { display: flex; gap: 10px; padding: 3px 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bl > span { flex: none; min-width: 52px; font-weight: 700; }
   .res small, .info small { display: block; margin-top: 6px; font-weight: 500; }
-  #mat-res.no { color: #8a2020; } html.embed body[data-line="light"] #matbox { display: none; }
+  #mat-res.no { color: #8a2020; }
+  .btab { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 6px 8px; align-items: baseline; } .btab i { font-style: normal; font-size: 12px; color: var(--sub); text-align: right; } .btab span { font-weight: 700; } .btab em { font-style: normal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; } html.embed body[data-line="light"] #matbox { display: none; }
   @media (max-width: 900px) {
     html.embed #topbar, html.embed #lcol { display: none !important; }
     html.embed .vrow { box-shadow: none; padding: 0; background: none; }
@@ -747,6 +750,7 @@
       <div class="rng cab"><label>세로 (깊이) <span id="ld"></span></label><input type="range" id="rd" min="300" max="450" step="10"></div>
       <div class="rng cab"><label>높이 <span id="lh"></span></label><input type="range" id="rh" min="750" max="900" step="10"></div>
       <div class="info" id="i-struct"></div>
+      <div class="rng" id="lhbox" hidden><label>높이 올리기 <span id="llh"></span></label><input type="range" id="rlh" min="0" max="300" step="10" value="0"></div>
       <div class="sec-h cab">안쪽 선반 <i class="tag">선택</i><span class="sec-s">· 1개 10,000원, 최대 2개</span></div>
       <div class="chips cab" id="o-shelf" style="margin-bottom:14px"></div>
       <div class="shelfsz cab" id="shelfsz"></div>
@@ -867,7 +871,7 @@ const LINES = {
           fins: [{ k: '멀바우', c: '#7a4430', tex: 'merbau' }, { k: '고무나무', c: '#d8b88a', tex: 'rubber' }] },
   // v4.0 라이트: 수조를 안에 올려 두는 HPL 받침대 (1단 · 2단). 3D = 스튜디오 라이트 생성기(v0.18.39) 조립 결과, 크기는 표준 7가지만
   light: { name: '라이트', mat: 'HPL', t: 16, desc: '수조를 안에 올려 두는 가벼운 HPL 받침대. 1단 · 2단.',
-          fins: [{ k: '화이트', c: '#efebe3', e: '#1d1d1d' }] },
+          fins: [{ k: '화이트', c: '#efebe3', e: '#1d1d1d' }, { k: '월넛', c: '#6b4a33', e: '#1d1d1d', tex: 'walnut' }] },      // 12-10 라이트도 화이트 · 월넛
 };
 // 라이트 표준 크기 = 올릴 수조 크기 [코드, 가로, 깊이] (2020 은 1단만). 스토어 상품: 1단 · 2단 각 1개(옵션에서 크기)
 const LIGHT_PRE = [['2020', 200, 200], ['3030', 300, 300], ['3535', 350, 350], ['4030', 400, 300], ['4035', 400, 350], ['6030', 600, 300], ['6035', 600, 350]];
@@ -1015,7 +1019,7 @@ function renderOrder(P) {
   box.innerHTML = head + `<ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol>` +
     `<div class="od-who"><input id="od-name" type="text" autocomplete="name" maxlength="30" placeholder="주문자 이름" aria-label="주문자 이름" value="${escH(BUYER.name)}"><input id="od-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="휴대전화 번호" aria-label="휴대전화 번호" value="${escH(BUYER.phone)}"></div>` +
     `<label class="od-agree"><input id="od-agree" type="checkbox"${BUYER.agree ? ' checked' : ''}><span>주문 확인을 위해 이름·전화번호·고른 구성을 아카인에 저장하는 데 동의합니다 (30일 뒤 삭제)</span></label>` +
-    `<button type="button" class="od-go">${orderBusy ? '구성 저장 중…' : '스토어에서 주문하기 →'}</button><div class="od-no od-fail"${orderFail ? '' : ' hidden'}>구성 저장이 안 됐어요. 한 번 더 눌러 보시고, 계속 안 되면 아래 버튼으로 주문하신 뒤 상담 버튼으로 구성을 보내 주세요.<a class="od-anyway" href="${ORDER.url}" target="_blank" rel="noopener">그래도 스토어에서 주문하기 →</a></div>` +
+    `<button type="button" class="od-go">${orderBusy ? '구성 저장 중…' : '이대로 스토어에서 주문하기 →'}</button><div class="od-no od-fail"${orderFail ? '' : ' hidden'}>구성 저장이 안 됐어요. 한 번 더 눌러 보시고, 계속 안 되면 아래 버튼으로 주문하신 뒤 상담 버튼으로 구성을 보내 주세요.<a class="od-anyway" href="${ORDER.url}" target="_blank" rel="noopener">그래도 스토어에서 주문하기 →</a></div>` +
     `<small>${adds.length || P.shelfN ? '추가구성은 스토어 화면에서 직접 골라 주세요(자동 선택은 안 됩니다). ' : ''}스토어의 현재 가격·할인이 우선합니다.</small>`;
   const go = box.querySelector('.od-go'), state = () => { go.classList.toggle('wait', !buyerOk()); go.setAttribute('aria-disabled', !buyerOk()); };
   box.querySelector('#od-name').oninput = e => { BUYER.name = e.target.value; state(); };
@@ -1296,8 +1300,9 @@ function placeLogo() {
 function applySize(snap) {
   if (!curBase) return;
   const b = isLight() ? [0, cur.W, cur.D] : baseOf(cur.W, cur.D), ext = curBase.ext, W0 = ext[0], H0 = ext[1], D0 = ext[2];      // 라이트는 늘리지 않음 (표준 크기 그대로)
-  const W1 = W0 + (cur.W - b[1]), D1 = D0 + (cur.D - b[2]), H1 = H0 + (isLight() ? 0 : cur.H - 750);
-  const fx = v => remapC(v, W0, W1, 60), fz = v => remapC(v, D0, D1, 60), fy = v => remapY(v, H0, H1);
+  const W1 = W0 + (cur.W - b[1]), D1 = D0 + (cur.D - b[2]), H1 = H0 + (isLight() ? (S.lh || 0) : cur.H - 750);
+  const lsplit = isLight() ? Math.min(...parts.filter(q => /바닥판/.test(q.role)).map(q => q.bb0.min.y)) : 0;      // 라이트 높이 = 맨 아래 바닥판부터 위를 올림 (다리가 길어짐)
+  const fx = v => remapC(v, W0, W1, 60), fz = v => remapC(v, D0, D1, 60), fy = isLight() ? (v => v >= lsplit - 0.5 ? v + (S.lh || 0) : v) : (v => remapY(v, H0, H1));
   for (const q of parts) {
     const a = q.mesh.geometry.attributes.position, o = q.orig, bb = q.bb0, c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
     const sx = sz.x < 70 ? fx(c.x) - c.x : null, sy = sz.y < 70 ? fy(c.y) - c.y : null, sz_ = sz.z < 70 ? fz(c.z) - c.z : null;
@@ -1460,7 +1465,7 @@ function showFit() {
   if (!geoBox) return;
   const B = bays(), r = $('#fit-res'), cm = v => (v / 10).toFixed(1), hr = $('#hose-res'); hr.hidden = true;
   if (!B.length) { r.className = 'res no'; r.innerHTML = '<b>안쪽 칸을 찾지 못했습니다.</b>'; return; }
-  $('#bays').innerHTML = '<b>안쪽 공간</b>' + B.map((x, i) => `<div class="bl"><span>칸 ${i + 1}</span>가로 ${cm(x.w)} · 깊이 ${cm(x.d)} · 높이 ${cm(x.h)}cm</div>`).join('');
+  $('#bays').innerHTML = '<div class="btab"><b>안쪽 공간</b><i>가로</i><i>깊이</i><i>높이</i>' + B.map((x, i) => `<span>칸 ${i + 1}</span><em>${cm(x.w)}</em><em>${cm(x.d)}</em><em>${cm(x.h)}</em>`).join('') + '</div><small>단위 cm · 문 안쪽 기준</small>';
   // 직접 옮긴 것은 그 자리에 두고(다른 것의 장애물), 나머지는 큰 것부터 / 키 큰 것부터 두 가지로 놓아 보고 더 많이 들어가는 쪽
   const moved = S.items.filter(it => it.x !== undefined), spots = new Map(moved.map(it => [it, spotOf(B, it, moved)]));
   const withMoved = bs => bs.map((bay, bi) => ({ ...bay, obs: bay.obs.concat([...spots.values()].filter(q => q.bi === bi).map(q => ({ r: '물건', b: q.box }))) }));
@@ -1948,8 +1953,8 @@ function draw() {
   $('#quick').hidden = isBest();
   // 크기
   $('#s1-h').textContent = LT ? '올릴 수조 크기를 고르세요.' : '수조에 맞는 크기를 고르세요.';
-  $('#s1-l').innerHTML = LT ? '수조 <b>가로 × 깊이</b>에 맞춘 표준 크기입니다. 바닥판이 수조보다 가로 2cm · 깊이 1cm 넉넉합니다.' : '표준 크기는 바로 만들고, 다른 크기는 맞춤으로 만듭니다. <b>5cm 마다 15,000원</b> — 줄이면 그만큼 내려갑니다.';
-  $('#o-tier').hidden = !LT;
+  $('#s1-l').innerHTML = LT ? '수조 <b>가로 × 깊이</b>에 맞춘 표준 크기입니다. 바닥판이 수조보다 가로 2cm · 깊이 1cm 넉넉합니다.' : '표준 크기는 바로 만들고, 다른 크기는 맞춤으로 만듭니다. <b>5cm 마다 15,000원</b>. 크기를 바꾸면 금액이 바로 바뀝니다.';
+  $('#o-tier').hidden = !LT; $('#lhbox').hidden = !LT; $('#rlh').value = S.lh || 0; $('#llh').textContent = S.lh ? `+${S.lh / 10} cm (상담 때 확정)` : '기본';
   $('#o-tier').innerHTML = [1, 2].map(n => `<button class="chip${S.tier === n ? ' on' : ''}" data-t="${n}">${n}단 <small>${n === 1 ? '수조 1개' : '수조 2개 (위·아래)'}</small></button>`).join('');
   $('#o-tier').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.tier = +b.dataset.t; fitLine(); draw(); });
   if (LT) {
@@ -1958,7 +1963,7 @@ function draw() {
   $('#o-pre').innerHTML = PRESETS.map(p => `<button class="chip${S.W === p[1] && S.D === p[2] ? ' on' : ''}" data-w="${p[1]}" data-d="${p[2]}">${p[1] / 10}×${p[2] / 10}${S.line === BEST.line && p[1] === BEST.W && p[2] === BEST.D ? BEST_T : ''}</button>`).join('');
   $('#o-pre').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.W = +b.dataset.w; S.D = +b.dataset.d; draw(); });
   for (const [k, id] of [['W', 'w'], ['D', 'd'], ['H', 'h']]) { $('#r' + id).value = S[k]; $('#l' + id).textContent = (S[k] / 10) + ' cm'; }
-  if (m && LT) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 높이 35cm 까지 올릴 수 있어요${S.tier === 2 ? ' (위 · 아래 칸 모두)' : ''}.<br><small>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${ext[1]}cm</small>`;
+  if (m && LT) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 높이 35cm 까지 올릴 수 있어요${S.tier === 2 ? ' (위 · 아래 칸 모두)' : ''}.<br><small>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) / 10).toFixed(1) : ext[1]}cm</small>`;
   else if (m) { const st = structText(m); $('#i-struct').innerHTML = `이 폭은 <b>문 ${st.doors}개</b>${st.mids ? ` · <b>가운데 칸막이 ${st.mids}개</b>` : ''}로 만듭니다.`; }
   if (parts.length && !LT && !EMBED) $('#i-struct').insertAdjacentHTML('beforeend', `<br><b>${doorGapText()}</b>`);      // v5: 문 아래 높이는 '바닥 매트' 한 곳에서
   const ch = $('#cheap');
@@ -2016,19 +2021,20 @@ function draw() {
     ['본품 정가', P ? won(P.base.price) : ''], ['본품 할인가', P ? `${won(P.base.sale)} (${P.off}% 할인)` : '상담'],
     ...addList.map(([n, v]) => [`${n} (추가상품)`, `${v > 0 ? '+' : '−'}${won(Math.abs(v))}`]),
     ['합계', P ? `${won(P.sale)}${P.std ? '' : ' (예상가)'}` : '상담'], ['배송비', P ? won(P.ship) : '']];
-  if (LT) rows.splice(0, rows.length, ['라인', '라이트 (HPL)'], ['단', `${S.tier}단`], ['올릴 수조', `가로 ${S.W / 10} × 깊이 ${S.D / 10}cm · 높이 35cm 까지`], ['바깥 크기', ext ? `가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${ext[1]}cm` : ''], ['색', S.fin], ['가격', '네이버 스토어 가격 기준']);
+  if (LT) rows.splice(0, rows.length, ['라인', '라이트 (HPL)'], ['단', `${S.tier}단`], ['올릴 수조', `가로 ${S.W / 10} × 깊이 ${S.D / 10}cm · 높이 35cm 까지`], ['바깥 크기', ext ? `가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) / 10).toFixed(1) : ext[1]}cm` : ''], ['색', S.fin], ['가격', '네이버 스토어 가격 기준']);
+  if (LT && S.lh) rows.splice(rows.findIndex(r => r[0] === '색'), 0, ['높이', `기본보다 +${S.lh / 10}cm (상담 때 확정)`]);
   if (reqText()) rows.splice(LT ? rows.length : rows.findIndex(r => r[0] === '올릴 수조') + 1, 0, ['요청', escH(reqText())]);
   $('#sum').innerHTML = rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
   renderReqs();
   renderOrder(P);
   const links = [['kakao', '카카오톡 채널로 상담하기'], ['talk', '네이버 톡톡으로 상담하기']].filter(([k]) => LK[k]);
   $('#ctas').innerHTML = links.map(([k, t]) => `<button class="cta ${k}" data-k="${k}">${t}</button>`).join('') + `<button class="cta copy" data-k="">구성만 복사하기</button>`
-    + (CH_HOME ? `<a class="ch-add" href="${CH_HOME}" target="_blank" rel="noopener">아카인 카카오톡 채널 가기</a><p class="small ch-note">채널 홈에서 「채널 추가」를 눌러 두면 다음에 카카오톡으로 바로 문의할 수 있어요. 여기서는 이름·전화번호를 적지 않습니다.</p>` : '')
+    + (false && CH_HOME ? `<a class="ch-add" href="${CH_HOME}" target="_blank" rel="noopener">아카인 카카오톡 채널 가기</a><p class="small ch-note">채널 홈에서 「채널 추가」를 눌러 두면 다음에 카카오톡으로 바로 문의할 수 있어요. 여기서는 이름·전화번호를 적지 않습니다.</p>` : '')
     + (links.length ? '' : '<p class="small">상담 연결 주소를 준비 중입니다. 구성을 복사해 아카인 채널로 보내 주세요.</p>');
   $('#ctas').querySelectorAll('.cta').forEach(b => b.onclick = () => consult(b.dataset.k));
   $('#back').hidden = S.step === 0;
   const last = S.step === STEPS.length - 1;
-  $('#next').textContent = !last ? '다음' : LT ? '스토어에서 주문하기' : ORDER ? (orderBusy ? '구성 저장 중…' : '스토어에서 주문하기') : (links.length ? (LK.kakao ? '카카오톡으로 상담하기' : '톡톡으로 상담하기') : '구성 복사하기');
+  $('#next').textContent = !last ? '다음' : LT ? '이대로 스토어에서 주문하기' : ORDER ? (orderBusy ? '구성 저장 중…' : '이대로 스토어에서 주문하기') : (links.length ? (LK.kakao ? '카카오톡으로 상담하기' : '톡톡으로 상담하기') : '구성 복사하기');
   drawPage();
   $('#next').classList.toggle('buy', last && (!!ORDER || LT) && $('#next').textContent !== '다음');
   history.replaceState(null, '', '#' + hashStr()); keepUi();
@@ -2138,6 +2144,7 @@ async function consult(k) {
   if (k && LK[k]) window.open(LK[k], '_blank', 'noopener');
 }
 for (const [k, id] of [['W', 'w'], ['D', 'd'], ['H', 'h']]) $('#r' + id).oninput = e => { S[k] = +e.target.value; draw(); };
+$('#rlh').oninput = e => { S.lh = +e.target.value; lastKey = ''; draw(); };      // 라이트 높이 (다리)
 $('#back').onclick = () => {
   if (narrowNow() && S.page > 0) { S.page--; draw(); window.scrollTo({ top: 0 }); return; }
   const L0 = stepList(); S.step = L0[Math.max(0, L0.indexOf(S.step) - 1)]; pageStep = S.step; S.page = narrowNow() ? pagesOf(S.step) - 1 : 0; stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); if (narrowNow()) window.scrollTo({ top: 0 });

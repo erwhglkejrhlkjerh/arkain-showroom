@@ -144,20 +144,20 @@ const LINES = {
   mono: { name: '모노', T: 16.2, kind: 'hpl', fins: [['화이트', '#f2f1ed'], ['월넛', '#5a3f31']], store: { '화이트': '12831863463', '월넛': '13685192511' }, frames: 'frames/mono/',
     bases: [['mono_4545', 450], ['mono_6045', 600], ['mono_9045', 900], ['mono_1245', 1200]], hash: f => `mono-600-450-750-${f}`,
     caps: { a: ['top', '<p class="eyebrow">아카인 모노</p><h1>수조를 위한 가구.<br>집을 위한 디자인.</h1>'], b: ['left', '<h2>선은 얇게.<br>판은 단단하게.</h2><p class="lede">겉은 <b>HPL</b>, 속은 <b>자작합판</b>. 16.2mm 한 장으로 짜 맞췄어요.</p>'],
-      c: ['top', '<h2>문을 열면, 다 들어가요.</h2><p class="lede">여과기 · 먹이 · 물통까지. 뒷판 구멍으로 호스도 깔끔하게.</p>'], d: ['top', SIZE('표준 크기는 바로, 그 밖은 <b>5cm 단위</b>로 만들어요.')],
+      c: ['top', '<h2>문을 열면, 다 들어가요.</h2><p class="lede">넉넉한 수납공간, 이 정도면 충분해요!</p>'], d: ['top', SIZE('표준 크기는 바로, 그 밖은 <b>5cm 단위</b>로 만들어요.')],
       e: ['bot', '<h2>화이트. 그리고 월넛.</h2>'] },
     photos: [['2.webp', '모노 화이트 · 120 × 45'], ['3.webp', '모노 월넛 · 90 × 45'], ['7.webp', '모노 화이트 · 60 × 30']] },
   pure: { name: '퓨어', T: 18.25, kind: 'wood', fins: [['멀바우', 'url(../img/tex/merbau.jpg) center/cover', 'merbau'], ['고무나무', 'url(../img/tex/rubber.jpg) center/cover', 'rubber']], store: { '멀바우': '13249377194', '고무나무': '13249377200' },
-    bases: [['pure_4545', 450], ['pure_6045', 600], ['pure_9045', 900], ['pure_1245', 1200]], hash: f => `pure-600-450-750-${f}`,
+    bases: [['pure_4545', 450], ['pure_6045', 600], ['pure_9045', 900], ['pure_1245', 1200]], hash: f => `pure-600-450-750-${f}`, frames: 'frames/pure/',
     caps: { a: ['top', '<p class="eyebrow">아카인 퓨어</p><h1>나뭇결 그대로.<br>수조 아래에.</h1>'], b: ['left', '<h2>원목 그대로.<br>짜임은 단단하게.</h2><p class="lede"><b>원목 집성판</b>으로 짜 맞췄어요. 짜임과 나뭇결이 그대로 보여요.</p>'],
-      c: ['top', '<h2>문을 열면, 다 들어가요.</h2><p class="lede">여과기 · 먹이 · 물통까지.</p>'], d: ['top', SIZE('표준 크기는 바로, 그 밖은 <b>5cm 단위</b>로 만들어요.')],
+      c: ['top', '<h2>문을 열면, 다 들어가요.</h2><p class="lede">넉넉한 수납공간, 이 정도면 충분해요!</p>'], d: ['top', SIZE('표준 크기는 바로, 그 밖은 <b>5cm 단위</b>로 만들어요.')],
       e: ['bot', '<h2>멀바우. 그리고 고무나무.</h2>'] },
     photos: [['8.webp', '퓨어 멀바우 · 120 × 45']] },
-  light: { name: '라이트', T: 16, kind: 'hpl', fins: [['화이트', '#efebe3']], store: { '화이트': '12843621780' }, snap: true,
-    bases: [['light1_3030', 300], ['light1_4030', 400], ['light1_6030', 600]], hash: f => `light-300-300-1-${f}`,
+  light: { name: '라이트', T: 16, kind: 'hpl', fins: [['화이트', '#efebe3'], ['월넛', '#5a3f31']], store: { '화이트': '12843621780', '월넛': '12843621780' }, snap: true,
+    bases: [['light1_3030', 300], ['light1_4030', 400], ['light1_6030', 600]], bases2: [['light2_3030', 300], ['light2_4030', 400], ['light2_6030', 600]], hash: f => `light-300-300-1-${f}`,
     caps: { a: ['top', '<p class="eyebrow">아카인 라이트</p><h1>수조를 올려 두는<br>가벼운 받침대.</h1>'], b: ['left', '<h2>가볍게.<br>단단하게.</h2><p class="lede"><b>HPL</b> 판을 장부로 짜 맞췄어요.</p>'],
       c: ['top', '<h2>1단, 그리고 2단.</h2><p class="lede">수조를 안에 올려 두는 구조예요. 두 층으로 쓰는 2단도 있어요.</p>'], d: ['top', SIZE('20 ~ 60cm 표준 크기 중에서 골라요.')],
-      e: ['bot', '<h2>깔끔한 화이트.</h2><p class="lede">화이트 HPL 한 가지예요.</p>'] },
+      e: ['bot', '<h2>화이트, 그리고 월넛.</h2><p class="lede">방에 맞춰 두 가지 HPL 색 중에서 골라요.</p>'] },
     photos: [['4.webp', '라이트 2단 · 60 × 35']] },
 };
 const fitSrc = f => `fit.html?s=1&embed=1&bg=off#${encodeURIComponent(LN_HASH(f))}`; let LN_HASH = null;
@@ -245,7 +245,7 @@ else {
 // ---------- 실제 도면으로 만든 모델 (models_public.json) + 크기 늘이기 ----------
 let MODELS = null, parts = [], doors = [], base = null;
 const root = new THREE.Group(); root.scale.setScalar(0.001); scene.add(root);
-const BASES = LN.bases, baseFor = W => BASES.reduce((a, b) => LN.snap ? (Math.abs(b[1] - W) < Math.abs(a[1] - W) ? b : a) : (W > (a[1] + b[1]) / 2 ? b : a));      // 가장 가까운 바탕 도면
+let TIER2 = false; const baseFor = (W, BS = TIER2 && LN.bases2 ? LN.bases2 : LN.bases) => BS.reduce((a, b) => LN.snap ? (Math.abs(b[1] - W) < Math.abs(a[1] - W) ? b : a) : (W > (a[1] + b[1]) / 2 ? b : a));      // 가장 가까운 바탕 도면
 function build(key) {
   const m = MODELS[key]; root.children.slice().forEach(o => { root.remove(o); o.traverse(c => c.geometry && c.geometry.dispose()); }); parts = []; doors = [];
   for (const p of m.inst) {
@@ -279,8 +279,8 @@ function grainUV(q) {      // 결 방향: 문 · 옆판 · 뒷판 세로, 상판
   uv.needsUpdate = true;
 }
 let curW = -1;
-function setWidth(W) {
-  const b = baseFor(W); if (!base || base.key !== b[0]) build(b[0]);
+function setWidth(W, t2 = TIER2) {
+  TIER2 = t2; const b = baseFor(W); if (!base || base.key !== b[0]) build(b[0]);
   const ext = base.ext, W0 = ext[0], W1 = W0 + (W - b[1]), fx = v => remapC(v, W0, W1, 60);
   box0.makeEmpty();
   for (const q of parts) {
@@ -312,7 +312,7 @@ const K0 = [      // ox: 제품을 옆으로 비킴 (글이 왼쪽에 있을 때
   { p: 0.94, az: 0, el: 7, d: 4.2, ty: 0.8, ox: 0, door: 0, W: 600 },
   { p: 1.00, az: 0, el: 7, d: 4.2, ty: 0.8, ox: 0, door: 0, W: 600 },
 ];
-const K = LK === 'light' ? K0.map(k => ({ ...k, door: 0, W: k.W > 600 ? 600 : k.W === 600 && k.p <= 0.5 ? 300 : k.W })) : K0;      // 라이트: 문 없음 · 30 → 60cm
+const K = LK === 'light' ? K0.map(k => ({ ...k, door: 0, t2: k.p >= 0.46 ? 1 : 0, W: k.W > 600 ? 600 : k.W === 600 && k.p <= 0.5 ? 300 : k.W })) : K0;      // 라이트: 문 없음 · '1단, 그리고 2단' 부터 2단 · 30 → 60cm      // 라이트: 문 없음 · 30 → 60cm
 const ss = x => x * x * (3 - 2 * x), lerp = (a, b, t) => a + (b - a) * t;
 function at(p) { let i = 0; while (i < K.length - 2 && p > K[i + 1].p) i++; const a = K[i], b = K[i + 1], t = ss(Math.min(1, Math.max(0, (p - a.p) / (b.p - a.p)))); const o = {}; for (const k in a) o[k] = lerp(a[k], b[k], t); return o; }
 const story = $('#story'), caps = [...document.querySelectorAll('.cap')];
@@ -326,7 +326,7 @@ function update(now = performance.now()) {      // 스크롤을 바로 따라가
   SP = SP == null || FIXP != null ? pt : SP + (pt - SP) * (1 - Math.exp(-dt / 0.1)); if (Math.abs(pt - SP) < 2e-5) SP = pt;
   const p = SP, s = at(p);
   for (const c of caps) { const a = +c.dataset.a, b = +c.dataset.b, f = 0.025, v = Math.min(1, Math.max(0, Math.min(a <= 0 ? 1 : (p - a) / f, b >= 1 ? 1 : (b - p) / f))); c.style.opacity = v; c.style.transform = `translateY(${(1 - v) * 18}px)`; c.classList.toggle('on', v > 0.5); }
-  let W = manualW ?? (LN.snap ? baseFor(s.W)[1] : Math.round(s.W / 50) * 50); if (W !== curW) { setWidth(W); dirty.geo = true; }      // 5cm 단위
+  let W = manualW ?? (LN.snap ? baseFor(s.W)[1] : Math.round(s.W / 50) * 50); const t2 = (s.t2 || 0) > 0.5; if (W !== curW || t2 !== TIER2) { setWidth(W, t2); dirty.geo = true; }      // 5cm 단위
   $('#wnum').textContent = Math.round(W / 10);
   const da = s.door * Math.PI / 180; if (Math.abs(da - curDoor) > 1e-4) { setDoor(da); dirty.geo = true; }
   const f = manualFin ?? (LN.fins[p > 0.795 && LN.fins[1] ? 1 : 0][0]); if (f !== fin) { setFin(f); dirty.mat = true; }
@@ -369,8 +369,11 @@ function seqDraw() {      // 한 번에 사진 한 장만 (겹치면 잔상이 �
   if (!SEQ.on) return; const i = Math.round(SP * (SEQ.n - 1)), key = i + '/' + seqC.width + 'x' + seqC.height;
   const near = i => { for (let d = 0; d < SEQ.n; d++) { if (SEQ.img[i - d] && SEQ.img[i - d].ok) return SEQ.img[i - d]; if (SEQ.img[i + d] && SEQ.img[i + d].ok) return SEQ.img[i + d]; } return null; };
   const A = near(i); if (!A || (key === SEQ.last && A === SEQ.lastImg)) return; SEQ.last = key; SEQ.lastImg = A;
-  const W = seqC.width, H = seqC.height, iw = A.naturalWidth, ih = A.naturalHeight, k = Math.max(W / iw, H / ih), dw = iw * k, dh = ih * k;
-  sg.drawImage(A, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  const W = seqC.width, H = seqC.height, iw = A.naturalWidth, ih = A.naturalHeight, top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav')) || 64) * (seqC.width / innerWidth), av = H - top;
+  const k = Math.min(Math.max(W / iw, H / ih), av / ih), dw = iw * k, dh = ih * k, x0 = (W - dw) / 2, y0 = dh < H ? top + (av - dh) / 2 : (H - dh) / 2;      // 넓고 낮은 화면 = 위 막대 아래 높이에 맞춤 (제품 전체가 보이게)
+  if (x0 > 0) { sg.drawImage(A, 0, 0, 2, ih, 0, 0, x0 + 2, H); sg.drawImage(A, iw - 2, 0, 2, ih, x0 + dw - 2, 0, W - x0 - dw + 2, H); }      // 빈 곳 = 사진 가장자리를 늘려 이음
+  if (y0 > 0) { sg.drawImage(A, 0, 0, iw, 2, x0, 0, dw, y0 + 2); sg.drawImage(A, 0, ih - 2, iw, 2, x0, y0 + dh - 2, dw, H - y0 - dh + 2); }
+  sg.drawImage(A, x0, y0, dw, dh);
 }
 function seqLoad() {
   return fetch(SEQ.dir + 'index.json').then(r => r.ok ? r.json() : Promise.reject()).then(j => {
