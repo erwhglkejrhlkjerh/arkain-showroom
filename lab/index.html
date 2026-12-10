@@ -27,7 +27,7 @@
   /* 스크롤 장면: 화면에 붙은 3D + 장면마다 나타나는 글 */
   #story { position: relative; height: 760vh; background: var(--sweep); }
   .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-  #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #c, #seq { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .cap { position: absolute; left: 0; right: 0; text-align: center; padding: 0 24px; opacity: 0; transform: translateY(18px); pointer-events: none; will-change: opacity, transform; }
   .cap.on { pointer-events: auto; }
   .cap.top { top: 13vh; } .cap.bot { bottom: 9vh; } .cap.left { text-align: left; left: max(24px, calc(50% - 560px)); right: auto; top: 30vh; max-width: 420px; }
@@ -97,6 +97,7 @@
 <section id="story">
   <div class="stick">
     <canvas id="c"></canvas>
+    <canvas id="seq" hidden></canvas>
 
     <div class="cap top" data-a="0" data-b=".13">
       <p class="eyebrow">새로운 아카인 모노</p>
@@ -162,7 +163,10 @@
   <div id="q">불러오는 중…</div>
   <div class="k" style="margin-top:6px">가로 직접 바꾸기 (실시간 반응 시험)</div>
   <input type="range" id="wr" min="300" max="1200" step="50" value="600">
-  <label><input type="checkbox" id="ao" checked> 구석 그늘 (AO) 켜기 — 꺼서 비교</label>
+  <div class="k" style="margin-top:8px">그림 방식 (비교)</div>
+  <label><input type="radio" name="mode" value="photo" id="mPhoto"> 렌더 사진 (Blender · 미리 만든 120장)</label>
+  <label><input type="radio" name="mode" value="live" id="mLive" checked> 실시간 3D (크기 바로 반응)</label>
+  <label><input type="checkbox" id="ao" checked> 구석 그늘 (AO) — 실시간 3D 만</label>
 </div>
 
 <script type="module">
@@ -349,16 +353,44 @@ function frame(now) {
   requestAnimationFrame(frame);
   const t0 = performance.now(); const w0 = curW; update(); if (curW !== w0) geoMs = Math.round(performance.now() - t0);
   frames++; if (now - fpsT > 500) { fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
-  if (dirty.cam || dirty.geo || dirty.mat) { composer.render(); renders++; }
+  if (SEQ.on) seqDraw(); else if (dirty.cam || dirty.geo || dirty.mat) { composer.render(); renders++; }
   dirty.cam = dirty.geo = dirty.mat = false;
   if (now - (frame.t || 0) > 250) { frame.t = now;
-    $('#q').innerHTML = `<span class="k">화면</span> ${fps}fps · 그린 횟수 ${renders}<br><span class="k">가로</span> ${curW / 10}cm (${base ? base.key.replace('mono_', '') + ' 바탕' : ''}) · <span class="k">모양 바꾸기</span> ${geoMs}ms`; }
+    $('#q').innerHTML = `<span class="k">방식</span> ${SEQ.on ? '렌더 사진 ' + SEQ.img.filter(x => x && x.ok).length + '/' + SEQ.n + '장 받음' : '실시간 3D'}<br><span class="k">화면</span> ${fps}fps · 그린 횟수 ${renders}<br><span class="k">가로</span> ${curW / 10}cm (${base ? base.key.replace('mono_', '') + ' 바탕' : ''}) · <span class="k">모양 바꾸기</span> ${geoMs}ms`; }
 }
+
+// ---------- 렌더 사진 넘기기 (애플 방식): 스크롤 위치 = 사진 번호, 이웃 두 장을 겹쳐 부드럽게 ----------
+// 사진 = 실제 도면 3D 를 Blender(Cycles)로 미리 렌더한 것. PC 에서만 (휴대폰은 데이터 · 화면비 때문에 실시간 3D)
+const seqC = $('#seq'), sg = seqC.getContext('2d'), SEQ = { n: 0, img: [], dir: 'frames/mono/', on: false, last: -1 };
+function seqSize() { const pr = Math.min(devicePixelRatio, 1.5); seqC.width = innerWidth * pr; seqC.height = innerHeight * pr; SEQ.last = -1; }
+function seqDraw() {
+  if (!SEQ.on) return; const f = progress() * (SEQ.n - 1), a = Math.floor(f), t = f - a, key = f.toFixed(3) + seqC.width;
+  if (key === SEQ.last) return; SEQ.last = key;
+  const near = i => { for (let d = 0; d < SEQ.n; d++) { if (SEQ.img[i - d] && SEQ.img[i - d].ok) return SEQ.img[i - d]; if (SEQ.img[i + d] && SEQ.img[i + d].ok) return SEQ.img[i + d]; } return null; };
+  const A = near(a), Bn = near(Math.min(SEQ.n - 1, a + 1)); if (!A) return;
+  const W = seqC.width, H = seqC.height, iw = A.naturalWidth, ih = A.naturalHeight, k = Math.max(W / iw, H / ih), dw = iw * k, dh = ih * k, dx = (W - dw) / 2, dy = (H - dh) / 2;
+  sg.globalAlpha = 1; sg.drawImage(A, dx, dy, dw, dh); if (Bn && Bn !== A && t > 0.01) { sg.globalAlpha = t; sg.drawImage(Bn, dx, dy, dw, dh); }
+}
+function seqLoad() {
+  return fetch(SEQ.dir + 'index.json').then(r => r.ok ? r.json() : Promise.reject()).then(j => {
+    SEQ.n = j.n; const order = []; for (let st of [16, 8, 4, 2, 1]) for (let i = 0; i < j.n; i += st) if (!order.includes(i)) order.push(i);      // 띄엄띄엄 먼저 → 빈 곳 채우기
+    let q = 0; const next = () => { if (q >= order.length) return; const i = order[q++], im = new Image(); im.decoding = 'async'; im.onload = () => { im.ok = true; SEQ.last = -1; next(); }; im.onerror = next; im.src = SEQ.dir + String(i).padStart(4, '0') + '.jpg'; SEQ.img[i] = im; };
+    for (let k = 0; k < 4; k++) next(); return true;
+  });
+}
+function setMode(m) {
+  SEQ.on = m === 'photo' && SEQ.n > 0; seqC.hidden = !SEQ.on; canvas.style.visibility = SEQ.on ? 'hidden' : 'visible';
+  $('#mPhoto').checked = SEQ.on; $('#mLive').checked = !SEQ.on; if (SEQ.on) { seqSize(); manualW = null; } dirty.cam = true;
+}
+document.querySelectorAll('input[name=mode]').forEach(r => r.onchange = () => setMode(r.value));
+addEventListener('resize', () => SEQ.on && seqSize());
+if (!MOBILE && !QS.has('live')) seqLoad().then(() => setMode('photo')).catch(() => { $('#mPhoto').disabled = true; });
+else $('#mPhoto').disabled = !!MOBILE;
 
 // 색 동그라미
 $('#sw').innerHTML = Object.keys(SW).map(f => `<button data-f="${f}" aria-label="${f}" style="background:${SW[f]}"></button>`).join('');
-$('#sw').onclick = e => { const b = e.target.closest('button'); if (b) { manualFin = b.dataset.f; } };
-$('#wr').oninput = e => { manualW = +e.target.value; };
+$('#sw').onclick = e => { const b = e.target.closest('button'); if (b) { if (SEQ.on) setMode('live'); manualFin = b.dataset.f; } };      // 직접 고르면 실시간 3D 로
+$('#wr').oninput = e => { if (SEQ.on) setMode('live'); manualW = +e.target.value; };
 $('#wr').ondblclick = () => { manualW = null; };
 $('#lab .hd').onclick = () => $('#lab').classList.toggle('min'); if (MOBILE) $('#lab').classList.add('min');
 
