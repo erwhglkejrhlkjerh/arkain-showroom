@@ -639,8 +639,8 @@
   html.embed #quote .bar .nm small { display: none; }      /* 아래 줄과 같은 내용이라 뺌 */
   html.embed #quote .bar .pr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 10px; text-align: left; }
   html.embed #quote .bar .pr b { order: -2; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
-  html.embed #quote .bar .pr .off { order: -1; font-size: 30px; font-weight: 800; line-height: 1.15; color: var(--bad); background: none; padding: 0; margin: 0; letter-spacing: -.02em; vertical-align: 0; }
-  html.embed #quote .bar .pr s { order: 0; margin-left: auto; color: var(--sub); } html.embed #quote .bar .pr small { order: 1; flex-basis: 100%; }
+  html.embed #quote .bar .pr .off { order: -1; margin-left: auto; font: inherit; font-size: 30px; font-weight: 800; line-height: 1.15; color: #c2412f; background: none; padding: 0; letter-spacing: -.02em; vertical-align: 0; }      /* 가격과 같은 글꼴 · 오른쪽 끝 */
+  html.embed #quote .bar .pr s { order: 0; flex-basis: 100%; text-align: right; color: var(--sub); }      /* 10% 아래 오른쪽 */ html.embed #quote .bar .pr small { order: 1; flex-basis: 100%; }
   html.embed #quote .bar .pr small, html.embed #quote .bar .pr s { font-size: 12px; }
   #quote { display: none; }
   html.embed #quote { display: block; position: relative; flex: none; background: rgba(255,255,255,.94); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 12px; font-size: 12.5px; box-shadow: 0 4px 20px rgba(18,21,25,.05); }
@@ -2015,7 +2015,7 @@ function draw() {
   $('#b-price').closest('.bar').classList.toggle('add', addList.length > 0);
   $('#b-price').innerHTML = LT ? '<b class="store-p">스토어 가격</b><small>네이버 스토어에서 확인 · 옵션에서 크기 선택</small>' : !P ? '' : addList.length
     ? `<b>${won(P.sale)}</b><small>본품 <s>${won(P.base.price)}</s>${won(P.base.sale)} (${P.off}%)${addText}<br>${P.std ? '' : '맞춤 예상가 · '}배송비 ${won(P.ship)}</small>`
-    : `<span class="off">${P.off}%</span><s>${won(P.price)}</s><b>${won(P.sale)}</b><small>할인가 · 배송비 ${won(P.ship)}</small>`;
+    : `<span class="off">${P.off}%</span><s>${won(P.price)}</s><b>${won(P.sale)}</b>`;      // 배송비는 요약 줄에 (12-10 '할인가 · 배송비' 글 뺌)
   const rows = [['라인', `${L.name} (${L.mat})`], ['크기', `가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm`], ['색', S.fin],
     ['구조', m ? `문 ${structText(m).doors}개${structText(m).mids ? ` · 칸막이 ${structText(m).mids}개` : ''}` : ''], ['선반', shelfText()], ['구멍 막기', plugText()], ['올릴 수조', S.tanks.length ? S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ') + ' cm' : '없음'], ['구분', P ? (P.std ? '표준 크기' : `맞춤 크기 (${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})`) : ''],
     ['본품 정가', P ? won(P.base.price) : ''], ['본품 할인가', P ? `${won(P.base.sale)} (${P.off}% 할인)` : '상담'],
@@ -2464,7 +2464,7 @@ if (EMBED) {
   const draw0 = draw; draw = () => { draw0();
     if (S.step < 4) { $('#next').textContent = isLight() ? '주문 · 상담으로' : '상담 · 주문으로'; $('#next').classList.remove('buy'); }
     const rows = [...$('#sum').children].map(d => [d.children[0]?.textContent, d.children[1]?.innerHTML]).filter(r => r[0] && !SKIP.includes(r[0]));
-    quote.querySelector('.qrows').innerHTML = rows.map(([a, b]) => `<div class="qr${a === '합계' ? ' t' : ''}"><span>${a}</span><b>${b}</b></div>`).join('') + '<div class="qn">오른쪽에서 고르면 바로 바뀝니다.</div>';
+    quote.querySelector('.qrows').innerHTML = rows.map(([a, b]) => `<div class="qr${a === '합계' ? ' t' : ''}"><span>${a}</span><b>${b}</b></div>`).join('');
     drawMatUi(); drawMat();
     let no = 0; document.querySelectorAll('.v5sec').forEach(sc => { if (getComputedStyle(sc).display !== 'none') { const e = sc.querySelector('.ey'); e.textContent = e.textContent.replace(/^\d+/, String(++no).padStart(2, '0')); } });      // 보이는 칸만 번호 (라이트 = 01 · 02 · 03)
   };
