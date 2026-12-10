@@ -22,14 +22,17 @@ for dev in ('OPTIX', 'CUDA'):
 for d in prefs.devices: d.use = d.type != 'CPU'
 sc.cycles.device = 'GPU'
 print('DEVICE', prefs.compute_device_type, [d.name for d in prefs.devices if d.use])
-sc.cycles.samples = samples; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.02
+sc.cycles.samples = samples; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.01
 sc.cycles.use_denoising = True
-try: sc.cycles.denoiser = 'OPTIX' if prefs.compute_device_type == 'OPTIX' else 'OPENIMAGEDENOISE'
-except Exception: pass
+try:      # 선명하게: OIDN + 색 · 방향 정보(나뭇결 · 모서리를 지우지 않음)
+    sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; sc.cycles.denoising_prefilter = 'ACCURATE'
+    sc.cycles.denoising_use_gpu = True
+except Exception as e: print('DENOISE', e)
+sc.cycles.filter_width = 1.0      # 픽셀 흐림 줄임 (기본 1.5)
 sc.cycles.max_bounces = 8; sc.cycles.glossy_bounces = 4; sc.cycles.diffuse_bounces = 4
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = rx, ry, 100
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = -0.2
-sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 82
+sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 90
 
 # 세상 빛: 따뜻한 흰 스튜디오
 w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True
@@ -93,6 +96,8 @@ def tex_mat(name, path, scale, loc=(0, 0), tone=None, rough=0.55, coat=0.1, ext=
 T = 16.2
 MAT = {
     'HPL_white': mat_hpl_white(),
+    'WOOD_merbau': tex_mat('R_WOOD_merbau', TEX + '/merbau.jpg', (1 / 600, 1 / 600), tone=(0.78, 0.64, 0.56), rough=0.6, coat=0.08, bump=0.1, spec=0.4),
+    'WOOD_rubber': tex_mat('R_WOOD_rubber', TEX + '/rubber.jpg', (1 / 600, 1 / 600), tone=(0.93, 0.88, 0.82), rough=0.6, coat=0.08, bump=0.1, spec=0.4),
     'HPL_walnut': tex_mat('R_HPL_walnut', TEX + '/walnut.jpg', (1 / 600, 1 / 600), tone=(0.097, 0.151, 0.266), rough=0.55, coat=0.0, bump=0.15, spec=0.06),
     'PLY_white': tex_mat('R_PLY_white', os.path.join(src, 'ply_white.png'), (1 / 60, 1 / T), (0, -(1 - T) / T), rough=0.8, coat=0, ext='REPEAT'),
     'PLY_walnut': tex_mat('R_PLY_walnut', os.path.join(src, 'ply_walnut.png'), (1 / 60, 1 / T), (0, -(1 - T) / T), tone=(0.06, 0.035, 0.022), rough=0.7, coat=0, ext='REPEAT'),

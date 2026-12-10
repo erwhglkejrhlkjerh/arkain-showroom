@@ -628,10 +628,22 @@
   html.embed #topbar .bar .nm small { font-size: 14px; }
   html.embed #topbar .bar .pr { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; justify-content: flex-end; text-align: right; }
   html.embed #topbar .bar .pr b { order: -1; font-size: 34px; font-weight: 800; }
+  #lcol { display: none; }
+  html.embed #lcol { display: flex; flex-direction: column; gap: 14px; position: absolute; left: 24px; top: 24px; width: 300px; max-height: calc(100% - 48px); overflow-y: auto; z-index: 4; scrollbar-width: none; }
+  html.embed #lcol > .bottom { position: static; padding: 0; background: none; display: block; }
+  html.embed #lcol .vrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; border-radius: 18px; box-shadow: 0 4px 20px rgba(18,21,25,.06); border: 1px solid var(--line); }
+  html.embed #lcol .vrow .views { grid-column: 1 / -1; display: flex; } html.embed #lcol .vrow .views button { flex: 1; padding: 0 4px; }
+  html.embed #lcol .vrow .sep { display: none; } html.embed #lcol .vrow .doorbtn, html.embed #lcol .vrow .tb { width: 100%; padding: 0 6px; }
+  html.embed #quote .bar { all: unset; display: block; padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
+  html.embed #quote .bar .nm b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+  html.embed #quote .bar .nm small { display: block; font-size: 12.5px; color: var(--sub); margin-top: 2px; }
+  html.embed #quote .bar .pr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 10px; text-align: left; }
+  html.embed #quote .bar .pr b { order: -1; flex-basis: 100%; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  html.embed #quote .bar .pr small, html.embed #quote .bar .pr s { font-size: 12px; }
   #quote { display: none; }
-  html.embed #quote { display: block; position: absolute; left: 24px; width: 260px; z-index: 3; background: rgba(255,255,255,.94); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 12px; font-size: 12.5px; box-shadow: 0 4px 20px rgba(18,21,25,.05); }
+  html.embed #quote { display: block; position: relative; flex: none; background: rgba(255,255,255,.94); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 12px; font-size: 12.5px; box-shadow: 0 4px 20px rgba(18,21,25,.05); }
   #quote .qh { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 10px; border-bottom: 1.5px solid var(--ink); }
-  #quote .qh b { font-size: 15px; letter-spacing: .28em; font-weight: 700; } #quote .qh span { font-size: 10.5px; letter-spacing: .18em; color: var(--sub); }
+  #quote .qh b { font-size: 14px; letter-spacing: .08em; font-weight: 700; } #quote .qh span { font-size: 10.5px; letter-spacing: .18em; color: var(--sub); }
   #quote .qr { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dotted #d9d4cc; }
   #quote .qr span { color: var(--sub); flex: none; } #quote .qr b { font-weight: 600; text-align: right; }
   #quote .qr.t { border-bottom: 0; padding-top: 10px; } #quote .qr.t b { font-size: 17px; font-weight: 800; }
@@ -648,7 +660,7 @@
   .res small, .info small { display: block; margin-top: 6px; font-weight: 500; }
   #mat-res.no { color: #8a2020; } html.embed body[data-line="light"] #matbox { display: none; }
   @media (max-width: 900px) {
-    html.embed #topbar, html.embed #quote { display: none !important; }
+    html.embed #topbar, html.embed #lcol { display: none !important; }
     html.embed .vrow { box-shadow: none; padding: 0; background: none; }
     html.embed body #mctl .tools { display: flex !important; }
   }
@@ -2398,7 +2410,8 @@ if (EMBED) {
   const TB = ['#t-dim', '#t-man', '#t-pip'].map(q => $(q)); TB.forEach(b => b.classList.add('tb'));
   const sep = document.createElement('i'); sep.className = 'sep';
   const topbar = document.createElement('div'); topbar.id = 'topbar'; $('#stage').append(topbar);
-  const quote = document.createElement('div'); quote.id = 'quote'; $('#stage').append(quote);
+  const lcol = document.createElement('div'); lcol.id = 'lcol'; $('#stage').append(lcol);
+  const quote = document.createElement('div'); quote.id = 'quote'; quote.innerHTML = '<div class="qh"><b>내 가구 구성</b><span>ARKAIN</span></div><div class="qslot"></div><div class="qrows"></div>'; lcol.append(quote);
   // 오른쪽: 7칸 (사용자 순서) — 기존 부품을 옮겨 담음
   const A = $('#aside'), el = q => typeof q === 'string' ? document.getElementById(q) : q;
   const secH = id => { const x = el(id), pv = x && x.previousElementSibling; return pv && pv.classList.contains('sec-h') ? pv : null; };
@@ -2409,7 +2422,7 @@ if (EMBED) {
     ['plug', 1, '구멍 막기', '막을 구멍이 있나요?', ['o-plug'], '누른 구멍만 막아서 만들어요 (앞에서 볼 때 기준).'],
     ['fit', 3, '여과기 & 이탄', '여과기 · 이탄, 들어갈까요?', ['bays', 'o-add', 'o-items', 'fit-res', 'blockmsg', 'o-hose', 'hose-res'], '넣을 것을 고르면 안쪽에 놓아 보고, 호스 길이까지 알려 드려요.'],
     ['tank', 1, '수조 올려 보기', '수조를 올려 볼까요?', ['o-tankpre', document.querySelector('.tankin'), 'tanks'], '크기를 넣고 올리면, 그림에서 끌어 자리를 옮길 수 있어요.'],
-    ['order', 4, '견적 · 주문', null, [...document.querySelectorAll('.step[data-s="4"] > .pg > *, .step[data-s="4"] > :not(.pg)')]],
+    ['order', 4, '구성 확인 · 주문', null, [...document.querySelectorAll('.step[data-s="4"] > .pg > *, .step[data-s="4"] > :not(.pg)')]],
   ];
   const mb = document.createElement('div'); mb.id = 'matbox';
   mb.innerHTML = '<div class="sec-h">바닥 매트 <span class="sec-s">· 가구 앞에 깔 매트 두께</span></div><div class="chips" id="o-mat"></div><div class="info" id="mat-res"></div>';
@@ -2427,26 +2440,24 @@ if (EMBED) {
   layoutMode = () => {
     const box = $('#stage > .bottom') || $('#mctl .bottom'), vrow = box.querySelector('.vrow'), bar = $('#b-price').closest('.bar');
     if (narrowNow()) { if (box.parentElement !== mctl) mctl.prepend(box); mctl.append($('.tools')); $('.tools').append(...TB); $('.foot').prepend(bar); }
-    else { $('#stage').append(box); vrow.append(sep, ...TB); topbar.append(bar); }
+    else { lcol.append(box); vrow.append(sep, ...TB); quote.querySelector('.qslot').append(bar); }
   };
   layoutMode();
   const resize0 = resize; resize = () => {      // 제품은 '이름 막대 아래 · 리모컨 위 · 견적서 오른쪽' 가운데에
     if (narrowNow()) return resize0();
     const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false);
-    const sr = stage.getBoundingClientRect(), tb = topbar.getBoundingClientRect(), vr = $('#stage .vrow'), dk = vr ? vr.getBoundingClientRect() : { top: sr.bottom };
-    const x0 = quote.offsetParent ? quote.getBoundingClientRect().right - sr.left : 0, y0 = tb.bottom - sr.top + 10, y1 = dk.top - sr.top - 10;
+    const sr = stage.getBoundingClientRect(), x0 = lcol.offsetParent ? lcol.getBoundingClientRect().right - sr.left + 12 : 0, y0 = 24, y1 = h - 24;      // 제품 = 왼쪽 줄 오른쪽 영역 가운데
     const Rw = Math.max(200, w - x0), Rh = Math.max(200, y1 - y0); cam.aspect = Rw / Rh; cam.setViewOffset(Rw, Rh, -x0, -y0, w, h); cam.updateProjectionMatrix();
   };
   // 상담으로 가는 단추 · 견적서
   const lastSec = () => document.querySelector('.v5sec[data-k="order"]');
   const nextOrig = $('#next').onclick;
   $('#next').onclick = e => { if (S.step < 4) lastSec().scrollIntoView({ behavior: 'smooth', block: 'start' }); else nextOrig(e); };
-  const SKIP = ['라인', '구분', '본품 정가'];
+  const SKIP = ['라인', '구분', '본품 정가', '본품 할인가'];
   const draw0 = draw; draw = () => { draw0();
     if (S.step < 4) { $('#next').textContent = isLight() ? '주문 · 상담으로' : '상담 · 주문으로'; $('#next').classList.remove('buy'); }
     const rows = [...$('#sum').children].map(d => [d.children[0]?.textContent, d.children[1]?.innerHTML]).filter(r => r[0] && !SKIP.includes(r[0]));
-    quote.innerHTML = `<div class="qh"><b>견적서</b><span>ARKAIN</span></div>` + rows.map(([a, b]) => `<div class="qr${a === '합계' ? ' t' : ''}"><span>${a}</span><b>${b}</b></div>`).join('') + '<div class="qn">오른쪽에서 고르면 바로 바뀝니다.</div>';
-    quote.style.top = (topbar.offsetTop + topbar.offsetHeight + 16) + 'px';
+    quote.querySelector('.qrows').innerHTML = rows.map(([a, b]) => `<div class="qr${a === '합계' ? ' t' : ''}"><span>${a}</span><b>${b}</b></div>`).join('') + '<div class="qn">오른쪽에서 고르면 바로 바뀝니다.</div>';
     drawMatUi(); drawMat();
     let no = 0; document.querySelectorAll('.v5sec').forEach(sc => { if (getComputedStyle(sc).display !== 'none') { const e = sc.querySelector('.ey'); e.textContent = e.textContent.replace(/^\d+/, String(++no).padStart(2, '0')); } });      // 보이는 칸만 번호 (라이트 = 01 · 02 · 03)
   };

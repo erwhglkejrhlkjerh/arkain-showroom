@@ -235,7 +235,7 @@ function plyTex(faceCol, t) {
 const T = LN.T, MATS = {};
 const texOf = (f, cb) => new THREE.TextureLoader().load('../img/tex/' + f + '.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.repeat.set(1 / 600, 1 / 600); dirty.mat = true; });
 MATS.n = (f, a, b) => { MATS[f][0].name = a; MATS[f][1].name = b; };
-if (LK === 'pure') for (const [f, , tx] of LN.fins) { const m = new THREE.MeshPhysicalMaterial({ map: texOf(tx), roughness: 0.6, clearcoat: 0.08, clearcoatRoughness: 0.5, specularIntensity: 0.45 }); MATS[f] = [m, m]; }
+if (LK === 'pure') for (const [f, , tx] of LN.fins) { const m = new THREE.MeshPhysicalMaterial({ map: texOf(tx), roughness: 0.6, clearcoat: 0.08, clearcoatRoughness: 0.5, specularIntensity: 0.45 }); m.name = 'WOOD_' + tx; MATS[f] = [m, m]; }      // 렌더용 이름
 else {
   MATS['화이트'] = [new THREE.MeshPhysicalMaterial({ color: 0xf2f1ed, roughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.4, specularIntensity: 0.6 }), new THREE.MeshStandardMaterial({ map: plyTex('#f2f1ed', T), roughness: 0.8 })];
   MATS['월넛'] = [new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.49, 0.8, 1.25), map: texOf('walnut'), roughness: 0.62, clearcoat: 0.1, clearcoatRoughness: 0.5, specularIntensity: 0.5 }), new THREE.MeshStandardMaterial({ color: new THREE.Color(0.32, 0.25, 0.2), map: plyTex('#6b4a33', T), roughness: 0.75 })];      // 월넛 = 실제 제품 사진 색 (엣지 스테인)
