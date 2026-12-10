@@ -22,6 +22,9 @@
   #story { position: relative; height: 760vh; background: var(--sweep); }
   .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
   #c, #seq { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .joint { display: block; width: min(320px, 80vw); margin: 22px 0 6px; } .joint .mv { transform: translateX(calc((1 - var(--j, 1)) * 64px)); }
+  .joint .lb { opacity: calc(1 - var(--j, 0) * 0.6); } .joint text { font: 600 14px/1 inherit; font-family: inherit; fill: var(--ink); }
+  .jnote { font-size: 15px; color: var(--ink); font-weight: 600; } .jnote small { display: block; font-size: 12px; color: var(--sub); font-weight: 400; margin-top: 2px; }
   .cap { position: absolute; left: 0; right: 0; text-align: center; padding: 0 24px; opacity: 0; transform: translateY(18px); pointer-events: none; will-change: opacity, transform; }
   .cap.on { pointer-events: auto; }
   .cap.top { top: 13vh; } .cap.bot { bottom: 9vh; } .cap.left { text-align: left; left: max(24px, calc(50% - 560px)); right: auto; top: 30vh; max-width: 420px; }
@@ -149,7 +152,7 @@ const LINES = {
     photos: [['2.webp', '모노 화이트 · 120 × 45'], ['3.webp', '모노 월넛 · 90 × 45'], ['7.webp', '모노 화이트 · 60 × 30']] },
   pure: { name: '퓨어', T: 18.25, kind: 'wood', fins: [['멀바우', 'url(../img/tex/merbau.jpg) center/cover', 'merbau'], ['고무나무', 'url(../img/tex/rubber.jpg) center/cover', 'rubber']], store: { '멀바우': '13249377194', '고무나무': '13249377200' },
     bases: [['pure_4545', 450], ['pure_6045', 600], ['pure_9045', 900], ['pure_1245', 1200]], hash: f => `pure-600-450-750-${f}`, frames: 'frames/pure/',
-    caps: { a: ['top', '<p class="eyebrow">아카인 퓨어</p><h1>나뭇결 그대로.<br>수조 아래에.</h1>'], b: ['left', '<h2>원목 그대로.<br>짜임은 단단하게.</h2><p class="lede"><b>원목 집성판</b>으로 짜 맞췄어요. 짜임과 나뭇결이 그대로 보여요.</p>'],
+    caps: { a: ['top', '<p class="eyebrow">아카인 퓨어</p><h1>나뭇결 그대로.<br>수조 아래에.</h1>'], b: ['left', '<h2>원목 그대로.<br>짜임은 단단하게.</h2><p class="lede"><b>원목 집성판</b>으로 짜 맞췄어요. 짜임과 나뭇결이 그대로 보여요.</p><svg class="joint" viewBox="0 0 320 170" aria-label="장부를 홈에 끼워 맞추는 원리 그림"><rect x="40" y="10" width="34" height="150" rx="2" fill="#8d4f36"/><rect x="62" y="78" width="12" height="14" fill="#f4f1ec"/><g class="mv"><rect x="74" y="74" width="216" height="22" rx="2" fill="#a8613f"/><rect x="62" y="78" width="12" height="14" fill="#a8613f"/></g><g class="lb"><path d="M68 78 L68 40 L96 40" fill="none" stroke="#2b211b" stroke-width="1"/><text x="100" y="44">홈</text><path d="M150 96 L150 130 L176 130" fill="none" stroke="#2b211b" stroke-width="1"/><text x="180" y="134">장부</text></g></svg><p class="jnote">판에 홈을 파고, 장부를 끼워 맞춰요. <small>원리를 보여 주는 설명용 그림이에요.</small></p>'],
       c: ['top', '<h2>문을 열면, 다 들어가요.</h2><p class="lede">넉넉한 수납공간, 이 정도면 충분해요!</p>'], d: ['top', SIZE('표준 크기는 바로, 그 밖은 <b>5cm 단위</b>로 만들어요.')],
       e: ['bot', '<h2>멀바우. 그리고 고무나무.</h2>'] },
     photos: [['8.webp', '퓨어 멀바우 · 120 × 45']] },
@@ -325,6 +328,7 @@ function update(now = performance.now()) {      // 스크롤을 바로 따라가
   const pt = progress(), dt = Math.min(0.1, Math.max(0.001, (now - lastT) / 1000)); lastT = now;
   SP = SP == null || FIXP != null ? pt : SP + (pt - SP) * (1 - Math.exp(-dt / 0.1)); if (Math.abs(pt - SP) < 2e-5) SP = pt;
   const p = SP, s = at(p);
+  for (const c of caps) { const jt = c.querySelector('.joint'); if (jt) { const a = +c.dataset.a, b = +c.dataset.b; jt.style.setProperty('--j', Math.min(1, Math.max(0, (p - a - 0.02) / Math.max(0.01, (b - a) * 0.55))).toFixed(3)); } }      // 퓨어 짜임: 스크롤하면 장부가 홈으로 들어감
   for (const c of caps) { const a = +c.dataset.a, b = +c.dataset.b, f = 0.025, v = Math.min(1, Math.max(0, Math.min(a <= 0 ? 1 : (p - a) / f, b >= 1 ? 1 : (b - p) / f))); c.style.opacity = v; c.style.transform = `translateY(${(1 - v) * 18}px)`; c.classList.toggle('on', v > 0.5); }
   let W = manualW ?? (LN.snap ? baseFor(s.W)[1] : Math.round(s.W / 50) * 50); const t2 = (s.t2 || 0) > 0.5; if (W !== curW || t2 !== TIER2) { setWidth(W, t2); dirty.geo = true; }      // 5cm 단위
   $('#wnum').textContent = Math.round(W / 10);
@@ -371,7 +375,7 @@ function seqDraw() {      // 한 번에 사진 한 장만 (겹치면 잔상이 �
   const A = near(i); if (!A || (key === SEQ.last && A === SEQ.lastImg)) return; SEQ.last = key; SEQ.lastImg = A;
   const W = seqC.width, H = seqC.height, iw = A.naturalWidth, ih = A.naturalHeight, top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav')) || 64) * (seqC.width / innerWidth), av = H - top;
   const k = Math.min(Math.max(W / iw, H / ih), av / ih), dw = iw * k, dh = ih * k, x0 = (W - dw) / 2, y0 = dh < H ? top + (av - dh) / 2 : (H - dh) / 2;      // 넓고 낮은 화면 = 위 막대 아래 높이에 맞춤 (제품 전체가 보이게)
-  if (x0 > 0) { sg.drawImage(A, 0, 0, 2, ih, 0, 0, x0 + 2, H); sg.drawImage(A, iw - 2, 0, 2, ih, x0 + dw - 2, 0, W - x0 - dw + 2, H); }      // 빈 곳 = 사진 가장자리를 늘려 이음
+  if (x0 > 0) { sg.drawImage(A, 6, 0, 2, ih, 0, 0, x0 + 4, H); sg.drawImage(A, iw - 8, 0, 2, ih, x0 + dw - 4, 0, W - x0 - dw + 4, H); }      // 빈 곳 = 사진 가장자리를 늘려 이음
   if (y0 > 0) { sg.drawImage(A, 0, 0, iw, 2, x0, 0, dw, y0 + 2); sg.drawImage(A, 0, ih - 2, iw, 2, x0, y0 + dh - 2, dw, H - y0 - dh + 2); }
   sg.drawImage(A, x0, y0, dw, dh);
 }
