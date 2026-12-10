@@ -25,6 +25,7 @@
   .joint { display: block; width: min(320px, 80vw); margin: 22px 0 6px; } .joint .mv { transform: translateX(calc((1 - var(--j, 1)) * 64px)); }
   .joint .lb { opacity: calc(1 - var(--j, 0) * 0.6); } .joint text { font: 600 14px/1 inherit; font-family: inherit; fill: var(--ink); }
   .jnote { font-size: 15px; color: var(--ink); font-weight: 600; } .jnote small { display: block; font-size: 12px; color: var(--sub); font-weight: 400; margin-top: 2px; }
+  html.shot .nav, html.shot .cap, html.shot section:not(#story), html.shot footer, html.shot .fitsec, html.shot #sw { display: none !important; } html.shot #story { height: 100vh !important; }
   .cap { position: absolute; left: 0; right: 0; text-align: center; padding: 0 24px; opacity: 0; transform: translateY(18px); pointer-events: none; will-change: opacity, transform; }
   .cap.on { pointer-events: auto; }
   .cap.top { top: 13vh; } .cap.bot { bottom: 9vh; } .cap.left { text-align: left; left: max(24px, calc(50% - 560px)); right: auto; top: 30vh; max-width: 420px; }
@@ -138,7 +139,8 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 const $ = s => document.querySelector(s);
 const MOBILE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 
-const QS = new URLSearchParams(location.search); let FIXP = QS.has('p') ? +QS.get('p') : null;      // 시험용: ?p=0.45 = 그 장면에 고정
+const QS = new URLSearchParams(location.search), SHOT = QS.has('shot') ? ({ mono: { d: 3.2, ty: 0.37 }, pure: { d: 3.2, ty: 0.37 }, light: { d: 4.3, ty: 0.66 } })[QS.get('l') || 'mono'] : null;      // 제품 목록 카드용 사진 (?shot)
+if (SHOT) document.documentElement.classList.add('shot'); let FIXP = QS.has('p') ? +QS.get('p') : null;      // 시험용: ?p=0.45 = 그 장면에 고정
 
 // ---------- 라인마다 다른 것 (글 · 재질 · 바탕 도면 · 스토어). 글은 실제 자료에 있는 사실만 ----------
 const T_MONO = { a: [0, .13], b: [.15, .31], c: [.33, .48], d: [.50, .69], e: [.71, .88], f: [.90, 1.01] };
@@ -363,7 +365,7 @@ let SP = null, lastT = 0;
 function update(now = performance.now()) {      // 스크롤을 바로 따라가지 않고 0.1초 정도 부드럽게 쫓아감 → 툭툭 끊기지 않음
   const pt = progress(), dt = Math.min(0.1, Math.max(0.001, (now - lastT) / 1000)); lastT = now;
   SP = SP == null || FIXP != null ? pt : SP + (pt - SP) * (1 - Math.exp(-dt / 0.1)); if (Math.abs(pt - SP) < 2e-5) SP = pt;
-  const p = SP, s = at(p);
+  const p = SP, s = SHOT ? { az: 28, el: 11, ox: 0, door: 0, ex: 0, W: LK === 'light' ? 300 : 600, ...SHOT } : at(p);
   if (false) for (const c of caps) { const jt = c.querySelector('.joint'); if (jt) { const a = +c.dataset.a, b = +c.dataset.b; jt.style.setProperty('--j', Math.min(1, Math.max(0, (p - a - 0.02) / Math.max(0.01, (b - a) * 0.55))).toFixed(3)); } }      // 퓨어 짜임: 스크롤하면 장부가 홈으로 들어감
   for (const c of caps) { const a = +c.dataset.a, b = +c.dataset.b, f = 0.025, v = Math.min(1, Math.max(0, Math.min(a <= 0 ? 1 : (p - a) / f, b >= 1 ? 1 : (b - p) / f))); c.style.opacity = v; c.style.transform = `translateY(${(1 - v) * 18}px)`; c.classList.toggle('on', v > 0.5); }
   let W = manualW ?? (LN.snap ? baseFor(s.W)[1] : Math.round(s.W / 50) * 50); const t2 = (s.t2 || 0) > 0.5; if (W !== curW || t2 !== TIER2) { setWidth(W, t2); dirty.geo = true; }      // 5cm 단위
