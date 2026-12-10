@@ -57,6 +57,13 @@
   .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
   .card div { padding: 22px 24px 26px; } .card h3 { font-size: 24px; margin: 0 0 6px; } .card p { margin: 0 0 14px; color: var(--sub); font-size: 15px; line-height: 1.5; }
   .final { padding: 140px 24px 120px; text-align: center; }
+  /* 맞춰 보기 (기존 쇼룸 기능) = 같은 페이지 맨 아래, 화면 한 장 크기 */
+  .fitsec { background: var(--bg2); padding-top: 90px; }
+  .fitbox { scroll-margin-top: var(--nav); }
+  .fit-h { padding: 0 24px 36px; } .fit-h .lede span { color: var(--ink); font-weight: 600; }
+  .fitbox { position: relative; height: calc(100vh - var(--nav)); height: calc(100svh - var(--nav)); background: #fff; }
+  .fitbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .fitwait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--sub); font-size: 15px; pointer-events: none; transition: opacity .4s; }
   footer { font-size: 12px; color: var(--sub); text-align: center; padding: 30px; border-top: 1px solid var(--line); }
 
   /* 샘플 시험판 (확인용 — 정식 화면에서는 뺌) */
@@ -83,7 +90,7 @@
 <body>
 <nav class="nav">
   <a class="logo" href="./"><img src="../img/logo.png" alt="ARKAIN"></a><b class="ttl" id="ttl"></b><span class="sp"></span>
-  <a class="t" href="#story">살펴보기</a><a class="t" href="#home">실제 모습</a><a class="t fit" href="fit.html">맞춰 보기</a><a class="t" href="lines.html">다른 라인</a>
+  <a class="t" href="#story">살펴보기</a><a class="t" href="#home">실제 모습</a><a class="t" href="#fit">맞춰 보기</a><a class="t" href="lines.html">다른 라인</a>
   <a class="btn" id="buyTop" href="#" target="_blank" rel="noopener">구입하기</a>
 </nav>
 
@@ -101,16 +108,9 @@
   <div class="photos" id="photos"></div>
 </section>
 
-<section class="blk alt" id="lines">
-  <div class="center reveal"><h2>다른 라인도 보세요.</h2><p class="lede">같은 짜임, 다른 느낌.</p></div>
-  <div class="lines" id="others"></div>
-  <div class="row reveal" style="margin-top:34px"><a class="link" href="lines.html">모든 제품 보기</a></div>
-</section>
-
-<section class="final reveal">
-  <h2>오늘, 수조 자리를 바꿔 보세요.</h2>
-  <p class="lede" id="from2"></p>
-  <div class="row" style="margin-top:24px"><a class="btn fit" href="fit.html">내 수조에 맞춰 보기</a><a class="link buy" href="#" target="_blank" rel="noopener">스토어에서 보기</a></div>
+<section class="fitsec">
+  <div class="center reveal fit-h"><h2>내 수조에 맞춰 보기.</h2><p class="lede">크기 · 색 · 안쪽 공간까지 고르고, 그대로 상담받으세요. <span id="from2"></span></p></div>
+  <div class="fitbox" id="fit"><iframe id="fitf" title="내 수조에 맞춰 보기" allow="clipboard-write"></iframe><div class="fitwait" id="fitwait">맞춰 보기를 준비하는 중…</div></div>
 </section>
 <footer>ARKAIN · 그림은 실제 도면으로 만든 3D 이며, 실제 제품과 색이 조금 다를 수 있어요.</footer>
 
@@ -160,19 +160,20 @@ const LINES = {
       e: ['bot', '<h2>깔끔한 화이트.</h2><p class="lede">화이트 HPL 한 가지예요.</p>'] },
     photos: [['4.webp', '라이트 2단 · 60 × 35']] },
 };
+const fitSrc = f => `fit.html?s=1&embed=1#${encodeURIComponent(LN_HASH(f))}`; let LN_HASH = null;
 const LK = LINES[QS.get('l')] ? QS.get('l') : 'mono', LN = LINES[LK];
-document.title = `아카인 ${LN.name} — 수조를 위한 가구`; $('#ttl').textContent = LN.name;
+LN_HASH = LN.hash; document.title = `아카인 ${LN.name} — 수조를 위한 가구`; $('#ttl').textContent = LN.name;
 { const C = LN.caps, T5 = T_MONO, fit = `fit.html?s=1#${encodeURIComponent(LN.hash(LN.fins[0][0]))}`;
   const one = (k, extra = '') => `<div class="cap ${C[k][0]}" data-a="${T5[k][0]}" data-b="${T5[k][1]}">${C[k][1]}${extra}</div>`;
   $('#caps').innerHTML = one('a', `<p class="price" id="from"></p><div class="row"><a class="btn buy" href="#" target="_blank" rel="noopener">구입하기</a><a class="link fit" href="${fit}">내 수조에 맞춰 보기</a></div>`)
     + '<div class="scrollhint cap" data-a="0" data-b=".05">스크롤</div>' + one('b') + one('c') + one('d')
     + one('e', LN.fins.length > 1 ? '<div class="sw" id="sw"></div><div class="sw-name" id="swName"></div>' : '')
     + `<div class="cap top" data-a=".90" data-b="1.01"><h2>내 수조에 꼭 맞게.</h2><p class="lede">크기와 색을 고르면, 가격이 바로 보여요.</p><div class="row" style="margin-top:22px"><a class="btn fit" href="${fit}">맞춰 보기</a><a class="link buy" href="#" target="_blank" rel="noopener">스토어에서 보기</a></div></div>`;
-  document.querySelectorAll('a.fit').forEach(a => a.href = fit);
+  document.querySelectorAll('a.fit').forEach(a => a.href = '#fit');
   $('#photos').className = 'photos' + (LN.photos.length === 1 ? ' one' : ''); $('#photos').style.setProperty('--n', Math.min(3, LN.photos.length));
   $('#photos').innerHTML = LN.photos.map(([f, t]) => `<figure class="reveal"><img src="../img/intro/${f}" alt="${t} 실제 제품" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('');
   const CARD = { mono: ['mono.jpg', 'HPL 하부장. 선이 얇고 단정해요.'], pure: ['pure.jpg', '원목 집성판 하부장. 나뭇결이 살아 있어요.'], light: ['light2.jpg', '수조를 안에 올려 두는 가벼운 받침대.'] };
-  $('#others').innerHTML = Object.keys(LINES).filter(k => k !== LK).map(k => `<a class="card reveal" href="line.html?l=${k}"><img src="../img/ad/${CARD[k][0]}" alt="${LINES[k].name}" loading="lazy"><div><h3>${LINES[k].name}</h3><p>${CARD[k][1]}</p><span class="link">살펴보기</span></div></a>`).join('');
+  if ($('#others')) $('#others').innerHTML = Object.keys(LINES).filter(k => k !== LK).map(k => `<a class="card reveal" href="line.html?l=${k}"><img src="../img/ad/${CARD[k][0]}" alt="${LINES[k].name}" loading="lazy"><div><h3>${LINES[k].name}</h3><p>${CARD[k][1]}</p><span class="link">살펴보기</span></div></a>`).join('');
 }
 
 // ---------- 가격 · 스토어 (prices.json 실제 값) ----------
@@ -188,7 +189,7 @@ else fetch('../prices.json').then(r => r.json()).then(p => {
 // ---------- 3D ----------
 const canvas = $('#c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 2 : 1.5));
+renderer.setPixelRatio(Math.min(2, MOBILE ? devicePixelRatio : Math.max(devicePixelRatio, 1.5)));      // 선명하게: PC 는 1.5배 이상으로 그려 줄임
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
 const scene = new THREE.Scene();
@@ -232,7 +233,7 @@ function plyTex(faceCol, t) {
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; tx.repeat.set(1 / 60, 1 / t); tx.offset.set(0, -(1 - t) / t); return tx;
 }
 const T = LN.T, MATS = {};
-const texOf = (f, cb) => new THREE.TextureLoader().load('../img/tex/' + f + '.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 8; t.repeat.set(1 / 600, 1 / 600); dirty.mat = true; });
+const texOf = (f, cb) => new THREE.TextureLoader().load('../img/tex/' + f + '.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.repeat.set(1 / 600, 1 / 600); dirty.mat = true; });
 MATS.n = (f, a, b) => { MATS[f][0].name = a; MATS[f][1].name = b; };
 if (LK === 'pure') for (const [f, , tx] of LN.fins) { const m = new THREE.MeshPhysicalMaterial({ map: texOf(tx), roughness: 0.6, clearcoat: 0.08, clearcoatRoughness: 0.5, specularIntensity: 0.45 }); MATS[f] = [m, m]; }
 else {
@@ -363,7 +364,7 @@ function frame(now) {
 // ---------- 렌더 사진 넘기기 (애플 방식): 스크롤 위치 = 사진 번호, 이웃 두 장을 겹쳐 부드럽게 ----------
 // 사진 = 실제 도면 3D 를 Blender(Cycles)로 미리 렌더한 것. PC 에서만 (휴대폰은 데이터 · 화면비 때문에 실시간 3D)
 const seqC = $('#seq'), sg = seqC.getContext('2d'), SEQ = { n: 0, img: [], dir: LN.frames, on: false, last: -1 };
-function seqSize() { const pr = Math.min(devicePixelRatio, 1.5); seqC.width = innerWidth * pr; seqC.height = innerHeight * pr; SEQ.last = -1; }
+function seqSize() { const pr = Math.min(devicePixelRatio, 2); seqC.width = innerWidth * pr; seqC.height = innerHeight * pr; SEQ.last = -1; sg.imageSmoothingQuality = 'high'; }
 function seqDraw() {      // 한 번에 사진 한 장만 (겹치면 잔상이 생김). 부드러움은 사진 수 + 스크롤 쫓아가기로
   if (!SEQ.on) return; const i = Math.round(SP * (SEQ.n - 1)), key = i + '/' + seqC.width + 'x' + seqC.height;
   const near = i => { for (let d = 0; d < SEQ.n; d++) { if (SEQ.img[i - d] && SEQ.img[i - d].ok) return SEQ.img[i - d]; if (SEQ.img[i + d] && SEQ.img[i + d].ok) return SEQ.img[i + d]; } return null; };
@@ -394,6 +395,11 @@ $('#wr').oninput = e => { if (SEQ.on) setMode('live'); manualW = +e.target.value
 $('#wr').ondblclick = () => { manualW = null; };
 $('#lab .hd').onclick = () => $('#lab').classList.toggle('min'); if (MOBILE) $('#lab').classList.add('min');
 
+// 맞춰 보기: 가까이 오면 그때 불러옴 (처음 화면을 무겁게 하지 않음). 스크롤 장면에서 고른 색으로 시작
+const fitf = $('#fitf'); let fitLoaded = false;
+function loadFit(force) { if (fitLoaded && !force) return; fitLoaded = true; fitf.src = fitSrc(fin); fitf.onload = () => { $('#fitwait').style.opacity = 0; }; }
+new IntersectionObserver(es => { if (es[0].isIntersecting) loadFit(); }, { rootMargin: '1200px 0px' }).observe($('#fit'));
+document.querySelectorAll('a[href="#fit"]').forEach(a => a.addEventListener('click', () => { if (!fitLoaded) loadFit(); else if (manualFin) loadFit(true); }));
 // 아래 구역 나타나기
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
