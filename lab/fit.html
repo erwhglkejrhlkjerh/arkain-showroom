@@ -786,6 +786,15 @@
     <div class="step" data-s="4">
       <h2 id="s4-h">이대로 상담받으세요.</h2><p class="lead" id="s4-l">버튼을 누르면 구성이 복사되고 상담 창이 열립니다. <b>붙여 넣기만 하세요.</b></p>
       <div class="sum" id="sum"></div>
+      <section class="arv" id="arv" hidden aria-roledescription="carousel" aria-label="네이버 스마트스토어 구매 후기">
+        <p class="arv-note">실제 네이버 스마트스토어 후기 내용입니다</p>
+        <div class="arv-stage">
+          <button type="button" class="arv-nav" id="arv-prev" aria-label="이전 후기">&#8249;</button>
+          <div class="arv-view" id="arv-view" aria-live="off"></div>
+          <button type="button" class="arv-nav" id="arv-next" aria-label="다음 후기">&#8250;</button>
+        </div>
+        <div class="arv-dots" id="arv-dots"></div>
+      </section>
       <div class="sec-h">자주 하시는 요청 <span class="sec-s">· 해당하는 것만 눌러 주세요</span></div>
       <div id="o-reqs"></div>
       <div class="sec-h">더 하실 말씀 <span class="sec-s">· 선택</span></div>
@@ -797,6 +806,126 @@
     </div>
   </aside>
 </main>
+<!-- 후기 위젯 (v5.2): 실제 네이버 스마트스토어 후기 · 자료 = ../reviews.json (바꾸면 ?v= 숫자 1 올림) · 못 읽거나 0건이면 숨음. 자리 = 구성 확인 · 주문 칸의 구성 요약(#sum) 아래 -->
+<style>
+  .arv { box-sizing: border-box; max-width: 720px; margin: 24px auto; padding: 20px 20px 16px; border: 1px solid var(--line, #e3e1dc); border-radius: var(--r-l, 12px); background: var(--bg, #f5f3ef); color: var(--ink, #121519); font-family: inherit; word-break: keep-all; overflow-wrap: anywhere; }
+  .arv[hidden] { display: none; }
+  .arv *, .arv *::before, .arv *::after { box-sizing: border-box; }
+  .arv-note { margin: 0 0 12px; font-size: 12px; font-weight: 700; color: var(--acc-deep, #0b7a34); text-align: center; letter-spacing: -.01em; }
+  .arv-stage { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 8px; }
+  .arv-view { display: grid; min-width: 0; overflow: hidden; transition: opacity .25s ease; }
+  .arv.swap .arv-view { opacity: 0; }
+  .arv-card { grid-area: 1 / 1; margin: 0; padding: 4px 4px 2px; text-align: center; opacity: 0; visibility: hidden; transform: translateX(18px); transition: opacity .5s ease, transform .5s ease, visibility 0s linear .5s; }
+  .arv-card.on { opacity: 1; visibility: visible; transform: none; transition: opacity .5s ease, transform .5s ease, visibility 0s; }
+  .arv-stars { font-size: 18px; letter-spacing: 2px; color: var(--warn, #c77700); line-height: 1; }
+  .arv-text { margin: 12px 0 12px; font-size: 15px; line-height: 1.7; white-space: pre-line; quotes: none; }
+  .arv-by { font-size: 12.5px; color: var(--sub, #5d6673); display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: center; align-items: center; }
+  .arv-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #fff; border: 1px solid var(--line, #e3e1dc); font-size: 11.5px; font-weight: 700; color: var(--sub, #5d6673); white-space: nowrap; }
+  .arv-prod { color: var(--ink, #121519); border-color: var(--ink, #121519); }
+  .arv-nav { width: 40px; height: 40px; border: 1px solid var(--line, #e3e1dc); border-radius: 50%; background: #fff; color: var(--ink, #121519); font-size: 20px; line-height: 1; cursor: pointer; padding: 0; }
+  .arv-nav:hover { border-color: var(--ink, #121519); }
+  .arv-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 10px; }
+  .arv-dot { width: 24px; height: 24px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
+  .arv-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line, #e3e1dc); transition: background .2s, transform .2s; }
+  .arv-dot[aria-current="true"]::before { background: var(--acc-deep, #0b7a34); transform: scale(1.25); }
+  .arv-nav:focus-visible, .arv-dot:focus-visible { outline: 2px solid var(--acc-deep, #0b7a34); outline-offset: 2px; }
+  .arv.one .arv-nav, .arv.one .arv-dots { display: none; } .arv.one .arv-stage { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 600px) { .arv { margin: 16px 12px; padding: 16px 12px 12px; } .arv-stage { grid-template-columns: 34px minmax(0, 1fr) 34px; gap: 4px; } .arv-nav { width: 34px; height: 34px; font-size: 18px; } .arv-text { font-size: 14px; } }
+  .arv-card { align-self: center; }      /* 쇼룸: 좁은 칸에서 짧은 후기는 세로 가운데 (칸 높이 = 가장 긴 후기) */
+  @media (prefers-reduced-motion: reduce) { .arv-view, .arv-card, .arv-card.on, .arv-dot::before { transition: none; transform: none; } }
+</style>
+<script>
+(function () {
+  var INTERVAL = 5000;      // 자동 넘김 간격(ms)
+  var MIN_OWN = 3;          // 고른 제품의 후기가 이보다 적으면 공통 후기로 이 수까지 채운다
+  var FADE = 250;           // 제품이 바뀔 때 흐려졌다 나타나는 시간(ms)
+  var root = document.getElementById('arv'); if (!root) return;
+  var view = document.getElementById('arv-view'), dots = document.getElementById('arv-dots');
+  var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);      // 움직임 줄이기: 자동 넘김·흐려짐 끄고 손으로만
+  var all = null, names = {}, prod = null, list = [], cur = 0, timer = null, swapT = null, holds = {};
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  var keyOf = function (p) { return p ? p.model + '|' + (p.color || '') : ''; };
+
+  function pickFor(p) {      // 고른 제품에 보일 후기: 같은 라인·같은 색 → 같은 라인 다른 색 → 모자라면 공통으로 채움
+    if (!p) return all;
+    var same = [], any = [], line = [], common = [];      // same = 색까지 같음 · any = 색 구분 없는 후기 · line = 같은 라인 다른 색
+    all.forEach(function (r) { if (!r.model) common.push(r); else if (r.model === p.model) (!r.color || !p.color ? any : r.color === p.color ? same : line).push(r); });
+    var own = same.concat(any, line);
+    return own.length >= MIN_OWN ? own : own.concat(common.slice(0, MIN_OWN - own.length));
+  }
+  function show(i) {
+    cur = (i + list.length) % list.length;
+    Array.prototype.forEach.call(view.children, function (c, k) { c.classList.toggle('on', k === cur); c.setAttribute('aria-hidden', k === cur ? 'false' : 'true'); });
+    Array.prototype.forEach.call(dots.children, function (d, k) { d.setAttribute('aria-current', k === cur ? 'true' : 'false'); });
+    root.setAttribute('data-index', String(cur));
+  }
+  function paused() { return Object.keys(holds).some(function (k) { return holds[k]; }); }
+  function plan() {      // 다음 자동 넘김 예약: 움직임 줄이기 · 1건 이하 · 멈춤 상태에서는 예약하지 않는다
+    clearTimeout(timer); timer = null;
+    var auto = !still && list.length > 1 && !paused();
+    root.setAttribute('data-auto', auto ? 'on' : 'off');
+    view.setAttribute('aria-live', auto ? 'off' : 'polite');
+    if (auto) timer = setTimeout(function () { show(cur + 1); plan(); }, INTERVAL);
+  }
+  function hold(key, on) { holds[key] = on; plan(); }
+  function go(i) { if (list.length) { show(i); plan(); } }
+
+  function render() {      // 지금 제품에 맞는 후기로 카드를 다시 만든다. 보일 후기가 없으면 위젯을 숨긴다
+    list = pickFor(prod);
+    view.replaceChildren(); dots.replaceChildren();
+    root.setAttribute('data-product', keyOf(prod));
+    root.classList.toggle('one', list.length === 1);
+    root.hidden = !list.length;
+    if (!list.length) { plan(); return; }
+    list.forEach(function (r, k) {
+      var n = Math.max(1, Math.min(5, Math.round(Number(r.score) || 5)));
+      var card = el('figure', 'arv-card'), stars = el('div', 'arv-stars', new Array(n + 1).join('★'));
+      stars.setAttribute('role', 'img'); stars.setAttribute('aria-label', '별점 ' + n + '점');
+      var by = el('figcaption', 'arv-by');
+      if (r.model) by.appendChild(el('span', 'arv-badge arv-prod', (names[r.model] || r.model) + (r.color ? ' ' + r.color : '')));      // 어느 제품 후기인지
+      if (r.name) by.appendChild(el('span', '', r.name));
+      if (r.month) by.appendChild(el('span', '', r.month + (r.monthKind ? ' ' + r.monthKind : '')));
+      if (r.photo) by.appendChild(el('span', 'arv-badge', '사진 후기'));
+      card.appendChild(stars); card.appendChild(el('blockquote', 'arv-text', r.text)); card.appendChild(by);
+      view.appendChild(card);
+      var d = el('button', 'arv-dot'); d.type = 'button'; d.setAttribute('aria-label', (k + 1) + '번째 후기 (전체 ' + list.length + '개)');
+      d.addEventListener('click', function () { go(k); }); dots.appendChild(d);
+    });
+    show(0); plan();
+  }
+  function setProduct(p) {      // 쇼룸에서 제품이 바뀔 때 부른다. 같은 제품이면 아무것도 하지 않는다(쇼룸은 화면을 그릴 때마다 부른다)
+    var next = p && p.model ? { model: String(p.model), color: p.color ? String(p.color) : null } : null;
+    if (keyOf(next) === keyOf(prod)) return;
+    prod = next;
+    if (!all) return;      // 자료를 읽기 전이면 기억만 해 둔다
+    clearTimeout(swapT); swapT = null;
+    if (still || root.hidden) { render(); return; }
+    root.classList.toggle('swap', true);      // 흐려진 뒤 바꾸고 다시 나타난다
+    swapT = setTimeout(function () { swapT = null; render(); root.classList.toggle('swap', false); }, FADE);
+  }
+  window.ArkainReviews = { setProduct: setProduct };
+  document.addEventListener('arkain:product', function (e) { setProduct(e && e.detail); });
+
+  function build(data) {
+    var rows = ((data && data.reviews) || []).filter(function (r) { return r && typeof r.text === 'string' && r.text.trim(); });
+    if (!rows.length) return;      // 후기가 없으면 위젯을 보이지 않는다
+    all = rows; names = (data && data.products) || {};
+    document.getElementById('arv-prev').addEventListener('click', function () { go(cur - 1); });
+    document.getElementById('arv-next').addEventListener('click', function () { go(cur + 1); });
+    if (!window.matchMedia || window.matchMedia('(hover: hover)').matches) {      // 손가락 화면은 누른 뒤 mouseleave 가 오지 않아 멈춘 채 남으므로 마우스가 있는 화면에서만
+      root.addEventListener('mouseenter', function () { hold('hover', true); }); root.addEventListener('mouseleave', function () { hold('hover', false); });
+    }
+    root.addEventListener('focusin', function () { hold('focus', true); }); root.addEventListener('focusout', function () { hold('focus', false); });
+    root.addEventListener('touchstart', function () { hold('touch', true); }, { passive: true });
+    root.addEventListener('touchend', function () { hold('touch', false); }, { passive: true }); root.addEventListener('touchcancel', function () { hold('touch', false); }, { passive: true });
+    document.addEventListener('visibilitychange', function () { hold('hidden', document.hidden); });
+    render();
+  }
+
+  if (window.ARKAIN_REVIEWS) build(window.ARKAIN_REVIEWS);      // 미리보기: 자료를 직접 넣었을 때
+  else fetch('../reviews.json?v=1').then(function (r) { return r.ok ? r.json() : null; }).then(build).catch(function () { });
+})();
+</script>
 <div class="foot"><button class="btn sec" id="back">이전</button><button class="btn pri" id="next">다음</button></div>
 <div class="toast" id="toast"></div>
 <div class="mat" id="mat" hidden><div class="box" role="dialog" aria-label="소재 비교">
@@ -2058,6 +2187,7 @@ function draw() {
   $('#next').textContent = !last ? '다음' : LT ? '이대로 스토어에서 주문하기' : ORDER ? (orderBusy ? '구성 저장 중…' : '이대로 스토어에서 주문하기') : (links.length ? (LK.kakao ? '카카오톡으로 상담하기' : '톡톡으로 상담하기') : '구성 복사하기');
   drawPage();
   $('#next').classList.toggle('buy', last && (!!ORDER || LT) && $('#next').textContent !== '다음');
+  window.ArkainReviews && ArkainReviews.setProduct({ model: S.line, color: S.fin });      // 후기 위젯: 고른 제품의 후기 먼저
   history.replaceState(null, '', '#' + hashStr()); keepUi();
 }
 function shelfText() { const n = SHELF_N[S.shelf] || 0; if (!n) return '없음'; const w = { '1': '1개', '2': '2개 (한 칸에 위아래)', L: '좌측 칸 1개', R: '우측 칸 1개', B: '양쪽 칸 1개씩 (2개)' }[S.shelf]; return `${w} · +${won(n * SHELF_FEE)}`; }
