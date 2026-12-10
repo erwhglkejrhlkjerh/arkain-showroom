@@ -748,7 +748,7 @@
       <div class="chips" id="o-pre"></div>
       <div class="cheap" id="cheap" hidden></div>
       <div class="rng cab"><label>가로 (폭) <span id="lw"></span></label><input type="range" id="rw" min="300" max="1200" step="10"></div>
-      <div class="rng cab"><label>세로 (깊이) <span id="ld"></span></label><input type="range" id="rd" min="300" max="450" step="10"></div>
+      <div class="rng cab"><label>세로 (깊이) <span id="ld"></span></label><input type="range" id="rd" min="300" max="600" step="10"></div>
       <div class="rng cab"><label>높이 <span id="lh"></span></label><input type="range" id="rh" min="750" max="900" step="10"></div>
       <div class="info" id="i-struct"></div>
       <div class="rng" id="lhbox" hidden><label>안쪽 높이 올리기 <span id="llh"></span></label><input type="range" id="rlh" min="0" max="300" step="10" value="0"></div>
@@ -885,9 +885,12 @@ const lightName = () => `라이트 ${S.tier}단 ${S.W / 10}${S.D / 10}`;
 // 라인 바꿀 때 크기를 그 라인에서 되는 값으로
 function fitLine() {
   if (isLight()) { const p = lightPre(S.W, S.D); S.W = p[1]; S.D = p[2]; S.H = 750; S.shelf = '0'; S.tanks = []; S.plug = { left: false, right: false, hole: {} }; return; }
-  S.W = Math.min(1200, Math.max(300, S.W)); S.D = Math.min(450, Math.max(300, S.D));
+  S.W = Math.min(1200, Math.max(300, S.W)); S.D = Math.min(maxD(), Math.max(300, S.D));
 }
-const PRESETS = [['3030', 300, 300], ['4530', 450, 300], ['4545', 450, 450], ['6030', 600, 300], ['6045', 600, 450], ['9045', 900, 450], ['1245', 1200, 450]];
+const PRESETS0 = [['3030', 300, 300], ['4530', 450, 300], ['4545', 450, 450], ['6030', 600, 300], ['6045', 600, 450], ['9045', 900, 450], ['1245', 1200, 450]];
+const PRESETS_PURE = [...PRESETS0.slice(0, 6), ['9060', 900, 600], PRESETS0[6]];      // 퓨어만 초광폭 9060 (스튜디오 생성 도면 · 3D 조립 문제 0). 모노는 아직 없음
+const presets = () => S.line === 'pure' ? PRESETS_PURE : PRESETS0;
+const maxD = () => S.line === 'pure' ? 600 : 450;      // 세로(깊이) 최대: 퓨어 60 (초광폭) · 모노 45
 // 안에 넣어 볼 것: [id, 이름, 종류, 가로, 깊이, 높이(cm), 호스 mm] — 여과기는 업체 규격을 묶은 대표값, 봄베는 국내 판매처 표기(밸브 포함)
 const KINDS = [['fs', '소형 여과기', 'filter', 19, 19, 37, '12/16'], ['fl', '대형 여과기', 'filter', 24, 24, 45, '16/22'], ['c34', 'CO2 봄베 2kg', 'co2', 15, 15, 42], ['c49', 'CO2 봄베 4.9L', 'co2', 14, 14, 53]];
 const itemOf = id => { const k = KINDS.find(x => x[0] === id); return { kind: k[0], name: k[1], type: k[2], w: k[3], d: k[4], h: k[5], hose: k[6] }; };
@@ -1081,7 +1084,7 @@ function readHash() {
   const [head, ...ext] = decodeURIComponent(location.hash.slice(1)).split('/'), p = head.split('-'); if (p.length < 5 || !LINES[p[0]]) return false;
   S.line = p[0];
   if (S.line === 'light') { S.tier = p[3] === '2' ? 2 : 1; const q = lightPre(+p[1] || 300, +p[2] || 300); S.W = q[1]; S.D = q[2]; S.H = 750; }      // 라이트는 높이 자리에 단 수
-  else { S.W = clamp(+p[1], 300, 1200); S.D = clamp(+p[2], 300, 450); S.H = clamp(+p[3], 750, 900); }
+  else { S.W = clamp(+p[1], 300, 1200); S.D = clamp(+p[2], 300, 600); S.H = clamp(+p[3], 750, 900); }
   S.fin = LINES[S.line].fins.some(f => f.k === p[4]) ? p[4] : LINES[S.line].fins[0].k;
   if (p[5] in SHELF_N) S.shelf = p[5];
   const num = (v, a, b) => Math.min(b, Math.max(a, +v || a));
@@ -1110,8 +1113,8 @@ const shareUrl = () => location.origin + location.pathname + '#' + hashStr();
 
 // ---------- 구조: 폭에 따라 정해짐 (고객이 문 수를 고르지 않음) ----------
 function baseOf(W, D) {
-  const band = W <= 525 ? ['3030', '4530', '4545'] : W <= 750 ? ['6030', '6045'] : W <= 1050 ? ['9045'] : ['1245'];
-  return PRESETS.filter(p => band.includes(p[0])).sort((a, b) => (Math.abs(a[1] - W) + Math.abs(a[2] - D)) - (Math.abs(b[1] - W) + Math.abs(b[2] - D)))[0];
+  const band = W <= 525 ? ['3030', '4530', '4545'] : W <= 750 ? ['6030', '6045'] : W <= 1050 ? ['9045', '9060'] : ['1245'];
+  return presets().filter(p => band.includes(p[0])).sort((a, b) => (Math.abs(a[1] - W) + Math.abs(a[2] - D)) - (Math.abs(b[1] - W) + Math.abs(b[2] - D)))[0];
 }
 function structText(m) {
   const doors = m.inst.filter(i => i.r === '문').length, mids = m.inst.filter(i => i.r === '중간 측판').length;
@@ -1977,8 +1980,9 @@ function draw() {
   if (LT) {
     $('#o-pre').innerHTML = LIGHT_PRE.filter(p => S.tier === 1 || p[0] !== '2020').map(p => `<button class="chip${S.W === p[1] && S.D === p[2] ? ' on' : ''}" data-w="${p[1]}" data-d="${p[2]}">${p[1] / 10}×${p[2] / 10}</button>`).join('');
   } else
-  $('#o-pre').innerHTML = PRESETS.map(p => `<button class="chip${S.W === p[1] && S.D === p[2] ? ' on' : ''}" data-w="${p[1]}" data-d="${p[2]}">${p[1] / 10}×${p[2] / 10}${S.line === BEST.line && p[1] === BEST.W && p[2] === BEST.D ? BEST_T : ''}</button>`).join('');
+  $('#o-pre').innerHTML = presets().map(p => `<button class="chip${S.W === p[1] && S.D === p[2] ? ' on' : ''}" data-w="${p[1]}" data-d="${p[2]}">${p[1] / 10}×${p[2] / 10}${S.line === BEST.line && p[1] === BEST.W && p[2] === BEST.D ? BEST_T : ''}</button>`).join('');
   $('#o-pre').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.W = +b.dataset.w; S.D = +b.dataset.d; draw(); });
+  $('#rd').max = maxD(); if (!isLight() && S.D > maxD()) S.D = maxD();
   for (const [k, id] of [['W', 'w'], ['D', 'd'], ['H', 'h']]) { $('#r' + id).value = S[k]; $('#l' + id).textContent = (S[k] / 10) + ' cm'; }
   if (m && LT) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 높이 35cm 까지 올릴 수 있어요${S.tier === 2 ? ' (위 · 아래 칸 모두)' : ''}.<br><small>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) * (S.tier || 1) / 10).toFixed(1) : ext[1]}cm</small>`;
   else if (m) { const st = structText(m); $('#i-struct').innerHTML = `이 폭은 <b>문 ${st.doors}개</b>${st.mids ? ` · <b>가운데 칸막이 ${st.mids}개</b>` : ''}로 만듭니다.`; }
