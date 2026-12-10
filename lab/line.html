@@ -160,7 +160,7 @@ const LINES = {
       e: ['bot', '<h2>깔끔한 화이트.</h2><p class="lede">화이트 HPL 한 가지예요.</p>'] },
     photos: [['4.webp', '라이트 2단 · 60 × 35']] },
 };
-const fitSrc = f => `fit.html?s=1&embed=1#${encodeURIComponent(LN_HASH(f))}`; let LN_HASH = null;
+const fitSrc = f => `fit.html?s=1&embed=1&bg=off#${encodeURIComponent(LN_HASH(f))}`; let LN_HASH = null;
 const LK = LINES[QS.get('l')] ? QS.get('l') : 'mono', LN = LINES[LK];
 LN_HASH = LN.hash; document.title = `아카인 ${LN.name} — 수조를 위한 가구`; $('#ttl').textContent = LN.name;
 { const C = LN.caps, T5 = T_MONO, fit = `fit.html?s=1#${encodeURIComponent(LN.hash(LN.fins[0][0]))}`;
@@ -393,7 +393,7 @@ if ($('#sw')) { $('#sw').innerHTML = LN.fins.map(([f, c]) => `<button data-f="${
 $('#sw').onclick = e => { const b = e.target.closest('button'); if (b) { if (SEQ.on) setMode('live'); manualFin = b.dataset.f; } }; }      // 직접 고르면 실시간 3D 로
 $('#wr').oninput = e => { if (SEQ.on) setMode('live'); manualW = +e.target.value; };
 $('#wr').ondblclick = () => { manualW = null; };
-$('#lab .hd').onclick = () => $('#lab').classList.toggle('min'); if (MOBILE) $('#lab').classList.add('min');
+$('#lab .hd').onclick = () => $('#lab').classList.toggle('min'); if (MOBILE) $('#lab').classList.add('min'); if (!QS.has('lab')) $('#lab').hidden = true;      // 시험판은 ?lab 일 때만
 
 // 맞춰 보기: 가까이 오면 그때 불러옴 (처음 화면을 무겁게 하지 않음). 스크롤 장면에서 고른 색으로 시작
 const fitf = $('#fitf'); let fitLoaded = false;

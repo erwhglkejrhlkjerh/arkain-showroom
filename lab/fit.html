@@ -600,7 +600,23 @@
   .rq-b.on { background: var(--acc-soft); }
   .intro { display: none !important; }      /* v5: 환영 화면은 lab/index.html */
   header .ad { display: none !important; }
-  html.embed { --head: 0px !important; } html.embed header { display: none !important; }      /* v5 규칙: 광고 띠 없음 (톤앤매너 7) */
+  html.embed { --head: 0px !important; } html.embed header { display: none !important; }
+  /* v5 한 페이지 흐름 (라인 페이지 안): 단계 막대 · 이전/다음 없음, 위에서 아래로 고름. 배경 · 로고 없이 제품만 가운데 */
+  html.embed #stage::after, html.embed .note, html.embed #t-real, html.embed #t-mat, html.embed #t-bg, html.embed #views [data-v="inside"],
+  html.embed #bar, html.embed #stepno, html.embed aside .hero, html.embed .step[data-s="0"], html.embed #back,
+  html.embed .sec-h:has(+ #o-shelf), html.embed #o-shelf,
+  html.embed body[data-line="light"] .step[data-s="2"], html.embed body[data-line="light"] .step[data-s="3"] { display: none !important; }
+  html.embed .step { display: block !important; animation: none; padding: 52px 0 12px; border-top: 1px solid var(--line); }
+  html.embed .step[data-s="1"] { border-top: 0; padding-top: 4px; }
+  html.embed .step .pg { display: block !important; }
+  html.embed aside { padding-bottom: 120px; }
+  html.embed .tools { top: 24px; left: 24px; right: auto; flex-direction: row; gap: 12px; }
+  html.embed .tools button { height: 40px; padding: 0 18px; font-size: 14px; font-weight: 600; text-align: center; }
+  html.embed .vrow { gap: 16px; } html.embed .views { gap: 4px; }
+  @media (max-width: 900px) {
+    html.embed body #mctl .tools { display: flex !important; gap: 10px; } html.embed #mctl .tools button { height: 40px; }
+    html.embed .step { padding-top: 40px; }
+  }      /* v5 규칙: 광고 띠 없음 (톤앤매너 7) */
 </style>
 <script src="../config.js?v=5"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
@@ -2309,6 +2325,25 @@ fetch('../best.json?v=5').then(r => r.json()).then(j => { BESTDATA = j; if (!$('
 drawAds();
 
 window.__sr = { showFit: () => showFit(), S, cam, ctl, renderer, applyBg: () => applyBg(), INTRO, endIntro, bays: () => bays(), parts: () => parts.map(q => ({ r: q.role, b: q.mesh.geometry.boundingBox })) };      // 점검용
+// ---------- v5 한 페이지 흐름 (?embed=1): 오른쪽 패널을 내리면 칸마다 그림이 따라 바뀜 (안쪽 공간 = 문 열림). 상담 단추는 늘 아래에 ----------
+if (document.documentElement.classList.contains('embed')) {
+  S.bg = 'off'; applyBg(); S.people = false; $('#t-man').setAttribute('aria-pressed', false);
+  $('#t-dim').textContent = '치수'; $('#t-man').textContent = '사람과 비교'; $('#t-pip').textContent = '단면 확대';
+  ctl.enableZoom = false;      // 휠 = 페이지 스크롤 (그림 안에 갇히지 않게)
+  if (S.step < 1) S.step = 1;
+  $('#o-shelf2').after($('#shelfsz'));      // 안쪽 선반은 '안쪽 공간' 한 곳에서만
+  const lastSec = () => document.querySelector('.step[data-s="4"]');
+  const nextOrig = $('#next').onclick;
+  $('#next').onclick = e => { if (S.step < 4) lastSec().scrollIntoView({ behavior: 'smooth', block: 'start' }); else nextOrig(e); };
+  const draw0 = draw; draw = () => { draw0(); if (S.step < 4) { $('#next').textContent = isLight() ? '주문 · 상담으로' : '상담 · 주문으로'; $('#next').classList.remove('buy'); } };
+  const spy = () => {
+    const t0 = narrowNow() ? Math.max(0, $('#stage').getBoundingClientRect().bottom) : 0, line = t0 + (innerHeight - t0) * 0.45; let at = null;      // 휴대폰은 그림 아래 영역 기준
+    document.querySelectorAll('.step').forEach(st => { const k = +st.dataset.s; if (k && stepList().includes(k) && st.getBoundingClientRect().top < line) at = k; });
+    at = at ?? 1; if (at !== S.step) { S.step = at; stepDoor(); draw(); }
+  };
+  let spyQ = 0; const spyR = () => { if (!spyQ) spyQ = requestAnimationFrame(() => { spyQ = 0; spy(); }); };
+  $('#aside').addEventListener('scroll', spyR, { passive: true }); addEventListener('scroll', spyR, { passive: true });
+}
 buildTanks();
 cam.position.set(2, 1.4, 3); ctl.target.set(0, 0.35, 0);
 resize(); draw();
