@@ -93,7 +93,7 @@ def tex_mat(name, path, scale, loc=(0, 0), tone=None, rough=0.55, coat=0.1, ext=
 T = 16.2
 MAT = {
     'HPL_white': mat_hpl_white(),
-    'HPL_walnut': tex_mat('R_HPL_walnut', TEX + '/walnut.jpg', (1 / 600, 1 / 600), tone=(0.62, 0.76, 0.92), rough=0.58, coat=0.04, bump=0.15, spec=0.15),
+    'HPL_walnut': tex_mat('R_HPL_walnut', TEX + '/walnut.jpg', (1 / 600, 1 / 600), tone=(0.62, 0.76, 0.92), rough=0.62, coat=0.0, bump=0.15, spec=0.06),
     'PLY_white': tex_mat('R_PLY_white', os.path.join(src, 'ply_white.png'), (1 / 60, 1 / T), (0, -(1 - T) / T), rough=0.8, coat=0, ext='REPEAT'),
     'PLY_walnut': tex_mat('R_PLY_walnut', os.path.join(src, 'ply_walnut.png'), (1 / 60, 1 / T), (0, -(1 - T) / T), rough=0.8, coat=0, ext='REPEAT'),
 }

@@ -215,7 +215,7 @@ function studioEnv() {
 }
 scene.environment = studioEnv(); scene.environmentIntensity = 0.8;
 scene.background = new THREE.Color(0xf1eee9);
-const sun = new THREE.DirectionalLight(0xfff4e6, 1.9); sun.position.set(-0.9, 4.2, 1.5); sun.castShadow = true;
+const sun = new THREE.DirectionalLight(0xfffaf4, 1.9); sun.position.set(-0.9, 4.2, 1.5); sun.castShadow = true;
 sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); sun.shadow.radius = 18; sun.shadow.blurSamples = 24; sun.shadow.bias = -0.0005;
 Object.assign(sun.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 0.5, far: 8 }); scene.add(sun);
 // 이음매 없는 배경 (바닥이 둥글게 벽으로 올라감)
@@ -224,7 +224,7 @@ Object.assign(sun.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.
   shape.forEach(([z, y]) => { pos.push(-W / 2, y, z, W / 2, y, z); });
   for (let i = 0; i < shape.length - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const sweep = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xfbf9f6, roughness: 1 })); sweep.receiveShadow = true; scene.add(sweep); }
+  const sweep = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf6f5f3, roughness: 1 })); sweep.receiveShadow = true; scene.add(sweep); }
 
 // ---------- 재질: 화이트 HPL / 월넛 HPL + 자작합판 옆면 ----------
 function plyTex(faceCol, t) {
@@ -239,7 +239,7 @@ const T = 16.2, MATS = {};
 const walnutTex = new THREE.TextureLoader().load('../img/tex/walnut.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 8; t.repeat.set(1 / 600, 1 / 600); dirty.mat = true; });
 MATS.n = (f, a, b) => { MATS[f][0].name = a; MATS[f][1].name = b; };
 MATS['화이트'] = [new THREE.MeshPhysicalMaterial({ color: 0xf2f1ed, roughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.4, specularIntensity: 0.6 }), new THREE.MeshStandardMaterial({ map: plyTex('#f2f1ed', T), roughness: 0.8 })];
-MATS['월넛'] = [new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.62, 0.76, 0.92), map: walnutTex, roughness: 0.62, clearcoat: 0.1, clearcoatRoughness: 0.5, specularIntensity: 0.5 }), new THREE.MeshStandardMaterial({ map: plyTex('#6b4a33', T), roughness: 0.8 })];
+MATS['월넛'] = [new THREE.MeshPhysicalMaterial({ color: new THREE.Color(1.1, 1.2, 1.3), map: walnutTex, roughness: 0.62, clearcoat: 0.1, clearcoatRoughness: 0.5, specularIntensity: 0.5 }), new THREE.MeshStandardMaterial({ map: plyTex('#6b4a33', T), roughness: 0.8 })];
 MATS.n('화이트', 'HPL_white', 'PLY_white'); MATS.n('월넛', 'HPL_walnut', 'PLY_walnut');
 const SW = { '화이트': '#f2f1ed', '월넛': '#6b4a33' };
 
