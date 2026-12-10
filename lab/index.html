@@ -9,21 +9,23 @@
 <link rel="stylesheet" href="v5.css">
 <style>
   /* 1p 쇼룸 메인: 큰 글 + 실제 제품 사진이 천천히 바뀜 */
-  .hero { min-height: 100vh; min-height: 100svh; padding: calc(var(--nav) + 9vh) 24px 6vh; display: flex; flex-direction: column; align-items: center; text-align: center; background: linear-gradient(#fff 0%, var(--bg2) 100%); }
-  .hero h1 { animation: up 1s .1s both cubic-bezier(.2,.7,.2,1); }
-  .hero .lede { animation: up 1s .25s both cubic-bezier(.2,.7,.2,1); }
-  .hero .row { margin-top: 30px; animation: up 1s .4s both cubic-bezier(.2,.7,.2,1); }
-  @keyframes up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-  .show { position: relative; width: min(1120px, 100%); aspect-ratio: 16 / 9; margin-top: 7vh; border-radius: 28px; overflow: hidden; background: #e9e5df; animation: up 1.2s .55s both cubic-bezier(.2,.7,.2,1); }
+  .hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 clamp(24px, 6vw, 96px) clamp(56px, 11vh, 120px); overflow: hidden; color: #fff; }
+  .hero .show { position: absolute; inset: 0; z-index: 0; background: #2b211b; }
+  .hero .show::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,15,11,.62) 0%, rgba(20,15,11,.28) 45%, rgba(20,15,11,0) 70%), linear-gradient(0deg, rgba(20,15,11,.35) 0%, rgba(20,15,11,0) 40%); }      /* 글이 읽히게 왼쪽 · 아래만 살짝 어둡게 */
   .show img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 1.6s ease, transform 7s linear; }
   .show img.on { opacity: 1; transform: scale(1); }
-  .show .cap { position: absolute; left: 22px; bottom: 20px; background: rgba(255,255,255,.88); backdrop-filter: blur(10px); border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 600; transition: opacity .6s; }
-  .show .cap small { color: var(--sub); font-weight: 500; margin-left: 6px; }
+  .hero .tx { position: relative; z-index: 1; max-width: 760px; text-align: left; }
+  .hero h1 { font-size: clamp(44px, 6.4vw, 92px); font-weight: 800; line-height: 1.08; color: #fff; animation: up 1s .1s both cubic-bezier(.2,.7,.2,1); }
+  .hero .lede { font-size: clamp(19px, 2vw, 26px); font-weight: 700; color: rgba(255,255,255,.92); margin-top: 18px; animation: up 1s .25s both cubic-bezier(.2,.7,.2,1); }
+  .hero .row { margin-top: 34px; display: flex; gap: 22px; align-items: center; justify-content: flex-start; animation: up 1s .4s both cubic-bezier(.2,.7,.2,1); }
+  .hero .btn { background: #fff; color: var(--ink); } .hero .link { color: #fff; }
+  .hero .cap { position: absolute; right: clamp(24px, 6vw, 96px); bottom: clamp(56px, 11vh, 120px); z-index: 1; background: rgba(255,255,255,.88); color: var(--ink); backdrop-filter: blur(10px); border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 600; transition: opacity .6s; }
+  .hero .cap small { color: var(--sub); font-weight: 500; margin-left: 6px; }
   .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 56px; }
   .why div { background: #fff; border-radius: 22px; padding: 34px 30px; }
   .why b { display: block; font-size: 24px; letter-spacing: -0.02em; margin-bottom: 10px; } .why p { margin: 0; color: var(--sub); font-size: 16px; line-height: 1.55; }
   .final { padding: 130px 24px 120px; text-align: center; }
-  @media (max-width: 760px) { .show { aspect-ratio: 4 / 5; border-radius: 20px; } .why { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .hero .cap { display: none; } .hero .show::after { background: linear-gradient(0deg, rgba(20,15,11,.7) 0%, rgba(20,15,11,.15) 60%); } .why { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -34,19 +36,20 @@
 </nav>
 
 <section class="hero">
-  <p class="eyebrow" style="animation:up 1s both">ARKAIN 쇼룸</p>
-  <h1>수조를 위한 가구.</h1>
-  <p class="lede">수조 크기에 맞춰, 아카인이 직접 재단해 만들어요.</p>
-  <div class="row"><a class="btn" href="lines.html">제품 보기</a><a class="link" href="fit.html">내 수조에 맞춰 보기</a></div>
-  <div class="show" id="show"><div class="cap" id="cap"></div></div>
+  <div class="show" id="show"></div><div class="cap" id="cap"></div>
+  <div class="tx">
+    <h1>아카인 쇼룸에<br>오신 걸 환영합니다!</h1>
+    <p class="lede">수조 크기에 맞춰, 아카인이 직접 재단해 만들어요.</p>
+    <div class="row"><a class="btn" href="lines.html">제품 보기</a><a class="link" href="fit.html">내 수조에 맞춰 보기</a></div>
+  </div>
 </section>
 
 <section class="blk alt">
   <div class="center reveal"><h2>고르기 쉽게.<br>사기 전에 다 보이게.</h2></div>
   <div class="why">
     <div class="reveal"><b>실제 도면으로 보는 3D</b><p>크기 · 색 · 문 안쪽까지, 만들 도면 그대로 미리 볼 수 있어요.</p></div>
-    <div class="reveal"><b>5cm 단위 맞춤</b><p>표준 크기는 바로. 그 밖의 크기는 5cm 마다 15,000원이에요.</p></div>
-    <div class="reveal"><b>가격이 바로</b><p>크기와 색을 고르면 가격이 바로 보이고, 그대로 상담받을 수 있어요.</p></div>
+    <div class="reveal"><b>쉽고 간편하게 제품 알아보기</b><p>라인을 고르고 스크롤만 내리면 돼요. 크기 · 색 · 안쪽 공간까지 한 페이지에서 다 볼 수 있어요.</p></div>
+    <div class="reveal"><b>고르는 대로, 가격도 함께</b><p>크기와 색을 바꾸면 가격도 같이 바뀌어요. 마음에 들면 그대로 주문하면 돼요.</p></div>
   </div>
 </section>
 
@@ -61,7 +64,7 @@
 // 실제 제품 사진 (img/intro, 사용자 제공) — 천천히 겹쳐 바뀜
 const PICS = [['2.webp', '모노 화이트', '120 × 45'], ['3.webp', '모노 월넛', '90 × 45'], ['8.webp', '퓨어 멀바우', '120 × 45'], ['4.webp', '라이트 2단', '60 × 35'], ['7.webp', '모노 화이트', '60 × 30'], ['1.webp', '오리진 2', '출시 예정']];
 const box = document.getElementById('show'), cap = document.getElementById('cap'); let i = 0;
-const imgs = PICS.map((p, k) => { const im = new Image(); im.alt = p[1] + ' 실제 제품'; if (k < 2) im.src = '../img/intro/' + p[0]; box.insertBefore(im, cap); return im; });
+const imgs = PICS.map((p, k) => { const im = new Image(); im.alt = p[1] + ' 실제 제품'; if (k < 2) im.src = '../img/intro/' + p[0]; box.appendChild(im); return im; });
 function show() { const p = PICS[i % PICS.length], im = imgs[i % PICS.length]; if (!im.src) im.src = '../img/intro/' + p[0];
   const nx = imgs[(i + 1) % PICS.length]; if (!nx.src) nx.src = '../img/intro/' + PICS[(i + 1) % PICS.length][0];
   imgs.forEach(x => x.classList.toggle('on', x === im)); cap.innerHTML = `${p[1]}<small>${p[2]}</small>`; i++; }
