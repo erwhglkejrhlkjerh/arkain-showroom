@@ -139,7 +139,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 const $ = s => document.querySelector(s);
 const MOBILE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 
-const QS = new URLSearchParams(location.search), SHOT = QS.has('shot') ? ({ mono: { d: 3.2, ty: 0.37 }, pure: { d: 3.2, ty: 0.37 }, light: { d: 4.3, ty: 0.66 } })[QS.get('l') || 'mono'] : null;      // 제품 목록 카드용 사진 (?shot)
+const QS = new URLSearchParams(location.search), SHOT = QS.has('shot') ? ({ mono: { d: 2.5, ty: 0.38 }, pure: { d: 2.5, ty: 0.38 }, light: { d: 3.4, ty: 0.68 } })[QS.get('l') || 'mono'] : null;      // 제품 목록 카드용 사진 (?shot)
 if (SHOT) document.documentElement.classList.add('shot'); let FIXP = QS.has('p') ? +QS.get('p') : null;      // 시험용: ?p=0.45 = 그 장면에 고정
 
 // ---------- 라인마다 다른 것 (글 · 재질 · 바탕 도면 · 스토어). 글은 실제 자료에 있는 사실만 ----------

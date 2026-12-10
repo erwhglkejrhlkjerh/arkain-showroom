@@ -1297,16 +1297,31 @@ function placeLogo() {
   if (logoG.parent !== root) root.add(logoG);
   logoG.position.set(geoBox.max.x - 24 - 65 / 2, top.max.y - Math.max(14, band * 0.36), top.max.z + 0.8);
 }
+// 라이트 안쪽 높이: 칸마다 '측판이 곧은 세로 기둥뿐이고 다른 부품이 걸치지 않는 높이' 를 찾아 그곳만 늘림 (측판 모양 · 뒷판 · 바닥판은 그대로)
+function lightCuts(lv) {
+  const side = parts.filter(q => /측판/.test(q.role)), other = parts.filter(q => !/측판/.test(q.role)), out = [];
+  const ok = y => { if (other.some(q => q.bb0.min.y < y - 1 && q.bb0.max.y > y + 1)) return false;
+    for (const q of side) { const o = q.orig, sz = q.bb0.getSize(new THREE.Vector3()), h = sz.x < sz.z ? 2 : 0, gr = q.mesh.geometry.groups.find(g => g.materialIndex === 1); if (!gr) continue;
+      for (let i = gr.start; i < gr.start + gr.count; i += 3) { const y0 = Math.min(o[i * 3 + 1], o[i * 3 + 4], o[i * 3 + 7]), y1 = Math.max(o[i * 3 + 1], o[i * 3 + 4], o[i * 3 + 7]);
+        if (y0 < y - 0.5 && y1 > y + 0.5) { const a = [o[i * 3 + h], o[i * 3 + 3 + h], o[i * 3 + 6 + h]]; if (Math.max(...a) - Math.min(...a) > 1.5) return false; } } }
+    return true; };
+  for (let k = 0; k + 1 < lv.length; k++) {
+    let best = null, run = null;
+    for (let y = lv[k] + 10; y <= lv[k + 1] - 10; y += 2) { if (ok(y)) { run = run || [y, y]; run[1] = y; if (!best || run[1] - run[0] > best[1] - best[0]) best = run.slice(); } else run = null; }
+    out.push(best ? (best[0] + best[1]) / 2 : (lv[k] + lv[k + 1]) / 2);
+  }
+  return out;
+}
 function applySize(snap) {
   if (!curBase) return;
   const b = isLight() ? [0, cur.W, cur.D] : baseOf(cur.W, cur.D), ext = curBase.ext, W0 = ext[0], H0 = ext[1], D0 = ext[2];      // 라이트는 늘리지 않음 (표준 크기 그대로)
   const W1 = W0 + (cur.W - b[1]), D1 = D0 + (cur.D - b[2]), H1 = H0 + (isLight() ? (S.lh || 0) * Math.max(1, S.tier || 1) : cur.H - 750);
   const lv = isLight() ? [...new Set(parts.filter(q => /바닥판/.test(q.role)).map(q => Math.round(q.bb0.max.y)))].sort((a, b) => a - b) : [];      // 라이트 높이 = 바닥판은 그대로, 칸마다 기둥을 늘려 안쪽 높이를 올림
-  const lup = v => (S.lh || 0) * Math.min(lv.length - 1, lv.filter(t => v > t + 0.5).length);
+  const cuts = isLight() ? (curBase.cuts ??= lightCuts(lv)) : [], lup = v => (S.lh || 0) * cuts.filter(t => v > t).length;
   const fx = v => remapC(v, W0, W1, 60), fz = v => remapC(v, D0, D1, 60), fy = isLight() ? (v => v + lup(v)) : (v => remapY(v, H0, H1));
   for (const q of parts) {
     const a = q.mesh.geometry.attributes.position, o = q.orig, bb = q.bb0, c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
-    const sx = sz.x < 70 ? fx(c.x) - c.x : null, sy = sz.y < 70 ? fy(c.y) - c.y : null, sz_ = sz.z < 70 ? fz(c.z) - c.z : null;
+    const sx = sz.x < 70 ? fx(c.x) - c.x : null, sy = sz.y < 70 || (isLight() && !/측판/.test(q.role)) ? fy(c.y) - c.y : null, sz_ = sz.z < 70 ? fz(c.z) - c.z : null;
     for (let i = 0; i < o.length; i += 3) {
       a.array[i] = sx != null ? o[i] + sx : fx(o[i]);
       a.array[i + 1] = sy != null ? o[i + 1] + sy : fy(o[i + 1]);
