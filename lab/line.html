@@ -19,7 +19,7 @@
   .link { color: var(--wal); font-weight: 600; } .link::after { content: " ›"; }
 
   /* 스크롤 장면: 화면에 붙은 3D + 장면마다 나타나는 글 */
-  #story { position: relative; height: 760vh; background: var(--sweep); }
+  #story { position: relative; height: 760vh; background: #fff; }
   .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
   #c, #seq { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .joint { display: block; width: min(320px, 80vw); margin: 22px 0 6px; } .joint .mv { transform: translateX(calc((1 - var(--j, 1)) * 64px)); }
@@ -135,6 +135,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 const $ = s => document.querySelector(s);
 const MOBILE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
@@ -216,7 +217,7 @@ function studioEnv() {
   const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.FloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 scene.environment = studioEnv(); scene.environmentIntensity = 0.8;
-scene.background = new THREE.Color(0xe7e3dc);      // 화이트 판이 묻히지 않게 조금 어둡게
+scene.background = new THREE.Color(0xffffff);      // 흰 배경 (모노 화이트 판이 묻히지 않게). 색 보정 뒤 회색(240)이 되는 것은 맨 끝 WHITE 패스가 255 로 올림      // 화이트 판이 묻히지 않게 조금 어둡게
 const sun = new THREE.DirectionalLight(0xfffaf4, 1.9); sun.position.set(-0.9, 4.2, 1.5); sun.castShadow = true;
 sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); sun.shadow.radius = 18; sun.shadow.blurSamples = 24; sun.shadow.bias = -0.0005;
 Object.assign(sun.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 0.5, far: 8 }); scene.add(sun);
@@ -386,6 +387,8 @@ gtao.updateGtaoMaterial({ radius: 0.07, distanceExponent: 1.2, thickness: 0.6, s
 gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: MOBILE ? 8 : 16 });
 gtao.blendIntensity = 0.75;
 composer.addPass(new RenderPass(scene, camera)); composer.addPass(gtao); composer.addPass(new OutputPass());
+composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, k: { value: 1.062 } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; uniform float k; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(min(c.rgb * k, 1.0), c.a); }' }));      // WHITE: 배경 회색 → 순수 흰색 (Neutral 톤 매핑에서 흰색 1.0 → 240 이라 255/240)
 const _rs = resize; resize = () => { _rs(); const pr = renderer.getPixelRatio(); composer.setPixelRatio(pr); composer.setSize(innerWidth, innerHeight); };
 let aoOn = true, frames = 0, fpsT = performance.now(), fps = 0, renders = 0, geoMs = 0;
 $('#ao').onchange = e => { aoOn = e.target.checked; gtao.enabled = aoOn; dirty.cam = true; };
