@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ARKAIN 온라인 쇼룸</title>
 <script>
-  // v5.0: 첫 주소 = 새 쇼룸(lab/). 예전 구성 주소(?… 나 #… 가 붙은 링크)는 예전 화면(v4.html)으로 그대로 이어 줌
-  location.replace((location.search || location.hash) ? 'v4.html' + location.search + location.hash : 'lab/');
+  // 첫 주소 = 새 쇼룸(lab/)
+  location.replace('lab/');      // 예전 쇼룸(v4)은 막음 — 예전 구성 링크도 새 쇼룸으로
 </script>
 <meta http-equiv="refresh" content="0; url=lab/">
 </head>
