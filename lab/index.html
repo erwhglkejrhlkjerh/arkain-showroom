@@ -171,6 +171,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 const $ = s => document.querySelector(s);
 const MOBILE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 
@@ -232,8 +233,10 @@ function plyTex(faceCol, t) {
 }
 const T = 16.2, MATS = {};
 const walnutTex = new THREE.TextureLoader().load('../img/tex/walnut.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 8; t.repeat.set(1 / 600, 1 / 600); dirty.mat = true; });
+MATS.n = (f, a, b) => { MATS[f][0].name = a; MATS[f][1].name = b; };
 MATS['화이트'] = [new THREE.MeshPhysicalMaterial({ color: 0xf2f1ed, roughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.4, specularIntensity: 0.6 }), new THREE.MeshStandardMaterial({ map: plyTex('#f2f1ed', T), roughness: 0.8 })];
 MATS['월넛'] = [new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.62, 0.76, 0.92), map: walnutTex, roughness: 0.62, clearcoat: 0.1, clearcoatRoughness: 0.5, specularIntensity: 0.5 }), new THREE.MeshStandardMaterial({ map: plyTex('#6b4a33', T), roughness: 0.8 })];
+MATS.n('화이트', 'HPL_white', 'PLY_white'); MATS.n('월넛', 'HPL_walnut', 'PLY_walnut');
 const SW = { '화이트': '#f2f1ed', '월넛': '#6b4a33' };
 
 // ---------- 실제 도면으로 만든 모델 (models_public.json) + 크기 늘이기 ----------
@@ -317,7 +320,7 @@ let last = {};
 function update() {
   const p = progress(), s = at(p);
   for (const c of caps) { const a = +c.dataset.a, b = +c.dataset.b, f = 0.025, v = Math.min(1, Math.max(0, Math.min(a <= 0 ? 1 : (p - a) / f, b >= 1 ? 1 : (b - p) / f))); c.style.opacity = v; c.style.transform = `translateY(${(1 - v) * 18}px)`; c.classList.toggle('on', v > 0.5); }
-  let W = manualW ?? Math.round(s.W / 50) * 50;      // 5cm 단위 if (W !== curW) { setWidth(W); dirty.geo = true; }
+  let W = manualW ?? Math.round(s.W / 50) * 50; if (W !== curW) { setWidth(W); dirty.geo = true; }      // 5cm 단위
   $('#wnum').textContent = Math.round(W / 10);
   const da = s.door * Math.PI / 180; if (Math.abs(da - curDoor) > 1e-4) { setDoor(da); dirty.geo = true; }
   const f = manualFin ?? (p > 0.795 ? '월넛' : '화이트'); if (f !== fin) { setFin(f); dirty.mat = true; }
@@ -364,7 +367,15 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 fetch('../models_public.json').then(r => r.json()).then(m => { MODELS = m; resize(); setWidth(600); setFin('화이트'); requestAnimationFrame(frame); });
-window.__lab = { renderer, scene, camera, setWidth, setP: v => { FIXP = v; }, get fps() { return fps; } };
+// Blender 렌더용: 지금 장면의 제품(GLB) + 카메라 내보내기 (scratchpad 의 렌더 스크립트가 씀)
+async function exportFrame() {
+  update(); scene.updateMatrixWorld(true);
+  const glb = await new GLTFExporter().parseAsync(root, { binary: true });
+  const b = new Uint8Array(glb); let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  return { glb: btoa(bin), cam: { pos: camera.position.toArray(), dir: dir.toArray(), up: camera.up.toArray(), fov: camera.fov, aspect: camera.aspect }, W: curW, fin, door: curDoor };
+}
+window.__lab = { renderer, scene, camera, setWidth, exportFrame, plyPng: f => MATS[f][1].map.image.toDataURL('image/png'), setP: v => { FIXP = v; }, get fps() { return fps; } };
 </script>
 </body>
 </html>
