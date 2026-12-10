@@ -1249,6 +1249,7 @@ const plugText = () => {
 };
 const EMBED = document.documentElement.classList.contains('embed');      // v5: 라인 페이지 안 (한 흐름)
 const S = { step: 0, line: 'mono', tier: 1, W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, stature: 173, reqs: [], reqVal: {}, plug: { left: false, right: false, hole: {} }, hose: true, items: [{ kind: 'fs', name: '소형 여과기', type: 'filter', w: 19, d: 19, h: 37, hose: '12/16' }], shelf: '0', pip: null, tanks: [], bg: (() => { try { const q = new URLSearchParams(location.search).get('bg'); if (['3d', '2d', 'off'].includes(q)) return q; return { '3d': '3d', '2d': '2d', off: 'off' }[localStorage.getItem('sr_bg')] || (innerWidth <= 900 ? '2d' : '3d'); } catch (e) { return innerWidth <= 900 ? '2d' : '3d'; } })() };      // 기본: PC 3D · 휴대폰 2D (대표 2026-12-09)
+window.ARKAIN_CHAT_CTX = () => ({ line: S.line, fin: S.fin, w: S.W, d: S.D, h: S.H, tier: S.tier });      // AI 상담 위젯(chat.js)이 보고 있는 제품을 읽는 곳 — 읽기만 한다
 const BEST = { line: 'mono', fin: '화이트', W: 600, D: 450 };      // 사용자: 판매 자료가 생기기 전까진 % 없이 BEST 만
 const isBest = () => S.line === BEST.line && S.fin === BEST.fin && S.W === BEST.W && S.D === BEST.D && S.H === 750;
 // 선반: 칸 1개 → 0 · 1 · 2개 / 칸 2개(900~1200, 가운데 칸막이) → 0 · 좌측 · 우측 · 양쪽
