@@ -843,6 +843,16 @@ const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;'
 // 주문 연결: 이름·전화번호와 고른 구성을 아카인 주문관리에 저장 → 같은 번호의 네이버 주문에 구성 전체가 붙음 (30일 뒤 삭제)
 // (아래 키는 공개용(anon) 키. 이 키로 쇼룸이 할 수 있는 것은 showroom_submit 저장뿐이며 저장 내용은 조회할 수 없음)
 const SAVE_URL = 'https://csjaahxrllmfdcjhjqxd.supabase.co/rest/v1/rpc/showroom_submit', SAVE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzamFhaHhybGxtZmRjamhqcXhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NDI2MjgsImV4cCI6MjA5NDQxODYyOH0.p7o_qZXWPIozPmiJv9s1q0JUcPLyFmxyevzICSKdbOA';
+// 전화번호: 숫자만 쳐도 010-1234-5678 로 (보내는 값·검사는 그대로 — 받는 쪽이 숫자만 남김). del = 지우는 중이면 끝 줄표를 붙이지 않음
+const fmtPhone = (v, del) => {
+  let d = String(v == null ? '' : v).replace(/[^0-9+]/g, '').replace(/^\+?820?/, '0').replace(/\+/g, ''), g;
+  if (d[0] === '1') g = [4, 4];      // 1588-0000
+  else { const p = d.startsWith('02') ? 2 : 3; g = [p, d.length > p + 7 || d.startsWith('010') ? 4 : 3, 4]; }
+  const out = [];
+  for (let i = 0, k = 0; k < g.length && i < d.length; i += g[k++]) out.push(d.slice(i, i + g[k]));
+  const n = out.length;
+  return out.join('-') + (!del && n && n < g.length && out[n - 1].length === g[n - 1] ? '-' : '');
+};
 const BUYER = { name: '', phone: '', agree: false };
 const buyerOk = () => BUYER.name.trim().length >= 2 && /^01[016789][0-9]{7,8}$/.test(BUYER.phone.replace(/[^0-9]/g, '')) && BUYER.agree;
 async function sendConfig(cfg) {
@@ -904,13 +914,23 @@ function renderOrder(P) {
     P.shelfN ? [`추가구성에서 <b>「선반 추가」</b> 수량 <b class="od-q">${P.shelfN}개</b>`] : [],
     ['결제 때 <b>주문자 전화번호</b>를 아래와 같게 — 고르신 구성이 주문에 그대로 붙어요']);
   box.innerHTML = head + `<ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol>` +
-    `<div class="od-who"><input id="od-name" type="text" autocomplete="name" maxlength="30" placeholder="주문자 이름" aria-label="주문자 이름" value="${escH(BUYER.name)}"><input id="od-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="휴대전화 번호" aria-label="휴대전화 번호" value="${escH(BUYER.phone)}"></div>` +
+    `<div class="od-who"><input id="od-name" type="text" autocomplete="name" maxlength="30" placeholder="주문자 이름" aria-label="주문자 이름" value="${escH(BUYER.name)}"><input id="od-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="휴대전화 번호" aria-label="휴대전화 번호" value="${escH(BUYER.phone)}"></div>` +
     `<label class="od-agree"><input id="od-agree" type="checkbox"${BUYER.agree ? ' checked' : ''}><span>주문 확인을 위해 이름·전화번호·고른 구성을 아카인에 저장하는 데 동의합니다 (30일 뒤 삭제)</span></label>` +
     `<button type="button" class="od-go">${orderBusy ? '구성 저장 중…' : '스토어에서 주문하기 →'}</button><div class="od-no od-fail"${orderFail ? '' : ' hidden'}>구성 저장이 안 됐어요. 한 번 더 눌러 보시고, 계속 안 되면 아래 버튼으로 주문하신 뒤 상담 버튼으로 구성을 보내 주세요.<a class="od-anyway" href="${ORDER.url}" target="_blank" rel="noopener">그래도 스토어에서 주문하기 →</a></div>` +
     `<small>${adds.length || P.shelfN ? '추가구성은 스토어 화면에서 직접 골라 주세요(자동 선택은 안 됩니다). ' : ''}스토어의 현재 가격·할인이 우선합니다.</small>`;
   const go = box.querySelector('.od-go'), state = () => { go.classList.toggle('wait', !buyerOk()); go.setAttribute('aria-disabled', !buyerOk()); };
   box.querySelector('#od-name').oninput = e => { BUYER.name = e.target.value; state(); };
-  box.querySelector('#od-phone').oninput = e => { BUYER.phone = e.target.value; state(); };
+  box.querySelector('#od-phone').oninput = e => {
+    const el = e.target, v = el.value, at = el.selectionStart, f = fmtPhone(v, v.length < BUYER.phone.length);
+    el.value = BUYER.phone = f;
+    if (at != null && at < v.length) {      // 가운데를 고칠 때 커서 자리 지킴
+      const n = v.slice(0, at).replace(/[^0-9]/g, '').length; let p = 0;
+      for (let k = 0; p < f.length && k < n; p++) if (f[p] !== '-') k++;
+      if (e.inputType === 'deleteContentForward' && f[p] === '-') p++;      // Delete 로 줄표를 지우면 건너뜀
+      el.setSelectionRange(p, p);
+    }
+    state();
+  };
   box.querySelector('#od-agree').onchange = e => { BUYER.agree = e.target.checked; state(); };
   go.onclick = goOrder;
   state();
