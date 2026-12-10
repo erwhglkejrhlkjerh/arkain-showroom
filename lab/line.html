@@ -144,7 +144,7 @@ const QS = new URLSearchParams(location.search); let FIXP = QS.has('p') ? +QS.ge
 const T_MONO = { a: [0, .13], b: [.15, .31], c: [.33, .48], d: [.50, .69], e: [.71, .88], f: [.90, 1.01] };
 const SIZE = (txt) => `<p class="eyebrow">크기는 수조에 맞춰서</p><div class="num"><span id="wnum">60</span><small>cm</small></div><p class="lede">${txt}</p>`;
 const LINES = {
-  mono: { name: '모노', T: 16.2, kind: 'hpl', fins: [['화이트', '#f2f1ed'], ['월넛', '#5a3f31']], store: { '화이트': '12831863463', '월넛': '13685192511' }, frames: 'frames/mono/',
+  mono: { name: '모노', T: 16.2, kind: 'hpl', fins: [['화이트', '#f2f1ed'], ['월넛', '#5a3f31']], store: { '화이트': '12831863463', '월넛': '13685192511' }, /* frames: 'frames/mono/' — 조립 장면 때문에 실시간 3D */
     bases: [['mono_4545', 450], ['mono_6045', 600], ['mono_9045', 900], ['mono_1245', 1200]], hash: f => `mono-600-450-750-${f}`,
     caps: { a: ['top', '<p class="eyebrow">아카인 모노</p><h1>수조를 위한 가구.<br>집을 위한 디자인.</h1>'], b: ['left', '<h2>선은 얇게.<br>판은 단단하게.</h2><p class="lede">겉은 <b>HPL</b>, 속은 <b>자작합판</b>. 16.2mm 한 장으로 짜 맞췄어요.</p>'],
       c: ['top', '<h2>문을 열면, 다 들어가요.</h2><p class="lede">넉넉한 수납공간, 이 정도면 충분해요!</p>'], d: ['top', SIZE('표준 크기는 바로, 그 밖은 <b>5cm 단위</b>로 만들어요.')],
@@ -159,7 +159,7 @@ const LINES = {
   light: { name: '라이트', T: 16, kind: 'hpl', fins: [['화이트', '#efebe3'], ['월넛', '#5a3f31']], store: { '화이트': '12843621780', '월넛': '12843621780' }, snap: true,
     bases: [['light1_3030', 300], ['light1_4030', 400], ['light1_6030', 600]], bases2: [['light2_3030', 300], ['light2_4030', 400], ['light2_6030', 600]], hash: f => `light-300-300-1-${f}`,
     caps: { a: ['top', '<p class="eyebrow">아카인 라이트</p><h1>수조를 올려 두는<br>가벼운 받침대.</h1>'], b: ['left', '<h2>가볍게.<br>단단하게.</h2><p class="lede"><b>HPL</b> 판을 장부로 짜 맞췄어요.</p>'],
-      c: ['top', '<h2>1단, 그리고 2단.</h2><p class="lede">수조를 안에 올려 두는 구조예요. 두 층으로 쓰는 2단도 있어요.</p>'], d: ['top', SIZE('20 ~ 60cm 표준 크기 중에서 골라요.')],
+      c: ['top', '<h2>1단, 그리고 2단.</h2><p class="lede">왼쪽은 1단, 오른쪽은 수조 두 개를 위아래로 두는 2단이에요.</p>'], d: ['top', SIZE('20 ~ 60cm 표준 크기 중에서 골라요.')],
       e: ['bot', '<h2>화이트, 그리고 월넛.</h2><p class="lede">방에 맞춰 두 가지 HPL 색 중에서 골라요.</p>'] },
     photos: [['4.webp', '라이트 2단 · 60 × 35']] },
 };
@@ -214,7 +214,7 @@ function studioEnv() {
   const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.FloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 scene.environment = studioEnv(); scene.environmentIntensity = 0.8;
-scene.background = new THREE.Color(0xf1eee9);
+scene.background = new THREE.Color(0xe2ddd5);      // 화이트 판이 묻히지 않게 조금 어둡게
 const sun = new THREE.DirectionalLight(0xfffaf4, 1.9); sun.position.set(-0.9, 4.2, 1.5); sun.castShadow = true;
 sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); sun.shadow.radius = 18; sun.shadow.blurSamples = 24; sun.shadow.bias = -0.0005;
 Object.assign(sun.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 0.5, far: 8 }); scene.add(sun);
@@ -240,7 +240,7 @@ const texOf = (f, cb) => new THREE.TextureLoader().load('../img/tex/' + f + '.jp
 MATS.n = (f, a, b) => { MATS[f][0].name = a; MATS[f][1].name = b; };
 if (LK === 'pure') for (const [f, , tx] of LN.fins) { const m = new THREE.MeshPhysicalMaterial({ map: texOf(tx), roughness: 0.6, clearcoat: 0.08, clearcoatRoughness: 0.5, specularIntensity: 0.45 }); m.name = 'WOOD_' + tx; MATS[f] = [m, m]; }      // 렌더용 이름
 else {
-  MATS['화이트'] = [new THREE.MeshPhysicalMaterial({ color: 0xf2f1ed, roughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.4, specularIntensity: 0.6 }), new THREE.MeshStandardMaterial({ map: plyTex('#f2f1ed', T), roughness: 0.8 })];
+  MATS['화이트'] = [new THREE.MeshPhysicalMaterial({ color: 0xe6e3dc, roughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.4, specularIntensity: 0.6 }), new THREE.MeshStandardMaterial({ map: plyTex('#e9e4da', T), roughness: 0.8 })];
   MATS['월넛'] = [new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.49, 0.8, 1.25), map: texOf('walnut'), roughness: 0.62, clearcoat: 0.1, clearcoatRoughness: 0.5, specularIntensity: 0.5 }), new THREE.MeshStandardMaterial({ color: new THREE.Color(0.32, 0.25, 0.2), map: plyTex('#6b4a33', T), roughness: 0.75 })];      // 월넛 = 실제 제품 사진 색 (엣지 스테인)
   MATS.n('화이트', 'HPL_white', 'PLY_white'); MATS.n('월넛', 'HPL_walnut', 'PLY_walnut');
 }
@@ -281,6 +281,19 @@ function grainUV(q) {      // 결 방향: 문 · 옆판 · 뒷판 세로, 상판
   }
   uv.needsUpdate = true;
 }
+const root2 = new THREE.Group(); root2.scale.setScalar(0.001); scene.add(root2); let parts2 = [], key2 = '';
+function buildSide(key) {      // 라이트 2단 = 늘이지 않고 그대로 옆에
+  if (key === key2) return; key2 = key; root2.children.slice().forEach(o => { root2.remove(o); o.geometry && o.geometry.dispose(); }); parts2 = [];
+  const m = MODELS[key], bb = new THREE.Box3();
+  for (const p of m.inst) {
+    const sh = new THREE.Shape(p.o.map(q => new THREE.Vector2(q[0], q[1]))); p.h.forEach(h => sh.holes.push(new THREE.Path(h.map(q => new THREE.Vector2(q[0], q[1])))));
+    const BV = 0.9, opt = { depth: m.t - BV * 2, bevelEnabled: true, bevelThickness: BV, bevelSize: BV, bevelOffset: -BV, bevelSegments: 2, curveSegments: 6 };
+    let g; try { g = new THREE.ExtrudeGeometry(sh, opt); } catch (e) { sh.holes = []; g = new THREE.ExtrudeGeometry(sh, opt); }
+    g.translate(0, 0, BV); const R = p.R; g.applyMatrix4(new THREE.Matrix4().set(R[0], R[1], R[2], p.T[0], R[3], R[4], R[5], p.T[1], R[6], R[7], R[8], p.T[2], 0, 0, 0, 1)); g.computeBoundingBox();
+    const mesh = new THREE.Mesh(g, MATS[fin]); mesh.castShadow = mesh.receiveShadow = true; const q = { mesh, role: p.r, bb0: g.boundingBox.clone() }; grainUV(q); parts2.push(q); root2.add(mesh); bb.union(g.boundingBox);
+  }
+  root2.userData.bb = bb;
+}
 let curW = -1;
 function setWidth(W, t2 = TIER2) {
   TIER2 = t2; const b = baseFor(W); if (!base || base.key !== b[0]) build(b[0]);
@@ -293,6 +306,10 @@ function setWidth(W, t2 = TIER2) {
   }
   for (const dp of doors) { const b2 = dp.d.mesh.geometry.boundingBox, hx = dp.left ? b2.min.x : b2.max.x, hz = b2.max.z; dp.piv.position.set(hx, 0, hz); dp.base = dp.piv.position.clone(); dp.d.mesh.position.set(-hx, 0, -hz); dp.att.forEach(a => a.mesh.position.set(-hx, 0, -hz)); }
   root.position.set(-(box0.min.x + box0.max.x) / 2 * 0.001, -box0.min.y * 0.001, -(box0.min.z + box0.max.z) / 2 * 0.001);      // 가운데 · 바닥에 놓기
+  if (LK === 'light') {      // 1단 왼쪽 · 2단 오른쪽, 사이 15cm
+    buildSide(LN.bases2.reduce((a, c) => Math.abs(c[1] - W) < Math.abs(a[1] - W) ? c : a)[0]); const b2 = root2.userData.bb, w1 = box0.max.x - box0.min.x, w2 = b2.max.x - b2.min.x, gap = 150, tot = w1 + gap + w2;
+    root.position.x = (-tot / 2 - box0.min.x) * 0.001; root2.position.set((-tot / 2 + w1 + gap - b2.min.x) * 0.001, -b2.min.y * 0.001, -(b2.min.z + b2.max.z) / 2 * 0.001);
+  }
   curW = W; explodeVecs(); curEx = -1;
 }
 // 퓨어: 스크롤하면 흩어진 부품이 하나씩 제자리로 (스튜디오 3D 조립 확인처럼). ex 1 = 다 흩어짐, 0 = 조립 끝
@@ -315,13 +332,13 @@ function setExplode(e) {
 }
 let curDoor = -1;
 function setDoor(a) { doors.forEach(dp => dp.piv.rotation.y = (dp.left ? -1 : 1) * a); curDoor = a; }
-function setFin(f) { if (f === fin && parts[0] && parts[0].mesh.material === MATS[f]) return; fin = f; parts.forEach(q => q.mesh.material = MATS[f]); setBuy(); if ($('#swName')) $('#swName').textContent = f; document.querySelectorAll('#sw button').forEach(b => b.classList.toggle('on', b.dataset.f === f)); }
+function setFin(f) { if (f === fin && parts[0] && parts[0].mesh.material === MATS[f]) return; fin = f; parts.forEach(q => q.mesh.material = MATS[f]); parts2.forEach(q => q.mesh.material = MATS[f]); setBuy(); if ($('#swName')) $('#swName').textContent = f; document.querySelectorAll('#sw button').forEach(b => b.classList.toggle('on', b.dataset.f === f)); }
 
 // ---------- 스크롤 장면 (영상처럼: 스크롤 위치 = 장면 시간) ----------
 // p: 0~1, az: 돌아간 각도(도), el: 내려다보는 각도, d: 거리(m), ty: 보는 높이, door: 문 열림(도), W: 가로(mm)
 const K0 = [      // ox: 제품을 옆으로 비킴 (글이 왼쪽에 있을 때 −)
-  { p: 0.00, az: 32, el: 8, d: 4.2, ty: 0.80, ox: 0, door: 0, W: 600 },
-  { p: 0.12, az: 26, el: 8, d: 3.8, ty: 0.68, ox: 0, door: 0, W: 600 },
+  { p: 0.00, az: 32, el: 8, d: 4.5, ty: 0.86, ox: 0, door: 0, W: 600 },
+  { p: 0.12, az: 26, el: 8, d: 4.1, ty: 0.74, ox: 0, door: 0, W: 600 },
   { p: 0.20, az: 58, el: 14, d: 3.4, ty: 0.42, ox: -0.36, door: 0, W: 600 },
   { p: 0.31, az: 70, el: 20, d: 3.1, ty: 0.46, ox: -0.36, door: 0, W: 600 },
   { p: 0.37, az: 18, el: 10, d: 3.1, ty: 0.62, ox: 0, door: 0, W: 600 },
@@ -334,7 +351,7 @@ const K0 = [      // ox: 제품을 옆으로 비킴 (글이 왼쪽에 있을 때
   { p: 1.00, az: 0, el: 7, d: 4.2, ty: 0.8, ox: 0, door: 0, W: 600 },
 ];
 const KX = { '0.12': 0, '0.20': 1, '0.31': 0 };      // 퓨어 분해 → 조립 구간
-const K = LK === 'pure' ? K0.map(k => ({ ...k, ex: KX[k.p.toFixed(2)] ?? 0, d: k.p >= 0.2 && k.p <= 0.31 ? k.d + 1.2 : k.d, ty: k.p >= 0.2 && k.p <= 0.31 ? k.ty + 0.1 : k.ty })) : LK === 'light' ? K0.map(k => ({ ...k, door: 0, t2: k.p >= 0.46 ? 1 : 0, W: k.W > 600 ? 600 : k.W === 600 && k.p <= 0.5 ? 300 : k.W })) : K0;      // 라이트: 문 없음 · '1단, 그리고 2단' 부터 2단 · 30 → 60cm      // 라이트: 문 없음 · 30 → 60cm
+const K = LK !== 'light' ? K0.map(k => ({ ...k, ex: KX[k.p.toFixed(2)] ?? 0, d: k.p >= 0.2 && k.p <= 0.31 ? k.d + 1.2 : k.d, ty: k.p >= 0.2 && k.p <= 0.31 ? k.ty + 0.1 : k.ty })) : LK === 'light' ? K0.map(k => ({ ...k, door: 0, d: k.d * 1.5, ty: k.ty + (k.p < 0.7 ? 0.3 : 0.1), W: k.W > 600 ? 600 : k.W === 600 && k.p <= 0.5 ? 300 : k.W })) : K0;      // 라이트: 문 없음 · '1단, 그리고 2단' 부터 2단 · 30 → 60cm      // 라이트: 문 없음 · 30 → 60cm
 const ss = x => x * x * (3 - 2 * x), lerp = (a, b, t) => a + (b - a) * t;
 function at(p) { let i = 0; while (i < K.length - 2 && p > K[i + 1].p) i++; const a = K[i], b = K[i + 1], t = ss(Math.min(1, Math.max(0, (p - a.p) / (b.p - a.p)))); const o = {}; for (const k in a) o[k] = lerp(a[k], b[k], t); return o; }
 const story = $('#story'), caps = [...document.querySelectorAll('.cap')];
@@ -351,7 +368,7 @@ function update(now = performance.now()) {      // 스크롤을 바로 따라가
   for (const c of caps) { const a = +c.dataset.a, b = +c.dataset.b, f = 0.025, v = Math.min(1, Math.max(0, Math.min(a <= 0 ? 1 : (p - a) / f, b >= 1 ? 1 : (b - p) / f))); c.style.opacity = v; c.style.transform = `translateY(${(1 - v) * 18}px)`; c.classList.toggle('on', v > 0.5); }
   let W = manualW ?? (LN.snap ? baseFor(s.W)[1] : Math.round(s.W / 50) * 50); const t2 = (s.t2 || 0) > 0.5; if (W !== curW || t2 !== TIER2) { setWidth(W, t2); dirty.geo = true; }      // 5cm 단위
   $('#wnum').textContent = Math.round(W / 10);
-  if (LK === 'pure') { const e = s.ex || 0; if (Math.abs(e - curEx) > 1e-4) { setExplode(e); dirty.geo = true; } }
+  if (LK !== 'light') { const e = s.ex || 0; if (Math.abs(e - curEx) > 1e-4) { setExplode(e); dirty.geo = true; } }
   const da = s.door * Math.PI / 180; if (Math.abs(da - curDoor) > 1e-4) { setDoor(da); dirty.geo = true; }
   const f = manualFin ?? (LN.fins[p > 0.795 && LN.fins[1] ? 1 : 0][0]); if (f !== fin) { setFin(f); dirty.mat = true; }
   const key = [s.az, s.el, s.d, s.ty, s.ox, innerWidth, innerHeight].map(v => v.toFixed(4)).join();
