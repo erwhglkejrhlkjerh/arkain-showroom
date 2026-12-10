@@ -31,7 +31,7 @@
 <body>
 <nav class="nav">
   <a class="logo" href="./"><img src="../img/logo.png" alt="ARKAIN"></a><b class="ttl">쇼룸</b><span class="sp"></span>
-  <a class="t" href="lines.html">제품</a><a class="t" href="line.html?l=mono">모노</a><a class="t" href="line.html?l=pure">퓨어</a><a class="t" href="line.html?l=light">라이트</a><a class="t" href="fit.html">맞춰 보기</a>
+  <a class="t" href="lines.html">제품</a><a class="t" href="line.html?l=mono">모노</a><a class="t" href="line.html?l=pure">퓨어</a><a class="t" href="line.html?l=light">라이트</a>
   <a class="btn" href="https://smartstore.naver.com/arkain" target="_blank" rel="noopener">스토어</a>
 </nav>
 
@@ -40,7 +40,7 @@
   <div class="tx">
     <h1>아카인 쇼룸에<br>오신 걸 환영합니다!</h1>
     <p class="lede">수조 크기에 맞춰, 아카인이 직접 재단해 만들어요.</p>
-    <div class="row"><a class="btn" href="lines.html">제품 보기</a><a class="link" href="fit.html">내 수조에 맞춰 보기</a></div>
+    <div class="row"><a class="btn" href="lines.html">제품 보기</a><a class="link" href="line.html?l=mono#fit">내 수조에 맞춰 보기</a></div>
   </div>
 </section>
 
@@ -62,7 +62,7 @@
 
 <script>
 // 실제 제품 사진 (img/intro, 사용자 제공) — 천천히 겹쳐 바뀜
-const PICS = [['2.webp', '모노 화이트', '120 × 45'], ['3.webp', '모노 월넛', '90 × 45'], ['8.webp', '퓨어 멀바우', '120 × 45'], ['4.webp', '라이트 2단', '60 × 35'], ['7.webp', '모노 화이트', '60 × 30'], ['1.webp', '오리진 2', '출시 예정']];
+const PICS = [['2.webp', '모노 화이트', '120 × 45'], ['3.webp', '모노 월넛', '60 × 30'], ['8.webp', '퓨어 멀바우', '120 × 45'], ['4.webp', '라이트 2단', '60 × 35'], ['7.webp', '모노 화이트', '60 × 30'], ['1.webp', '오리진 2', '출시 예정']];
 const box = document.getElementById('show'), cap = document.getElementById('cap'); let i = 0;
 const imgs = PICS.map((p, k) => { const im = new Image(); im.alt = p[1] + ' 실제 제품'; if (k < 2) im.src = '../img/intro/' + p[0]; box.appendChild(im); return im; });
 function show() { const p = PICS[i % PICS.length], im = imgs[i % PICS.length]; if (!im.src) im.src = '../img/intro/' + p[0];
