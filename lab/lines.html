@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아카인 제품 — 모노 · 퓨어 · 라이트</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="v5.css">
+<style>
+  /* 2p 라인 고르기: 지금 파는 3가지 (누르면 스크롤 장면) + 출시 예정 3가지 (누를 수 없음) */
+  .top { padding: calc(var(--nav) + 80px) 24px 10px; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; padding: 50px max(24px, calc(50% - 580px)) 40px; }
+  .card { position: relative; background: var(--bg2); border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; transition: transform .45s cubic-bezier(.2,.7,.2,1), box-shadow .45s; }
+  a.card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(43,33,27,.12); }
+  .card .ph { aspect-ratio: 4 / 3; overflow: hidden; background: #efebe5; }
+  .card .ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  a.card:hover .ph img { transform: scale(1.04); }
+  .card .tx { padding: 26px 28px 30px; } .card h3 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 8px; } .card p { margin: 0 0 16px; color: var(--sub); font-size: 16px; line-height: 1.5; }
+  .card .pr { font-size: 15px; color: var(--ink); font-weight: 500; margin-bottom: 14px; min-height: 1.2em; }
+  .soonh { padding: 60px 24px 0; text-align: center; } .soonh h2 { font-size: clamp(26px, 3.4vw, 36px); }
+  .card.soon { cursor: default; } .card.soon .ph img { filter: saturate(.75); opacity: .85; }
+  .card.soon .tx { opacity: .72; } .card.soon .ph.blank { display: grid; place-items: center; color: #b8afa4; font-size: 15px; font-weight: 600; letter-spacing: .1em; }
+  .tag { position: absolute; z-index: 2; top: 16px; left: 16px; background: rgba(255,255,255,.92); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; color: var(--esp); }
+  .btn.off { background: #d9d4cd; color: #fff; pointer-events: none; height: 40px; font-size: 15px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; gap: 16px; } }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="logo" href="./"><img src="../img/logo.png" alt="ARKAIN"></a><b class="ttl">제품</b><span class="sp"></span>
+  <a class="t on" href="lines.html">제품</a><a class="t" href="line.html?l=mono">모노</a><a class="t" href="line.html?l=pure">퓨어</a><a class="t" href="line.html?l=light">라이트</a><a class="t" href="fit.html">맞춰 보기</a>
+  <a class="btn" href="https://smartstore.naver.com/arkain" target="_blank" rel="noopener">스토어</a>
+</nav>
+
+<div class="top reveal"><h1>어떤 가구를<br>찾으세요?</h1><p class="lede">같은 짜임, 다른 느낌. 수조에 맞는 라인을 골라 보세요.</p></div>
+
+<div class="grid">
+  <a class="card reveal" href="line.html?l=mono"><div class="ph"><img src="../img/ad/card_mono.png" alt="아카인 모노"></div><div class="tx"><h3>모노</h3><p>HPL 하부장. 선이 얇고 단정해요.<br>화이트 · 월넛</p><div class="pr" id="p-mono"></div><span class="link">살펴보기</span></div></a>
+  <a class="card reveal" href="line.html?l=pure"><div class="ph"><img src="../img/ad/card_pure.png" alt="아카인 퓨어"></div><div class="tx"><h3>퓨어</h3><p>원목 집성판 하부장. 나뭇결이 살아 있어요.<br>멀바우 · 고무나무</p><div class="pr" id="p-pure"></div><span class="link">살펴보기</span></div></a>
+  <a class="card reveal" href="line.html?l=light"><div class="ph"><img src="../img/ad/card_light.png" alt="아카인 라이트"></div><div class="tx"><h3>라이트</h3><p>수조를 안에 올려 두는 가벼운 받침대.<br>1단 · 2단</p><div class="pr">스토어에서 크기별 가격 보기</div><span class="link">살펴보기</span></div></a>
+</div>
+
+<div class="soonh reveal"><h2>곧 만나요.</h2><p class="lede">준비 중인 제품이에요.</p></div>
+<div class="grid">
+  <div class="card soon reveal" aria-disabled="true"><span class="tag">출시 예정</span><div class="ph"><img src="../img/intro/1.webp" alt="오리진 2" loading="lazy"></div><div class="tx"><h3>오리진 2</h3><p>준비 중이에요.</p><span class="btn off">출시 예정</span></div></div>
+  <div class="card soon reveal" aria-disabled="true"><span class="tag">출시 예정</span><div class="ph blank">PLAIN</div><div class="tx"><h3>플레인</h3><p>준비 중이에요.</p><span class="btn off">출시 예정</span></div></div>
+  <div class="card soon reveal" aria-disabled="true"><span class="tag">출시 예정</span><div class="ph"><img src="../img/ad/cube.jpg" alt="큐브스탠드" loading="lazy"></div><div class="tx"><h3>큐브스탠드</h3><p>준비 중이에요.</p><span class="btn off">출시 예정</span></div></div>
+</div>
+<footer>ARKAIN · 가격은 스마트스토어 판매가(할인가) 기준이에요.</footer>
+
+<script>
+fetch('../prices.json').then(r => r.json()).then(p => { for (const l of ['mono', 'pure']) { const all = Object.values(p.lines[l]).flat(); document.getElementById('p-' + l).textContent = Math.min(...all.map(x => x.sale || x.price)).toLocaleString('ko-KR') + '원부터'; } }).catch(() => {});
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
