@@ -168,7 +168,7 @@ const LINES = {
 const fitSrc = f => `fit.html?s=1&embed=1&bg=off#${encodeURIComponent(LN_HASH(f))}`; let LN_HASH = null;
 const LK = LINES[QS.get('l')] ? QS.get('l') : 'mono', LN = LINES[LK];
 LN_HASH = LN.hash; document.title = `아카인 ${LN.name} — 수조를 위한 가구`; $('#ttl').textContent = LN.name;
-{ const C = LN.caps, T5 = T_MONO, fit = `fit.html?s=1#${encodeURIComponent(LN.hash(LN.fins[0][0]))}`;
+{ const C = LN.caps, T5 = T_MONO, fit = "#fit";      // 예전 쇼룸(fit.html 단독)으로 가지 않고 이 페이지 아래 맞춤 칸으로
   const one = (k, extra = '') => `<div class="cap ${C[k][0]}" data-a="${T5[k][0]}" data-b="${T5[k][1]}">${C[k][1]}${extra}</div>`;
   $('#caps').innerHTML = one('a', `<p class="price" id="from"></p><div class="row"><a class="btn buy" href="#" target="_blank" rel="noopener">구입하기</a><a class="link fit" href="${fit}">내 수조에 맞춰 보기</a></div>`)
     + '<div class="scrollhint cap" data-a="0" data-b=".05">스크롤</div>' + one('b') + one('c') + one('d')
