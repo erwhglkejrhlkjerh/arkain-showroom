@@ -491,7 +491,7 @@ document.querySelectorAll('a[href="#fit"]').forEach(a => a.addEventListener('cli
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-fetch('../models_public.json').then(r => r.json()).then(m => { MODELS = m; resize(); setWidth(LK === 'light' ? 300 : 600); setFin(LN.fins[0][0]); requestAnimationFrame(frame); });
+fetch('../models_public.json?v=3').then(r => r.json()).then(m => { MODELS = m; resize(); setWidth(LK === 'light' ? 300 : 600); setFin(LN.fins[0][0]); requestAnimationFrame(frame); });
 // Blender 렌더용: 지금 장면의 제품(GLB) + 카메라 내보내기 (scratchpad 의 렌더 스크립트가 씀)
 async function exportFrame() {
   update(); scene.updateMatrixWorld(true);

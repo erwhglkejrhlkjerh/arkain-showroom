@@ -2732,7 +2732,7 @@ if (EMBED) {
 buildTanks();
 cam.position.set(2, 1.4, 3); ctl.target.set(0, 0.35, 0);
 resize(); draw();
-Promise.all([fetch('../models_public.json?v=2').then(r => r.json()), fetch('../prices.json?v=5').then(r => r.json())]).then(([m, p]) => {
+Promise.all([fetch('../models_public.json?v=3').then(r => r.json()), fetch('../prices.json?v=5').then(r => r.json())]).then(([m, p]) => {
   MODELS = m; PRICES = p; $('#loading').remove(); lastKey = ''; loop(); draw();
   requestAnimationFrame(() => { setView('angle', true); if (LINKED) stepDoor(); });
 }).catch(e => { console.error(e); const l = $('#loading'); if (l) l.textContent = '불러오지 못했습니다. 새로고침해 주세요.'; });
