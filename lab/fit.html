@@ -6,7 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>아카인 — 내 수조에 맞춰 보기</title>
 <meta name="robots" content="noindex">
-<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');      // 라인 페이지 안에 넣었을 때: 위 막대 없음</script>
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed'); if (/[?&]embed=1/.test(location.search) && /[?&]consult=1/.test(location.search)) document.documentElement.classList.add('consult');      // 현장 견적(quote.html): 큰 단추 · 단계 막대 · 그림 고정</script>
+<script>      // 라인 페이지 안에 넣었을 때: 위 막대 없음</script>
 <meta name="description" content="아카인 수조 하부장을 크기 · 색 · 가격까지 직접 바꿔 보세요.">
 <!-- 링크를 보냈을 때 보이는 대표 사진·글 (카카오톡·네이버·인스타) -->
 <meta property="og:type" content="website">
@@ -683,6 +684,29 @@
   html.embed .v5sec #o-tier { grid-template-columns: 1fr 1fr; } html.embed .v5sec #o-tier .chip { flex-direction: column; gap: 0; font-size: 15px; font-weight: 800; } html.embed .v5sec #o-tier small { font-size: 11.5px; font-weight: 600; opacity: .75; }
   html.embed .v5sec #o-tier[hidden] { display: none; }
   html.embed #o-tier[hidden] { display: none !important; } html.embed .v5sec #o-mat { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+  /* ===== 현장 견적 (v5.8, lab/quote.html → fit.html?embed=1&consult=1) =====
+     상담하면서 같이 보는 화면: 위 단계 막대(누르면 그 칸으로) · 그림은 위에 붙어 있음(휴대폰) · 단추 크게 · 「다음」 = 다음 칸 */
+  #cnav { display: none; }
+  html.consult #cnav { display: flex; gap: 6px; position: sticky; top: 0; z-index: 5; margin: 0 -2px 6px; padding: 10px 2px; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); box-shadow: 0 -40px 0 #fff; }
+  html.consult #cnav::-webkit-scrollbar { display: none; }
+  html.consult #cnav button { flex: none; height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: #f3f1ee; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  html.consult #cnav button i { font-style: normal; color: var(--sub); font-weight: 600; margin-right: 4px; font-variant-numeric: tabular-nums; }
+  html.consult #cnav button.on { background: #2b211b; color: #fff; } html.consult #cnav button.on i { color: rgba(255,255,255,.7); }
+  html.consult #cnav button.done i::before { content: '✓ '; }
+  html.consult .v5sec { scroll-margin-top: 70px; }
+  html.consult .v5sec .chips .chip { min-height: 52px; font-size: 15.5px; }
+  html.consult .v5sec .chips .chip.on { box-shadow: inset 0 0 0 2px #2b211b; }
+  html.consult .foot .btn { height: 54px; font-size: 17px; }
+  @media (max-width: 900px) {
+    html.consult #stage { position: sticky; top: 0; z-index: 6; height: 34vh; height: 34svh; min-height: 220px; box-shadow: 0 1px 0 var(--line); }
+    html.consult #cnav { top: max(34svh, 220px); margin: 0 -16px 8px; padding: 8px 16px; }
+    html.consult .v5sec { scroll-margin-top: calc(max(34svh, 220px) + 64px); }
+    html.consult aside h2 { font-size: 22px; }
+    html.consult .v5sec .chips .chip { min-height: 54px; font-size: 16px; }
+    html.consult .foot { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    html.consult body.typing #stage { position: relative; }      /* 글자 넣을 때는 그림을 놓아 줌 (자판이 가림) */
+  }
 </style>
 <script src="../config.js?v=5"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
@@ -2105,7 +2129,7 @@ for (const [st, ids] of Object.entries(PAGE_AT)) {
   [...step.children].forEach(c => { if (starts.includes(c)) { pg = document.createElement('div'); pg.className = 'pg'; pages.push(pg); } pg.appendChild(c); });
   pages.forEach(x => step.appendChild(x));
 }
-const pagesOf = i => (i === 1 && isLight()) ? 1 : document.querySelectorAll(`.step[data-s="${i}"] > .pg`).length || 1;
+const pagesOf = i => (EMBED || (i === 1 && isLight())) ? 1 :      /* v5.8: 맞춤 칸(embed)은 쪽 나누기 없음 — 휴대폰 마지막 칸 주문 단추가 '다음'(맨 위로)으로 바뀌던 것 고침 */ document.querySelectorAll(`.step[data-s="${i}"] > .pg`).length || 1;
 let pageStep = 0; S.page = 0;
 function drawPage() {
   if (S.step !== pageStep) { pageStep = S.step; S.page = 0; }
@@ -2680,6 +2704,30 @@ if (EMBED) {
   let spyQ = 0; const spyR = () => { if (!spyQ) spyQ = requestAnimationFrame(() => { spyQ = 0; spy(); }); };
   A.addEventListener('scroll', spyR, { passive: true }); addEventListener('scroll', spyR, { passive: true });
   const loopMat = () => { if (geoBox && !fitDirty) drawMat(); setTimeout(loopMat, 400); }; loopMat();      // 크기가 바뀌면 매트도 따라감
+  if (document.documentElement.classList.contains('consult')) {      // 현장 견적: 단계 막대 + 「다음」 = 다음 칸
+    const nav = document.createElement('nav'); nav.id = 'cnav'; nav.setAttribute('aria-label', '단계'); A.prepend(nav);
+    const shown = () => [...document.querySelectorAll('.v5sec')].filter(sc => getComputedStyle(sc).display !== 'none');
+    const go = sc => { sc.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    let seen = new Set(), navKey = '';
+    const cur = () => { const t0 = narrowNow() ? Math.max(0, $('#stage').getBoundingClientRect().bottom) : 0, line = t0 + (innerHeight - t0) * 0.45; let at = null;
+      shown().forEach(sc => { if (sc.getBoundingClientRect().top < line) at = sc; }); return at || shown()[0]; };
+    const paint = () => {
+      const L = shown(), c = cur(); if (!c) return; seen.add(c.dataset.k);
+      const key = L.map(sc => sc.dataset.k).join();
+      if (key !== navKey) { navKey = key; nav.innerHTML = L.map((sc, n) => `<button type="button" data-k="${sc.dataset.k}"><i>${String(n + 1).padStart(2, '0')}</i>${sc.querySelector('.ey').textContent.replace(/^\d+\s*·\s*/, '').replace(' · 주문', '')}</button>`).join('');
+        nav.querySelectorAll('button').forEach(b => b.onclick = () => go(document.querySelector(`.v5sec[data-k="${b.dataset.k}"]`))); }
+      nav.querySelectorAll('button').forEach(b => { const on = b.dataset.k === c.dataset.k; b.classList.toggle('done', !on && seen.has(b.dataset.k)); if (on && !b.classList.contains('on')) { b.classList.add('on'); const nr = nav.getBoundingClientRect(), br = b.getBoundingClientRect(); if (br.left < nr.left || br.right > nr.right) nav.scrollTo({ left: nav.scrollLeft + br.left - nr.left - 16, behavior: 'smooth' }); } else if (!on) b.classList.remove('on'); });
+      const i = L.indexOf(c), nx = L[i + 1];
+      if (!nx && S.step !== +c.dataset.s) { S.step = +c.dataset.s; stepDoor(); draw(); return; }      // 마지막 칸: 원래 주문 단추 글로
+      if (nx) { $('#next').textContent = '다음 · ' + nx.querySelector('.ey').textContent.replace(/^\d+\s*·\s*/, ''); $('#next').classList.remove('buy'); }
+      try { window.parent.postMessage({ arkain: 'section', k: c.dataset.k }, '*'); } catch (e) { }
+    };
+    $('#next').onclick = e => { const L = shown(), i = L.indexOf(cur()); if (i >= 0 && i < L.length - 1) go(L[i + 1]); else nextOrig(e); };
+    const draw1 = draw; draw = () => { draw1(); paint(); };
+    let pq = 0; const pr = () => { if (!pq) pq = requestAnimationFrame(() => { pq = 0; paint(); }); };
+    A.addEventListener('scroll', pr, { passive: true }); addEventListener('scroll', pr, { passive: true }); addEventListener('resize', pr);
+    paint();
+  }
 }
 buildTanks();
 cam.position.set(2, 1.4, 3); ctl.target.set(0, 0.35, 0);

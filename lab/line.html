@@ -70,6 +70,16 @@
   .fitwait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--sub); font-size: 15px; pointer-events: none; transition: opacity .4s; }
   footer { font-size: 12px; color: var(--sub); text-align: center; padding: 30px; border-top: 1px solid var(--line); }
 
+
+  /* 모노: HPL 물 장면 (v5.8, water.js) */
+  #water { position: relative; height: 320vh; background: var(--bg2); }
+  #water[hidden] { display: none; }
+  .wstick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .wstick canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .wcap { position: absolute; left: max(24px, calc(50% - 560px)); top: 28vh; max-width: 380px; opacity: 0; will-change: opacity, transform; }
+  .wcap .lede { font-size: clamp(16px, 1.5vw, 19px); }
+  @media (max-width: 760px) { .wcap { left: 0; right: 0; max-width: none; top: calc(var(--nav) + 26px); text-align: center; padding: 0 22px; } }
+
   /* 샘플 시험판 (확인용 — 정식 화면에서는 뺌) */
   .lab { position: fixed; left: 12px; bottom: 12px; z-index: 30; width: 250px; background: rgba(255,255,255,.92); backdrop-filter: blur(12px); border-radius: 14px; box-shadow: 0 6px 30px rgba(0,0,0,.12); font-size: 12px; padding: 12px 14px; color: var(--ink); }
   .lab b { font-size: 12px; } .lab .k { color: var(--sub); } .lab input[type=range] { width: 100%; }
@@ -94,11 +104,11 @@
 <body>
 <nav class="nav">
   <a class="logo" href="./"><img src="../img/logo_clear.png" alt="ARKAIN"></a><b class="ttl" id="ttl"></b><span class="sp"></span>
-  <a class="t" href="#story">살펴보기</a><a class="t" href="#home">실제 모습</a><a class="t" href="lines.html">다른 라인</a>
+  <a class="t" href="#story">살펴보기</a><a class="t" href="#home">실제 모습</a><a class="t" href="lines.html">다른 라인</a><a class="t" href="material.html">소재 비교</a>
   <a class="btn" id="buyTop" href="#" target="_blank" rel="noopener">구입하기</a>
 </nav>
 
-<section id="story">
+<section id="story" data-track="story">
   <div class="stick">
     <canvas id="c"></canvas>
     <canvas id="seq" hidden></canvas>
@@ -107,12 +117,21 @@
   </div>
 </section>
 
-<section class="blk" id="home">
+<section id="water" hidden data-track="water">
+  <div class="wstick">
+    <canvas aria-label="화이트 HPL 판 위로 물을 붓자 물방울로 맺혀 흘러내리고, 행주로 닦으면 깨끗해지는 그림"></canvas>
+    <div class="wcap" data-a="0" data-b=".37"><p class="eyebrow">HPL 표면</p><h2>물이 흘러도<br>괜찮아요.</h2><p class="lede">수조 물이 튀어도, 표면이 물을 잘 먹지 않아요.</p></div>
+    <div class="wcap" data-a=".39" data-b=".72"><h2>맺히고,<br>흘러내려요.</h2><p class="lede">물이 표면 위에 방울로 맺힌 채 흘러내려요.</p></div>
+    <div class="wcap" data-a=".75" data-b="1.01"><h2>젖은 행주로<br>닦으면 끝.</h2><p class="lede">판 옆면(자작합판)에 고인 물은 닦아 주세요.</p><p style="margin-top:18px"><a class="link" href="material.html">원목과 HPL 비교</a></p></div>
+  </div>
+</section>
+
+<section class="blk" data-track="photos" id="home">
   <div class="center reveal"><h2>실제 모습.</h2><p class="lede">아카인이 만든 실제 제품 사진이에요.</p></div>
   <div class="photos" id="photos"></div>
 </section>
 
-<section class="fitsec">
+<section class="fitsec" data-track="fit">
   <div class="center reveal fit-h"><h2>내 수조에 맞춰 보기.</h2><p class="lede">크기 · 색 · 안쪽 공간까지 고르고, 그대로 상담받으세요. <span id="from2"></span></p></div>
   <div class="fitbox" id="fit"><iframe id="fitf" title="내 수조에 맞춰 보기" allow="clipboard-write"></iframe><div class="fitwait" id="fitwait">맞춰 보기를 준비하는 중…</div></div>
 </section>
@@ -460,5 +479,9 @@ async function exportFrame() {
 window.__lab = { renderer, scene, camera, setWidth, exportFrame, plyPng: f => MATS[f][1].map.image.toDataURL('image/png'), setP: v => { FIXP = v; }, get fps() { return fps; } };
 </script>
 <script src="../chat.js?v=1" defer></script>
+<script>      // 모노만: HPL 물 장면 (water.js)
+if ((new URLSearchParams(location.search).get('l') || 'mono') === 'mono') { document.getElementById('water').hidden = false; const w = document.createElement('script'); w.src = 'water.js?v=1'; document.body.appendChild(w); }
+</script>
+<script src="track.js" defer></script>
 </body>
 </html>
