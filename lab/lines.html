@@ -23,13 +23,15 @@
   .card.soon .tx { opacity: .72; } .card.soon .ph.blank { display: grid; place-items: center; color: #b8afa4; font-size: 15px; font-weight: 600; letter-spacing: .1em; }
   .tag { position: absolute; z-index: 2; top: 16px; left: 16px; background: rgba(255,255,255,.92); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; color: var(--esp); }
   .btn.off { background: #d9d4cd; color: #fff; pointer-events: none; height: 40px; font-size: 15px; }
+  .matlink { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; justify-content: center; margin: 0 max(24px, calc(50% - 580px)); padding: 26px 24px; background: var(--bg2); border-radius: 22px; text-align: center; } .matlink b { font-size: 19px; }
   @media (max-width: 900px) { .grid { grid-template-columns: 1fr; gap: 16px; } }
 </style>
+<script src="track.js" defer></script>
 </head>
 <body>
 <nav class="nav">
   <a class="logo" href="./"><img src="../img/logo_clear.png" alt="ARKAIN"></a><b class="ttl">제품</b><span class="sp"></span>
-  <a class="t on" href="lines.html">제품</a><a class="t" href="line.html?l=mono">모노</a><a class="t" href="line.html?l=pure">퓨어</a><a class="t" href="line.html?l=light">라이트</a>
+  <a class="t on" href="lines.html">제품</a><a class="t" href="line.html?l=mono">모노</a><a class="t" href="line.html?l=pure">퓨어</a><a class="t" href="line.html?l=light">라이트</a><a class="t" href="material.html">소재</a>
   <a class="btn" href="https://smartstore.naver.com/arkain" target="_blank" rel="noopener">스토어</a>
 </nav>
 
@@ -40,6 +42,8 @@
   <a class="card reveal" href="line.html?l=pure"><div class="ph"><img src="../img/ad/card_pure.png" alt="아카인 퓨어"></div><div class="tx"><h3>퓨어</h3><p>원목 집성판 하부장. 나뭇결이 살아 있어요.<br>멀바우 · 고무나무</p><div class="pr" id="p-pure"></div><span class="link">살펴보기</span></div></a>
   <a class="card reveal" href="line.html?l=light"><div class="ph"><img src="../img/ad/card_light.png" alt="아카인 라이트"></div><div class="tx"><h3>라이트</h3><p>수조를 안에 올려 두는 가벼운 받침대.<br>1단 · 2단</p><div class="pr">스토어에서 크기별 가격 보기</div><span class="link">살펴보기</span></div></a>
 </div>
+
+<a class="matlink reveal" href="material.html"><b>원목과 HPL, 무엇이 다를까요?</b><span class="link">소재 비교 보기</span></a>
 
 <div class="soonh reveal"><h2>곧 만나요.</h2><p class="lede">준비 중인 제품이에요.</p></div>
 <div class="grid">

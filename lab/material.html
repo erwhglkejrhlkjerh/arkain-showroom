@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아카인 소재 — 원목과 HPL</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="v5.css">
+<style>
+  /* 소재 비교 (v5.8): 원목(멀바우 · 고무나무) → HPL → 나란히 비교. 글은 자료로 입증된 것만, 번호 = 맨 아래 자료 */
+  .top { padding: calc(var(--nav) + 90px) 24px 30px; text-align: center; }
+  sup { font-size: 11px; color: var(--wal); font-weight: 700; margin-left: 1px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 56px; }
+  .mat { background: #fff; border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; }
+  .mat .ph { aspect-ratio: 16 / 10; background: #efebe5 center / cover; position: relative; }
+  .mat .ph i { position: absolute; left: 16px; top: 16px; background: rgba(255,255,255,.92); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; font-style: normal; color: var(--esp); }
+  .mat .tx { padding: 28px 30px 32px; }
+  .mat h3 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 6px; } .mat .sub { color: var(--sub); font-size: 15px; margin: 0 0 20px; }
+  .pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .pts li { font-size: 16px; line-height: 1.55; color: var(--sub); } .pts b { display: block; color: var(--ink); font-size: 18px; margin-bottom: 2px; }
+  .species { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+  .species div { background: var(--bg2); border-radius: 16px; padding: 16px 16px 18px; font-size: 14px; line-height: 1.5; color: var(--sub); }
+  .species b { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
+  .species b::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: var(--c) center / cover; flex: none; }
+
+  /* 단면: HPL 겉 + 자작합판 속 */
+  .layers { margin: 22px 0 0; border-radius: 14px; overflow: hidden; height: 74px; display: grid; grid-template-rows: 9px 1fr 9px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+  .layers .f { background: #f2f1ed; } .layers .core { background: repeating-linear-gradient(180deg, #efdcb8 0 5px, #dcc395 5px 10px); }
+  .lcap { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--sub); margin-top: 8px; }
+
+  /* 비교: 항목마다 한 줄, 더 강한 쪽에 막대 */
+  .cmp { margin-top: 56px; background: #fff; border-radius: 26px; padding: 10px clamp(18px, 3vw, 40px) 26px; }
+  .cmp .hd, .cmp .r { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 18px; align-items: start; }
+  .cmp .hd { padding: 22px 0 14px; border-bottom: 1.5px solid var(--ink); font-weight: 700; font-size: 17px; }
+  .cmp .hd span:first-child { color: var(--sub); font-weight: 600; font-size: 14px; }
+  .cmp .r { padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .cmp .r:last-child { border-bottom: 0; }
+  .cmp .k b { display: block; font-size: 18px; } .cmp .k small { color: var(--sub); font-size: 13px; }
+  .cmp .v { font-size: 15px; line-height: 1.5; color: var(--sub); }
+  .cmp .v.win { color: var(--ink); font-weight: 600; }
+  .cmp .v { display: flex; flex-direction: column; align-items: flex-start; }
+  .cmp .v.win::before { content: attr(data-b); display: inline-block; font-size: 12px; font-weight: 700; color: #fff; background: var(--esp); border-radius: 999px; padding: 3px 9px; margin-bottom: 6px; }
+  .cmp .v.wood.win::before { background: var(--wal); }
+  .cmp .v.win > span { display: block; }
+  .cmp .lb { display: none; font-style: normal; order: -1; }
+
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+  .pick a { background: #fff; border-radius: 22px; padding: 28px 30px; display: block; }
+  .pick b { font-size: 22px; display: block; margin-bottom: 6px; } .pick p { margin: 0 0 14px; color: var(--sub); line-height: 1.5; }
+  .refs { font-size: 12px; color: var(--sub); line-height: 1.9; margin-top: 44px; } .refs a { text-decoration: underline; text-underline-offset: 2px; }
+  .refs ol { padding-left: 18px; margin: 8px 0 10px; columns: 2; column-gap: 32px; } .refs li { break-inside: avoid; }
+
+  @media (max-width: 860px) {
+    .two, .pick, .species { grid-template-columns: 1fr; }
+    .mat .tx { padding: 24px 22px 26px; }
+    .cmp { padding: 4px 18px 18px; }
+    .cmp .hd { display: none; }
+    .cmp .r { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .cmp .k { grid-column: 1 / -1; }
+    .cmp .lb { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
+    .refs ol { columns: 1; }
+  }
+</style>
+<script src="track.js" defer></script>
+</head>
+<body>
+<nav class="nav">
+  <a class="logo" href="./"><img src="../img/logo_clear.png" alt="ARKAIN"></a><b class="ttl">소재</b><span class="sp"></span>
+  <a class="t" href="lines.html">제품</a><a class="t" href="line.html?l=mono">모노</a><a class="t" href="line.html?l=pure">퓨어</a><a class="t on" href="material.html">소재</a>
+  <a class="btn" href="https://smartstore.naver.com/arkain" target="_blank" rel="noopener">스토어</a>
+</nav>
+
+<div class="top reveal" data-track="top">
+  <p class="eyebrow">원목과 HPL</p>
+  <h1>무엇이 다를까요?</h1>
+  <p class="lede">둘 다 좋은 판이에요. 성격이 다를 뿐이에요.<br>시험 규격과 연구 자료로 확인된 것만 모았어요.</p>
+</div>
+
+<section class="blk alt" style="padding-top:40px" data-track="each">
+  <div class="two">
+    <article class="mat reveal">
+      <div class="ph" style="background-image:url(../img/intro/8.webp)"><i>퓨어</i></div>
+      <div class="tx">
+        <h3>원목 집성판</h3><p class="sub">멀바우 · 고무나무 · 약 18mm</p>
+        <ul class="pts">
+          <li><b>진짜 나뭇결.</b>쪽마다 결과 색이 달라요. 같은 무늬가 하나도 없어요.</li>
+          <li><b>통원목보다 덜 휘어요.</b>결 방향이 다른 쪽을 이어 붙여, 한 장짜리 원목보다 덜 뒤틀려요.<sup>5</sup></li>
+          <li><b>손에 닿는 따뜻함.</b>나무 그대로에 마감을 올려, 만졌을 때 나무 느낌이 나요.</li>
+        </ul>
+        <div class="species">
+          <div style="--c:url(../img/tex/merbau.jpg)"><b>멀바우</b>무겁고 단단한 나무예요.<sup>7, 8</sup> 썩음에 강한 편이에요 (EN 350 1~2 등급).<sup>9</sup></div>
+          <div style="--c:url(../img/tex/rubber.jpg)"><b>고무나무</b>수액을 다 받은 나무를 써요.<sup>11</sup> 가벼운 편이고, 마감으로 보호해요.<sup>12</sup></div>
+        </div>
+      </div>
+    </article>
+    <article class="mat reveal">
+      <div class="ph" style="background-image:url(../img/intro/2.webp)"><i>모노</i></div>
+      <div class="tx">
+        <h3>HPL</h3><p class="sub">겉은 HPL, 속은 자작합판 · 16.2mm</p>
+        <ul class="pts">
+          <li><b>눌러 굳힌 표면.</b>수지를 먹인 종이를 높은 열과 압력으로 한 장으로 굳혔어요.<sup>1</sup></li>
+          <li><b>물에 강한 표면.</b>표면이 물기 · 얼룩을 잘 먹지 않아요. 젖은 행주로 닦으면 끝.<sup>3</sup></li>
+          <li><b>시험으로 확인한 표면.</b>긁힘 · 마모 · 충격 · 끓는 물 · 열을 견디는 힘을 유럽 규격 EN 438 로 재요.<sup>2, 13</sup></li>
+          <li><b>속은 자작합판.</b>얇은 판을 결이 엇갈리게 겹쳐, 서로 휘는 것을 막아요.<sup>4</sup></li>
+        </ul>
+        <div class="layers" aria-label="판 단면: 위아래 HPL, 가운데 자작합판"><div class="f"></div><div class="core"></div><div class="f"></div></div>
+        <div class="lcap"><span>HPL 표면</span><span>자작합판 속</span><span>HPL 표면</span></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="blk" data-track="compare">
+  <div class="center reveal"><h2>나란히 놓고 보면.</h2><p class="lede">물 · 긁힘 · 휨은 <b>HPL</b>이, 나뭇결은 <b>원목</b>이 강해요.</p></div>
+  <div class="cmp reveal">
+    <div class="hd"><span></span><span>원목 집성판 · 퓨어</span><span>HPL · 모노</span></div>
+    <div class="r"><div class="k"><b>물 · 습기</b><small>수조 물이 튀었을 때</small></div>
+      <div class="v wood"><i class="lb">원목</i>나무라 물이 스며들 수 있어요. 고인 물은 바로 닦아 주세요.<sup>6</sup></div>
+      <div class="v win" data-b="더 강해요"><i class="lb">HPL</i><span>표면이 물을 잘 먹지 않아요.<sup>3</sup> 끓는 물 · 수증기 시험도 규격에 있어요.<sup>13</sup></span></div></div>
+    <div class="r"><div class="k"><b>긁힘 · 충격</b><small>수조 · 여과기를 올리고 내릴 때</small></div>
+      <div class="v wood"><i class="lb">원목</i>나무 그대로라 눌리거나 긁힌 자국이 남을 수 있어요. 마감으로 보호해요.</div>
+      <div class="v win" data-b="더 강해요"><i class="lb">HPL</i><span>긁힘 · 마모 · 충격을 견디는 힘을 규격으로 재는 표면이에요.<sup>2, 13</sup></span></div></div>
+    <div class="r"><div class="k"><b>휨 · 뒤틀림</b><small>계절 · 습도가 바뀔 때</small></div>
+      <div class="v wood"><i class="lb">원목</i>통원목보다 적지만, 나무라 습도 따라 조금씩 움직여요.<sup>5, 6</sup></div>
+      <div class="v win" data-b="더 강해요"><i class="lb">HPL</i><span>결을 엇갈려 붙인 자작합판 속이 휘는 힘을 서로 막아요.<sup>4</sup></span></div></div>
+    <div class="r"><div class="k"><b>관리</b><small>평소 청소</small></div>
+      <div class="v wood"><i class="lb">원목</i>마른 천으로 닦고, 마감 상태를 가끔 봐 주세요.</div>
+      <div class="v win" data-b="더 쉬워요"><i class="lb">HPL</i><span>젖은 행주로 닦으면 끝.<sup>3</sup></span></div></div>
+    <div class="r"><div class="k"><b>색 · 무늬</b><small>여러 개를 맞춰 둘 때</small></div>
+      <div class="v wood"><i class="lb">원목</i>쪽마다 다른 자연 무늬예요.</div>
+      <div class="v win" data-b="더 고르게"><i class="lb">HPL</i><span>판마다 색이 고르게 나와요.</span></div></div>
+    <div class="r"><div class="k"><b>나뭇결 · 촉감</b><small>보고 만졌을 때</small></div>
+      <div class="v wood win" data-b="원목만의 장점"><i class="lb">원목</i><span>진짜 나무의 결 · 색 · 촉감이에요.</span></div>
+      <div class="v"><i class="lb">HPL</i>나뭇결은 무늬로 표현해요 (월넛).</div></div>
+  </div>
+  <p class="lede center reveal" style="font-size:14px;margin-top:18px">HPL 도 판 옆면(자작합판)은 나무예요. 옆면에 고인 물은 닦아 주세요.</p>
+</section>
+
+<section class="blk alt" data-track="pick">
+  <div class="center reveal"><h2>어떤 판이 맞을까요?</h2></div>
+  <div class="pick">
+    <a class="reveal" href="line.html?l=mono"><b>모노 · HPL</b><p>물을 자주 다루고, 관리가 쉬운 가구가 좋다면.</p><span class="link">모노 살펴보기</span></a>
+    <a class="reveal" href="line.html?l=pure"><b>퓨어 · 원목</b><p>진짜 나뭇결과 따뜻한 색이 좋다면.</p><span class="link">퓨어 살펴보기</span></a>
+  </div>
+  <div class="refs"><b>자료</b>
+    <ol>
+      <li><a href="https://en.wikipedia.org/wiki/Decorative_laminate" target="_blank" rel="noopener">Decorative laminate (Wikipedia)</a></li>
+      <li><a href="https://din.de/en/wdc-beuth:din21:238898758" target="_blank" rel="noopener">DIN EN 438-4 (HPL 규격)</a></li>
+      <li><a href="https://www.materialbank.com/na/en-US/products/black-hpl-solid-102391493" target="_blank" rel="noopener">HPL 제품 자료 (Material Bank)</a></li>
+      <li><a href="https://link.springer.com/article/10.1007/s00107-025-02336-7" target="_blank" rel="noopener">자작합판 연구 (Eur. J. Wood Prod., 2025)</a></li>
+      <li><a href="https://natural-resources.canada.ca/forests-forestry/forest-industry-trade/edge-glued-panels" target="_blank" rel="noopener">집성판 (캐나다 천연자원부)</a></li>
+      <li><a href="https://www.compositepanel.org/wp-content/uploads/23-CPA-0043_Print_Technical-Bulletin_2_DimensionalStability_F.pdf" target="_blank" rel="noopener">판재 치수 안정성 (CPA)</a></li>
+      <li><a href="https://business.qld.gov.au/industries/farms-fishing-forestry/forests-wood/properties-timbers/kwila" target="_blank" rel="noopener">멀바우 성질 (퀸즐랜드 정부)</a></li>
+      <li><a href="https://woodsolutions.com.au/wood-species/merbau" target="_blank" rel="noopener">멀바우 (WoodSolutions)</a></li>
+      <li><a href="https://www.teknos.com/globalassets/teknos.com/industrial-coatings/downloads/ds_merbau_03_en.pdf" target="_blank" rel="noopener">멀바우 자료 (Teknos)</a></li>
+      <li><a href="https://shop.frim.gov.my/download/sample/2315" target="_blank" rel="noopener">말레이시아 산림연구소 (FRIM)</a></li>
+      <li><a href="https://www.doaj.org/article/901f9efcedc546c0b5ce0ba4b70e73d9" target="_blank" rel="noopener">고무나무 연구 (Floresta e Ambiente)</a></li>
+      <li><a href="https://tropix.cirad.fr/FichiersComplementaires/EN/America/RUBBERWOOD%202024.pdf" target="_blank" rel="noopener">고무나무 (CIRAD Tropix)</a></li>
+      <li><a href="https://knowledge.bsigroup.com/products/high-pressure-decorative-laminates-hpl-sheets-based-on-thermosetting-resins-usually-called-laminates-determination-of-properties/standard" target="_blank" rel="noopener">EN 438-2 시험 항목 — 끓는 물 · 수증기 · 충격 · 마모 (BSI)</a></li>
+    </ol>
+    성질은 일반 자료이며, 제품마다 조금씩 다를 수 있어요. 사진은 실제 판매 제품이에요.
+  </div>
+</section>
+<footer>ARKAIN · 소재 비교</footer>
+
+<script>
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+<script src="../chat.js?v=1" defer></script>
+</body>
+</html>

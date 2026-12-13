@@ -70,6 +70,40 @@
   .fitwait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--sub); font-size: 15px; pointer-events: none; transition: opacity .4s; }
   footer { font-size: 12px; color: var(--sub); text-align: center; padding: 30px; border-top: 1px solid var(--line); }
 
+
+  /* 실제 후기 (v5.9, reviews.js) — 예전 「실제 모습」 자리 */
+  #reviews[hidden] { display: none; }
+  .rvcount { color: var(--wal); font-weight: 600; font-size: 16px; }
+  .rvgrid { columns: 3 300px; column-gap: 18px; margin-top: 52px; }
+  .rv { break-inside: avoid; background: var(--bg2); border-radius: 20px; overflow: hidden; margin: 0 0 18px; display: block; }
+  .rvph { display: block; position: relative; width: 100%; padding: 0; border: 0; background: #efebe5; cursor: zoom-in; }
+  .rvph img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .rvph i { position: absolute; right: 12px; bottom: 12px; background: rgba(29,29,31,.72); color: #fff; font-style: normal; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 10px; }
+  .rvtx { padding: 20px 22px 22px; }
+  .rvst { color: #c9a227; letter-spacing: 2px; font-size: 15px; }
+  .rvtag { margin: 6px 0 10px; font-size: 14px; font-weight: 700; color: var(--ink); }
+  .rvbody { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink); }
+  .rvwho { margin: 14px 0 0; font-size: 13px; color: var(--sub); }
+  .rvmore { margin-top: 18px; }
+  .rvsrc { text-align: center; font-size: 12px; color: var(--sub); margin: 28px 0 0; }
+  .rvbox { position: fixed; inset: 0; z-index: 2147483000; background: rgba(15,12,10,.92); display: none; align-items: center; justify-content: center; padding: 56px 16px 70px; }
+  .rvbox.on { display: flex; }
+  .rvbox img { max-width: 100%; max-height: 100%; border-radius: 12px; object-fit: contain; }
+  .rvbox p { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; color: rgba(255,255,255,.8); font-size: 14px; margin: 0; }
+  .rvbox button { position: absolute; border: 0; background: rgba(255,255,255,.14); color: #fff; border-radius: 50%; width: 46px; height: 46px; font-size: 26px; cursor: pointer; }
+  .rvbox .x { top: 14px; right: 14px; font-size: 18px; } .rvbox .pv { left: 14px; } .rvbox .nx { right: 14px; }
+  .rvbox button[hidden] { display: none; }
+  @media (max-width: 760px) { .rvgrid { columns: 1; margin-top: 36px; } .rvbody { font-size: 15.5px; } }
+
+  /* 모노: HPL 물 장면 (v5.8, water.js) */
+  #water { position: relative; height: 320vh; background: var(--bg2); }
+  #water[hidden] { display: none; }
+  .wstick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .wstick canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .wcap { position: absolute; left: max(24px, calc(50% - 560px)); top: 28vh; max-width: 380px; opacity: 0; will-change: opacity, transform; }
+  .wcap .lede { font-size: clamp(16px, 1.5vw, 19px); }
+  @media (max-width: 760px) { .wcap { left: 0; right: 0; max-width: none; top: calc(var(--nav) + 26px); text-align: center; padding: 0 22px; } }
+
   /* 샘플 시험판 (확인용 — 정식 화면에서는 뺌) */
   .lab { position: fixed; left: 12px; bottom: 12px; z-index: 30; width: 250px; background: rgba(255,255,255,.92); backdrop-filter: blur(12px); border-radius: 14px; box-shadow: 0 6px 30px rgba(0,0,0,.12); font-size: 12px; padding: 12px 14px; color: var(--ink); }
   .lab b { font-size: 12px; } .lab .k { color: var(--sub); } .lab input[type=range] { width: 100%; }
@@ -94,11 +128,11 @@
 <body>
 <nav class="nav">
   <a class="logo" href="./"><img src="../img/logo_clear.png" alt="ARKAIN"></a><b class="ttl" id="ttl"></b><span class="sp"></span>
-  <a class="t" href="#story">살펴보기</a><a class="t" href="#home">실제 모습</a><a class="t" href="lines.html">다른 라인</a>
+  <a class="t" href="#story">살펴보기</a><a class="t" href="#reviews">후기</a><a class="t" href="lines.html">다른 라인</a><a class="t" href="material.html">소재 비교</a>
   <a class="btn" id="buyTop" href="#" target="_blank" rel="noopener">구입하기</a>
 </nav>
 
-<section id="story">
+<section id="story" data-track="story">
   <div class="stick">
     <canvas id="c"></canvas>
     <canvas id="seq" hidden></canvas>
@@ -107,12 +141,23 @@
   </div>
 </section>
 
-<section class="blk" id="home">
-  <div class="center reveal"><h2>실제 모습.</h2><p class="lede">아카인이 만든 실제 제품 사진이에요.</p></div>
-  <div class="photos" id="photos"></div>
+<section id="water" hidden data-track="water">
+  <div class="wstick">
+    <canvas aria-label="화이트 HPL 판 위로 물을 붓자 물방울로 맺혀 흘러내리고, 행주로 닦으면 깨끗해지는 그림"></canvas>
+    <div class="wcap" data-a="0" data-b=".37"><p class="eyebrow">HPL 표면</p><h2>물이 흘러도<br>괜찮아요.</h2><p class="lede">수조 물이 튀어도, 표면이 물을 잘 먹지 않아요.</p></div>
+    <div class="wcap" data-a=".39" data-b=".72"><h2>맺히고,<br>흘러내려요.</h2><p class="lede">물이 표면 위에 방울로 맺힌 채 흘러내려요.</p></div>
+    <div class="wcap" data-a=".75" data-b="1.01"><h2>젖은 행주로<br>닦으면 끝.</h2><p class="lede">판 옆면(자작합판)에 고인 물은 닦아 주세요.</p><p style="margin-top:18px"><a class="link" href="material.html">원목과 HPL 비교</a></p></div>
+  </div>
 </section>
 
-<section class="fitsec">
+<section class="blk" data-track="reviews" id="reviews">
+  <div class="center reveal"><h2>실제 후기.</h2><p class="lede">구매하신 분들이 직접 찍은 사진과 후기예요.<br><span class="rvcount"></span></p></div>
+  <div class="rvgrid"></div>
+  <div class="center"><button class="btn ghost rvmore" type="button" hidden>다른 라인 후기도 보기</button></div>
+  <p class="rvsrc">네이버 스마트스토어 구매 후기 · 작성자 이름 일부를 가렸어요 · 긴 후기는 앞부분만 보여요.</p>
+</section>
+
+<section class="fitsec" data-track="fit">
   <div class="center reveal fit-h"><h2>내 수조에 맞춰 보기.</h2><p class="lede">크기 · 색 · 안쪽 공간까지 고르고, 그대로 상담받으세요. <span id="from2"></span></p></div>
   <div class="fitbox" id="fit"><iframe id="fitf" title="내 수조에 맞춰 보기" allow="clipboard-write"></iframe><div class="fitwait" id="fitwait">맞춰 보기를 준비하는 중…</div></div>
 </section>
@@ -176,8 +221,6 @@ LN_HASH = LN.hash; document.title = `아카인 ${LN.name} — 수조를 위한 �
     + one('e', LN.fins.length > 1 ? '<div class="sw" id="sw"></div><div class="sw-name" id="swName"></div>' : '')
     + `<div class="cap top" data-a=".90" data-b="1.01"><h2>내 수조에 꼭 맞게.</h2><p class="lede">크기와 색을 고르면, 가격이 바로 보여요.</p><div class="row" style="margin-top:22px"><a class="btn fit" href="${fit}">맞춰 보기</a><a class="link buy" href="#" target="_blank" rel="noopener">스토어에서 보기</a></div></div>`;
   document.querySelectorAll('a.fit').forEach(a => a.href = '#fit');
-  $('#photos').className = 'photos' + (LN.photos.length === 1 ? ' one' : ''); $('#photos').style.setProperty('--n', Math.min(3, LN.photos.length));
-  $('#photos').innerHTML = LN.photos.map(([f, t]) => `<figure class="reveal"><img src="../img/intro/${f}" alt="${t} 실제 제품" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('');
   const CARD = { mono: ['mono.jpg', 'HPL 하부장. 선이 얇고 단정해요.'], pure: ['pure.jpg', '원목 집성판 하부장. 나뭇결이 살아 있어요.'], light: ['light2.jpg', '수조를 안에 올려 두는 가벼운 받침대.'] };
   if ($('#others')) $('#others').innerHTML = Object.keys(LINES).filter(k => k !== LK).map(k => `<a class="card reveal" href="line.html?l=${k}"><img src="../img/ad/${CARD[k][0]}" alt="${LINES[k].name}" loading="lazy"><div><h3>${LINES[k].name}</h3><p>${CARD[k][1]}</p><span class="link">살펴보기</span></div></a>`).join('');
 }
@@ -448,7 +491,7 @@ document.querySelectorAll('a[href="#fit"]').forEach(a => a.addEventListener('cli
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-fetch('../models_public.json').then(r => r.json()).then(m => { MODELS = m; resize(); setWidth(LK === 'light' ? 300 : 600); setFin(LN.fins[0][0]); requestAnimationFrame(frame); });
+fetch('../models_public.json?v=3').then(r => r.json()).then(m => { MODELS = m; resize(); setWidth(LK === 'light' ? 300 : 600); setFin(LN.fins[0][0]); requestAnimationFrame(frame); });
 // Blender 렌더용: 지금 장면의 제품(GLB) + 카메라 내보내기 (scratchpad 의 렌더 스크립트가 씀)
 async function exportFrame() {
   update(); scene.updateMatrixWorld(true);
@@ -460,5 +503,10 @@ async function exportFrame() {
 window.__lab = { renderer, scene, camera, setWidth, exportFrame, plyPng: f => MATS[f][1].map.image.toDataURL('image/png'), setP: v => { FIXP = v; }, get fps() { return fps; } };
 </script>
 <script src="../chat.js?v=1" defer></script>
+<script>      // 모노만: HPL 물 장면 (water.js)
+if ((new URLSearchParams(location.search).get('l') || 'mono') === 'mono') { document.getElementById('water').hidden = false; const w = document.createElement('script'); w.src = 'water.js?v=1'; document.body.appendChild(w); }
+</script>
+<script src="reviews.js?v=1" defer></script>
+<script src="track.js" defer></script>
 </body>
 </html>
