@@ -6,7 +6,7 @@
 (function () {
   const sec = document.getElementById('reviews'); if (!sec) return;
   const grid = sec.querySelector('.rvgrid'), more = sec.querySelector('.rvmore'), cnt = sec.querySelector('.rvcount');
-  const LK = (q => ['mono', 'pure', 'light'].includes(q) ? q : 'mono')(new URLSearchParams(location.search).get('l'));
+  const LK = (q => ['mono', 'pure', 'light', 'plain'].includes(q) ? q : 'mono')(new URLSearchParams(location.search).get('l'));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let NAMES = {};
 
@@ -49,7 +49,7 @@
     const mine = all.filter(r => r.model === LK), rest = all.filter(r => r.model !== LK);
     const first = mine.length ? mine : all;
     first.forEach(r => grid.appendChild(card(r)));
-    if (cnt) cnt.textContent = mine.length ? `${NAMES[LK] || ''} 후기 ${mine.length}개` : '';
+    if (cnt) cnt.textContent = mine.length ? `${NAMES[LK] || ''} 후기 ${mine.length}개` : LK === 'plain' ? '아카인 가구를 쓰시는 분들의 후기예요.' : '';
     if (mine.length && rest.length) { more.hidden = false; more.onclick = () => { rest.forEach(r => grid.appendChild(card(r))); more.hidden = true; if (window.ARKAIN_TRACK) ARKAIN_TRACK('reviews_more'); }; }
   }).catch(() => { sec.hidden = true; });
 })();

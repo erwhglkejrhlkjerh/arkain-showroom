@@ -30,7 +30,7 @@
 <div class="qbar">
   <a class="logo" href="./" aria-label="쇼룸 메인"><img src="../img/logo_clear.png" alt="ARKAIN"></a><b class="ttl">현장 견적</b>
   <div class="seg" id="seg" role="tablist" aria-label="라인">
-    <button data-l="mono" role="tab">모노</button><button data-l="pure" role="tab">퓨어</button><button data-l="light" role="tab">라이트</button>
+    <button data-l="mono" role="tab">모노</button><button data-l="pure" role="tab">퓨어</button><button data-l="light" role="tab">라이트</button><button data-l="plain" role="tab">플레인</button>
   </div>
   <button class="rst" id="rst" title="처음 구성으로">↺<span> 처음부터</span></button>
 </div>
@@ -38,7 +38,7 @@
 
 <script>
 // 라인별 처음 구성 = 라인 페이지와 같은 값 (모노 6045 화이트 · 퓨어 6045 멀바우 · 라이트 3030 화이트)
-const START = { mono: 'mono-600-450-750-화이트', pure: 'pure-600-450-750-멀바우', light: 'light-300-300-1-화이트' };
+const START = { mono: 'mono-600-450-750-화이트', pure: 'pure-600-450-750-멀바우', light: 'light-300-300-1-화이트', plain: 'plain-600-450-1-화이트' };
 const f = document.getElementById('f'), wait = document.getElementById('wait');
 let L = new URLSearchParams(location.search).get('l'); if (!START[L]) L = 'mono';
 function openLine(l) {

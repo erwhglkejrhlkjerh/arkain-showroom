@@ -568,7 +568,7 @@
   .hint { display: block; font-style: normal; font-size: 12px; font-weight: 600; color: var(--acc-deep); margin-top: 4px; } .lead .hint { margin-top: 6px; }
   .hint-r { color: var(--sub); font-weight: 700; white-space: nowrap; }
   /* 라이트: 하부장 전용 기능은 감춤 */
-  body[data-line="light"] .cab, body[data-line="light"] #t-door, body[data-line="light"] #views [data-v="inside"], body[data-line="light"] #t-man { display: none !important; }
+  body[data-line="light"] .cab, body[data-line="plain"] .cab:not(.wd), body:is([data-line="light"], [data-line="plain"]) #t-door, body:is([data-line="light"], [data-line="plain"]) #views [data-v="inside"], body:is([data-line="light"], [data-line="plain"]) #t-man { display: none !important; }
   @media (max-width: 900px) {
     .stepbar { margin-bottom: 12px; } .stepbar button { min-height: 42px; font-size: 11.5px; }
     .stepno { display: block; font-size: 12px; margin: -6px 0 8px; }
@@ -607,7 +607,7 @@
   html.embed #stage::after, html.embed .note, html.embed #t-real, html.embed #t-mat, html.embed #t-bg, html.embed #views [data-v="inside"],
   html.embed #bar, html.embed #stepno, html.embed aside .hero, html.embed .step[data-s="0"], html.embed #back,
   html.embed .sec-h:has(+ #o-shelf), html.embed #o-shelf,
-  html.embed body[data-line="light"] .step[data-s="2"], html.embed body[data-line="light"] .step[data-s="3"] { display: none !important; }
+  html.embed body:is([data-line="light"], [data-line="plain"]) .step[data-s="2"], html.embed body:is([data-line="light"], [data-line="plain"]) .step[data-s="3"] { display: none !important; }
   html.embed .step { display: block !important; animation: none; padding: 52px 0 12px; border-top: 1px solid var(--line); }
   html.embed .step[data-s="1"] { border-top: 0; padding-top: 4px; }
   html.embed .step .pg { display: block !important; }
@@ -659,11 +659,11 @@
   html.embed .v5sec .ey { font-size: 13px; font-weight: 700; color: var(--acc-deep); letter-spacing: .04em; margin-bottom: 12px; }
   html.embed .v5sec h2 { margin-bottom: 8px; } html.embed .v5sec .lead { margin-bottom: 18px; }
   html.embed .v5sec .sec-h { margin-top: 22px; }
-  html.embed .step, html.embed .sec-h:has(+ #o-reqs), html.embed #o-reqs, html.embed body[data-line="light"] .v5sec.cabsec { display: none !important; }
+  html.embed .step, html.embed .sec-h:has(+ #o-reqs), html.embed #o-reqs, html.embed body:is([data-line="light"], [data-line="plain"]) .v5sec.cabsec { display: none !important; }
   .bl { display: flex; gap: 10px; padding: 3px 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bl > span { flex: none; min-width: 52px; font-weight: 700; }
   .res small, .info small { display: block; margin-top: 6px; font-weight: 500; }
   #mat-res.no { color: #8a2020; }
-  .btab { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 6px 8px; align-items: baseline; } .btab i { font-style: normal; font-size: 12px; color: var(--sub); text-align: right; } .btab span { font-weight: 700; } .btab em { font-style: normal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; } html.embed body[data-line="light"] #matbox { display: none; }
+  .btab { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 6px 8px; align-items: baseline; } .btab i { font-style: normal; font-size: 12px; color: var(--sub); text-align: right; } .btab span { font-weight: 700; } .btab em { font-style: normal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; } html.embed body:is([data-line="light"], [data-line="plain"]) #matbox { display: none; }
   @media (max-width: 900px) {
     html.embed #topbar, html.embed #lcol { display: none !important; }
     html.embed .vrow { box-shadow: none; padding: 0; background: none; }
@@ -708,7 +708,7 @@
     html.consult body.typing #stage { position: relative; }      /* 글자 넣을 때는 그림을 놓아 줌 (자판이 가림) */
   }
 </style>
-<script src="../config.js?v=5"></script>
+<script src="../config.js?v=8"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>
@@ -723,8 +723,8 @@
     <div style="--i:4"><button class="i-go" id="i-go">쇼룸 구경가기 <span>→</span></button></div>
   </div>
 </div>
-<script>try { if (/^#(mono|pure|light)-/.test(decodeURIComponent(location.hash))) document.getElementById('intro').classList.add('out'); } catch (e) { }</script>
-<header><button class="logo" id="logo" title="쇼룸 메인으로"><img class="wm-logo" src="../img/logo_clear.png" alt="ARKAIN"></button><nav><a href="lines.html">제품</a><a href="line.html?l=mono">모노</a><a href="line.html?l=pure">퓨어</a><a href="line.html?l=light">라이트</a><button class="on" data-tab="room">맞춰 보기</button><button data-tab="best">월간 베스트</button></nav><span class="sp"></span><div class="ad" id="ad" aria-label="광고"></div></header>
+<script>try { if (/^#(mono|pure|light|plain)-/.test(decodeURIComponent(location.hash))) document.getElementById('intro').classList.add('out'); } catch (e) { }</script>
+<header><button class="logo" id="logo" title="쇼룸 메인으로"><img class="wm-logo" src="../img/logo_clear.png" alt="ARKAIN"></button><nav><a href="lines.html">제품</a><a href="line.html?l=mono">모노</a><a href="line.html?l=pure">퓨어</a><a href="line.html?l=light">라이트</a><a href="line.html?l=plain">플레인</a><button class="on" data-tab="room">맞춰 보기</button><button data-tab="best">월간 베스트</button></nav><span class="sp"></span><div class="ad" id="ad" aria-label="광고"></div></header>
 <section class="mb" id="mb" hidden>
   <div class="ex" id="mb-ex"></div>
   <h2 id="mb-t"></h2><p class="lead" id="mb-l"></p>
@@ -771,8 +771,8 @@
       <div class="chips tier" id="o-tier" hidden></div>
       <div class="chips" id="o-pre"></div>
       <div class="cheap" id="cheap" hidden></div>
-      <div class="rng cab"><label>가로 (폭) <span id="lw"></span></label><input type="range" id="rw" min="300" max="1200" step="10"></div>
-      <div class="rng cab"><label>세로 (깊이) <span id="ld"></span></label><input type="range" id="rd" min="300" max="600" step="10"></div>
+      <div class="rng cab wd"><label>가로 (폭) <span id="lw"></span></label><input type="range" id="rw" min="300" max="1200" step="10"></div>
+      <div class="rng cab wd"><label>세로 (깊이) <span id="ld"></span></label><input type="range" id="rd" min="300" max="600" step="10"></div>
       <div class="rng cab"><label>높이 <span id="lh"></span></label><input type="range" id="rh" min="750" max="900" step="10"></div>
       <div class="info" id="i-struct"></div>
       <div class="rng" id="lhbox" hidden><label>안쪽 높이 올리기 <span id="llh"></span></label><input type="range" id="rlh" min="0" max="300" step="10" value="0"></div>
@@ -898,24 +898,34 @@ const LINES = {
   // v4.0 라이트: 수조를 안에 올려 두는 HPL 받침대 (1단 · 2단). 3D = 스튜디오 라이트 생성기(v0.18.39) 조립 결과, 크기는 표준 7가지만
   light: { name: '라이트', mat: 'HPL', t: 16, desc: '수조를 안에 올려 두는 가벼운 HPL 받침대. 1단 · 2단.',
           fins: [{ k: '화이트', c: '#efebe3', e: '#1d1d1d' }, { k: '월넛', c: '#6b4a33', e: '#1d1d1d', tex: 'walnut' }] },      // 12-10 라이트도 화이트 · 월넛
+  // v6.2 플레인: 라이트와 같은 자리(선반 · 받침대), 더 저렴한 라인. 3D = 스튜디오 core/plain.py 겉모양만. 다리 24T · 상판 · 바닥판 15T (p.t)
+  plain: { name: '플레인', mat: 'HPL', t: 24.6, core: 'pine', desc: '네 다리로 받치는 부담 없는 수조 선반. 1단 · 2단.',
+          fins: [{ k: '화이트', c: '#efebe3', e: '#1d1d1d' }, { k: '월넛', c: '#6b4a33', e: '#1d1d1d', tex: 'walnut' }] },
 };
 // 라이트 표준 크기 = 올릴 수조 크기 [코드, 가로, 깊이] (2020 은 1단만). 스토어 상품: 1단 · 2단 각 1개(옵션에서 크기)
 const LIGHT_PRE = [['2020', 200, 200], ['3030', 300, 300], ['3535', 350, 350], ['4030', 400, 300], ['4035', 400, 350], ['6030', 600, 300], ['6035', 600, 350]];
 const LIGHT_STORE = { 1: '12843621780', 2: '13685196354' };
-const isLight = () => S.line === 'light', isHPL = () => LINES[S.line].mat === 'HPL';
+const PLAIN_STORE = (window.ARKAIN_LINKS || {}).plain || {};      // 플레인 스토어 상품 번호 (config.js, 비어 있으면 상담으로)
+const isLight = () => S.line === 'light', isPlain = () => S.line === 'plain', isRack = () => isLight() || isPlain(), isHPL = () => LINES[S.line].mat === 'HPL';
 const lightPre = (W, D) => LIGHT_PRE.filter(x => S.tier === 1 || x[0] !== '2020').sort((a, b) => (Math.abs(a[1] - W) + Math.abs(a[2] - D)) - (Math.abs(b[1] - W) + Math.abs(b[2] - D)))[0];
-const keyOf = (W, D) => isLight() ? `light${S.tier}_${lightPre(W, D)[0]}` : (S.line === 'mono' ? 'mono_' : 'pure_') + baseOf(W, D)[0];
-const stepList = () => isLight() ? [0, 1, 4] : [0, 1, 2, 3, 4];      // 라이트는 색 1가지 · 문 없음 → 색 · 안쪽 공간 단계를 건너뜀
-const lightName = () => `라이트 ${S.tier}단 ${S.W / 10}${S.D / 10}`;
+// 플레인 바탕 = 다리 폭이 같은(폭 55cm 미만 75 · 그 이상 95) 표준 크기 중 가장 가까운 것
+const plainPre = (W, D) => PRESETS0.filter(p => (p[1] < 550) === (W < 550)).sort((a, b) => (Math.abs(a[1] - W) + Math.abs(a[2] - D)) - (Math.abs(b[1] - W) + Math.abs(b[2] - D)))[0];
+const rackPre = (W, D) => isPlain() ? plainPre(W, D) : lightPre(W, D), rackStore = () => (isPlain() ? PLAIN_STORE : LIGHT_STORE)[S.tier];
+const plainStd = () => PRESETS0.some(p => p[1] === S.W && p[2] === S.D);
+// 바깥 크기 (mm): 플레인은 맞춤 크기만큼 늘린 값
+const rackExt = (m, W = S.W, D = S.D) => { if (!isPlain()) return m.ext; const p = plainPre(W, D); return [m.ext[0] + W - p[1], m.ext[1], m.ext[2] + D - p[2]]; };
+const keyOf = (W, D) => isRack() ? `${S.line}${S.tier}_${rackPre(W, D)[0]}` : (S.line === 'mono' ? 'mono_' : 'pure_') + baseOf(W, D)[0];
+const stepList = () => isRack() ? [0, 1, 4] : [0, 1, 2, 3, 4];      // 라이트는 색 1가지 · 문 없음 → 색 · 안쪽 공간 단계를 건너뜀
+const lightName = () => `${LINES[S.line].name} ${S.tier}단 ${isPlain() && !plainStd() ? `${S.W / 10}×${S.D / 10}` : codeOf()}`;
 // 라인 바꿀 때 크기를 그 라인에서 되는 값으로
 function fitLine() {
-  if (isLight()) { const p = lightPre(S.W, S.D); S.W = p[1]; S.D = p[2]; S.H = 750; S.shelf = '0'; S.tanks = []; S.plug = { left: false, right: false, hole: {} }; return; }
+  if (isRack()) { if (isPlain()) { S.W = clamp(S.W, 300, 1200); S.D = clamp(S.D, 300, 600); } else { const p = lightPre(S.W, S.D); S.W = p[1]; S.D = p[2]; } S.H = 750; S.shelf = '0'; S.tanks = []; S.plug = { left: false, right: false, hole: {} }; return; }
   S.W = Math.min(1200, Math.max(300, S.W)); S.D = Math.min(maxD(), Math.max(300, S.D));
 }
 const PRESETS0 = [['3030', 300, 300], ['4530', 450, 300], ['4545', 450, 450], ['6030', 600, 300], ['6045', 600, 450], ['9045', 900, 450], ['1245', 1200, 450]];
 const PRESETS_PURE = [...PRESETS0.slice(0, 6), ['9060', 900, 600], PRESETS0[6]];      // 퓨어만 초광폭 9060 (스튜디오 생성 도면 · 3D 조립 문제 0). 모노는 아직 없음
 const presets = () => S.line === 'pure' ? PRESETS_PURE : PRESETS0;
-const maxD = () => S.line === 'pure' ? 600 : 450;      // 세로(깊이) 최대: 퓨어 60 (초광폭) · 모노 45
+const maxD = () => S.line === 'pure' || S.line === 'plain' ? 600 : 450;      // 세로(깊이) 최대: 퓨어 60 (초광폭) · 모노 45
 // 안에 넣어 볼 것: [id, 이름, 종류, 가로, 깊이, 높이(cm), 호스 mm] — 여과기는 업체 규격을 묶은 대표값, 봄베는 국내 판매처 표기(밸브 포함)
 const KINDS = [['fs', '소형 여과기', 'filter', 19, 19, 37, '12/16'], ['fl', '대형 여과기', 'filter', 24, 24, 45, '16/22'], ['c34', 'CO2 봄베 2kg', 'co2', 15, 15, 42], ['c49', 'CO2 봄베 4.9L', 'co2', 14, 14, 53]];
 const itemOf = id => { const k = KINDS.find(x => x[0] === id); return { kind: k[0], name: k[1], type: k[2], w: k[3], d: k[4], h: k[5], hose: k[6] }; };
@@ -1030,8 +1040,10 @@ function renderOrder(P) {
   if (document.activeElement && /^od-(name|phone)$/.test(document.activeElement.id)) return;      // 적는 중에는 다시 그리지 않음
   const box = $('#order'), b = P && P.base, id = b && STORE_ID[`${S.line}|${S.fin}|${b.W}|${b.D}`];
   const head = '<div class="sec-h">🛒 네이버 스토어에서 바로 주문</div>';
-  if (isLight()) {      // 라이트: 스토어 상품 1개(단마다)에서 크기 옵션만 고르면 됨 — 구성 저장은 하지 않음
-    box.innerHTML = head + `<ol><li>아래 <b>「스토어에서 주문하기」</b> → <b>라이트 ${S.tier}단</b> 상품</li><li>옵션에서 <b>${S.W / 10}×${S.D / 10}</b> 크기 고르기<br><small>옵션에 없는 크기는 상담으로 알려 주세요.</small></li></ol><small>스토어의 현재 가격·할인이 우선합니다.</small>`;
+  if (isRack() && !rackStore()) { box.innerHTML = head + `<ol><li><a href="https://smartstore.naver.com/arkain" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline">네이버 스토어 열기</a> → <b>플레인 ${S.tier}단</b> 상품</li><li>옵션에서 <b>${S.W / 10}×${S.D / 10}</b> 크기 고르기<br><small>없는 크기 · 맞춤은 아래 상담 단추로 알려 주세요.</small></li></ol>`; return; }      // 플레인 상품 번호가 없으면 스토어 첫 화면으로
+  if (isPlain() && (!plainStd() || S.lh)) { box.innerHTML = head + '<div class="od-no">맞춤 크기는 상담 후 주문할 수 있어요. 아래 상담 버튼을 눌러 주세요.</div>'; return; }
+  if (isRack()) {      // 라이트: 스토어 상품 1개(단마다)에서 크기 옵션만 고르면 됨 — 구성 저장은 하지 않음
+    box.innerHTML = head + `<ol><li>아래 <b>「스토어에서 주문하기」</b> → <b>${LINES[S.line].name} ${S.tier}단</b> 상품</li><li>옵션에서 <b>${S.W / 10}×${S.D / 10}</b> 크기 고르기<br><small>옵션에 없는 크기는 상담으로 알려 주세요.</small></li></ol><small>스토어의 현재 가격·할인이 우선합니다.</small>`;
     return;
   }
   const shrink = P && Object.values(P.st).some(v => v < 0);
@@ -1109,7 +1121,8 @@ const CH_HOME = /^https:\/\/pf\.kakao\.com\/_[A-Za-z0-9]+\/chat\/?$/.test(LK.kak
 function readHash() {
   const [head, ...ext] = decodeURIComponent(location.hash.slice(1)).split('/'), p = head.split('-'); if (p.length < 5 || !LINES[p[0]]) return false;
   S.line = p[0];
-  if (S.line === 'light') { S.tier = p[3] === '2' ? 2 : 1; const q = lightPre(+p[1] || 300, +p[2] || 300); S.W = q[1]; S.D = q[2]; S.H = 750; }      // 라이트는 높이 자리에 단 수
+  if (S.line === 'plain') { S.tier = p[3] === '2' ? 2 : 1; S.W = clamp(+p[1] || 600, 300, 1200); S.D = clamp(+p[2] || 450, 300, 600); S.H = 750; }
+  else if (S.line === 'light') { S.tier = p[3] === '2' ? 2 : 1; const q = lightPre(+p[1] || 300, +p[2] || 300); S.W = q[1]; S.D = q[2]; S.H = 750; }      // 라이트는 높이 자리에 단 수
   else { S.W = clamp(+p[1], 300, 1200); S.D = clamp(+p[2], 300, 600); S.H = clamp(+p[3], 750, 900); }
   S.fin = LINES[S.line].fins.some(f => f.k === p[4]) ? p[4] : LINES[S.line].fins[0].k;
   if (p[5] in SHELF_N) S.shelf = p[5];
@@ -1129,7 +1142,7 @@ const multiBay = W => W > 750;      // 9045 · 1245 = 가운데 칸막이로 칸
 function fixShelf() { const m = multiBay(S.W); if (m && (S.shelf === '1' || S.shelf === '2')) S.shelf = S.shelf === '2' ? 'B' : 'L'; if (!m && /[LRB]/.test(S.shelf)) S.shelf = S.shelf === 'B' ? '2' : '1'; }
 const hashStr = () => {
   const plug = Object.keys(S.plug.hole).filter(n => S.plug.hole[n]).concat(['left', 'right'].filter(k => S.plug[k])), items = S.items.map(x => `${x.kind}:${x.w}x${x.d}x${x.h}`).join(',');
-  return encodeURIComponent([S.line, S.W, S.D, isLight() ? S.tier : S.H, S.fin, S.shelf].join('-') + (plug.length ? '/p=' + plug.join(',') : '')
+  return encodeURIComponent([S.line, S.W, S.D, isRack() ? S.tier : S.H, S.fin, isRack() ? '0' : S.shelf].join('-') + (plug.length ? '/p=' + plug.join(',') : '')
     + (S.tanks.length ? '/t=' + S.tanks.map(t => `${t.w}x${t.d}x${t.h}@${Math.round(t.x)}x${Math.round(t.z)}`).join(',') : '') + (items === 'fs:19x19x37' ? '' : '/i=' + items));
 };
 // 새로고침해도 단계·요청이 남게 (이 창에서만, 이름·전화번호는 남기지 않음)
@@ -1222,18 +1235,26 @@ function noiseTex() {      // HPL 표면의 아주 고운 결 (빛 반사가 살
   for (let i = 0; i < im.data.length; i += 4) { const v = 120 + Math.random() * 40; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
   g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 25, 1 / 25); return t;
 }
+function pineTex(faceCol, t) {      // 플레인 판 옆면 = HPL 얇은 선 + 라디에타파인 집성판 (겹 없음, 고운 결)
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'), fh = Math.max(6, Math.round(256 * 0.8 / t));
+  g.fillStyle = '#e9cf9f'; g.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 130; k++) { const y = Math.random() * 256; g.fillStyle = `rgba(${Math.random() < .7 ? '168,118,62' : '255,240,210'},${(.05 + Math.random() * .12).toFixed(3)})`; g.fillRect(0, y, 256, .6 + Math.random() * 2.4); }
+  g.fillStyle = faceCol; g.fillRect(0, 0, 256, fh); g.fillRect(0, 256 - fh, 256, fh); g.fillStyle = '#5a4630'; g.fillRect(0, fh, 256, 2); g.fillRect(0, 254 - fh, 256, 2);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; tx.repeat.set(1 / 240, 1 / t); tx.offset.set(0, -(1 - t) / t); return tx;
+}
 const matCache = {};
-function mats() {
+function mats(tk) {
   const photo = (kind, color) => PHOTO[kind] || grainTex(kind, color);
-  const L = LINES[S.line], f = L.fins.find(x => x.k === S.fin) || L.fins[0], key = S.line + f.k;
+  const L = LINES[S.line], f = L.fins.find(x => x.k === S.fin) || L.fins[0], pine = L.core === 'pine', key = S.line + f.k + (pine ? tk || L.t : '');
   if (matCache[key]) return matCache[key];
+  if (pine && tk && tk !== L.t) { const a = mats(), e = a[1].clone(); e.map = pineTex(f.c, tk); return (matCache[key] = [a[0], e]); }      // 표면 재질은 같이 쓰고 옆면만 두께에 맞춤
   const map = f.tex ? photo(f.tex, f.c) : null;
   const TONE = { walnut: [0.28, 0.42, 0.66], merbau: [0.72, 0.98, 1.1], rubber: [0.74, 0.76, 0.8] };      // 실제 제품 사진 색에 맞춘 보정값
   const tone = new THREE.Color(1, 1, 1); if (PHOTO[f.tex]) tone.setRGB(...TONE[f.tex]);
   if (L.mat === 'HPL') {      // 모노 · 라이트 = HPL 표면 + 자작합판 옆면
     const face = new THREE.MeshPhysicalMaterial({ color: map ? tone : f.c, map, roughness: 1, roughnessMap: noiseTex(), clearcoat: 0.12, clearcoatRoughness: 0.35, specularIntensity: 0.6 });
     if (map) { face.bumpMap = map; face.bumpScale = 0.35; }
-    const edge = new THREE.MeshStandardMaterial({ color: f.tex === 'walnut' ? new THREE.Color(0.32, 0.25, 0.2) : 0xffffff, map: plyTex(f.c, L.t), roughness: 0.8 });      // 월넛 엣지 = 스테인 (실제 제품)
+    const edge = new THREE.MeshStandardMaterial({ color: f.tex === 'walnut' ? new THREE.Color(0.32, 0.25, 0.2) : 0xffffff, map: pine ? pineTex(f.c, L.t) : plyTex(f.c, L.t), roughness: 0.8 });      // 월넛 엣지 = 스테인 (실제 제품)
     return (matCache[key] = [face, edge]);
   }
   const face = new THREE.MeshPhysicalMaterial({ color: tone, map, roughness: 0.68, clearcoat: 0.04, clearcoatRoughness: 0.6, specularIntensity: 0.5 });
@@ -1256,16 +1277,16 @@ function buildModel() {
     const plugged = p.r === '측판' && S.plug[atX() < 0 ? 'left' : 'right'], names = p.r === '뒷판' ? backHoleNames(m) : {};
     const useH = p.h.filter((h, i) => !(plugged && bigHole(h)) && !S.plug.hole[names[i]]);      // 막은 구멍만 뺌
     useH.forEach(h => sh.holes.push(new THREE.Path(h.map(q => new THREE.Vector2(q[0], q[1])))));
-    const BV = 0.9, opt = { depth: t - BV * 2, bevelEnabled: true, bevelThickness: BV, bevelSize: BV, bevelOffset: -BV, bevelSegments: 1, curveSegments: 6 };
+    const BV = 0.9, t1 = p.t || t, opt = { depth: t1 - BV * 2, bevelEnabled: true, bevelThickness: BV, bevelSize: BV, bevelOffset: -BV, bevelSegments: 1, curveSegments: 6 };
     let g; try { g = new THREE.ExtrudeGeometry(sh, opt); }
     catch (e) { sh.holes = []; g = new THREE.ExtrudeGeometry(sh, opt); }      // 구멍 모양이 이상하면 구멍 없이
     g.translate(0, 0, BV);
     for (const gr of g.groups) if (gr.materialIndex === 1) for (let i = gr.start; i < gr.start + gr.count; i++) g.attributes.uv.setY(i, g.attributes.uv.getY(i) - BV);      // 옆면 겹 무늬 위치 유지
     const R = p.R, mx = new THREE.Matrix4().set(R[0], R[1], R[2], p.T[0], R[3], R[4], R[5], p.T[1], R[6], R[7], R[8], p.T[2], 0, 0, 0, 1);
     g.applyMatrix4(mx); g.computeBoundingBox();
-    const mesh = new THREE.Mesh(g, M); mesh.castShadow = mesh.receiveShadow = true;
+    const mesh = new THREE.Mesh(g, p.t ? mats(p.t) : M); mesh.castShadow = mesh.receiveShadow = true;
     const holes0 = p.r === '뒷판' ? useH.map(h => new THREE.Box3().setFromPoints(h.map(q => new THREE.Vector3(q[0], q[1], 0).applyMatrix4(mx)))).filter(b => b.max.x - b.min.x > 25 && b.max.y - b.min.y > 25) : [];      // 호스가 지나갈 만한 큰 구멍만
-    parts.push({ mesh, role: p.r, orig: g.attributes.position.array.slice(), bb0: g.boundingBox.clone(), holes0 });
+    parts.push({ mesh, t: p.t, role: p.r, orig: g.attributes.position.array.slice(), bb0: g.boundingBox.clone(), holes0 });
     root.add(mesh);
   }
   curBase = { key, m, ext: m.ext };
@@ -1291,7 +1312,7 @@ function remapY(v, L0, L1) { const lo = 130, hi = 140; return v < lo ? v : v > L
 let geoBox = null;
 // 나뭇결 방향: 문·옆판·뒷판은 세로결, 상판·바닥판은 가로(폭 방향), 에이프런·가로 보강대는 가로 (실제 제품 기준)
 function grainUV(q) {
-  const g = q.mesh.geometry, p = g.attributes.position.array, uv = g.attributes.uv, flat = /에이프런|^보강대|사이부품/.test(q.role);
+  const g = q.mesh.geometry, p = g.attributes.position.array, uv = g.attributes.uv, flat = /에이프런|^보강대|사이부품|덮개/.test(q.role);
   const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), n = new THREE.Vector3();
   const off = q.role === '문' && q.bb0.min.x + q.bb0.max.x > 5 ? 337 : 0;      // 오른쪽 문은 결 위치를 달리해 두 짝으로 보이게
   const groups = g.groups.filter(x => x.materialIndex === 0 || S.line === 'pure');      // 모노의 옆면(자작합판 겹)은 그대로
@@ -1321,7 +1342,7 @@ new THREE.TextureLoader().load('../img/logo_clear.png', t => {
 });
 function placeLogo() {
   if (!geoBox) return;
-  const aprons = parts.filter(q => isLight() ? q.role === '라이트 앞 가로대' : /에이프런/.test(q.role)).map(BB).sort((a, b) => (b.max.y - a.max.y) || (b.max.z - a.max.z));
+  const aprons = parts.filter(q => isRack() ? q.role === '라이트 앞 가로대' || q.role === '플레인 앞 덮개' : /에이프런/.test(q.role)).map(BB).sort((a, b) => (b.max.y - a.max.y) || (b.max.z - a.max.z));
   logoG.visible = !!aprons.length; if (!aprons.length) return;
   const top = aprons.filter(a => a.max.y > aprons[0].max.y - 5).sort((a, b) => b.max.z - a.max.z)[0], band = top.max.y - top.min.y;
   if (logoG.parent !== root) root.add(logoG);
@@ -1329,7 +1350,7 @@ function placeLogo() {
 }
 // 라이트 안쪽 높이: 칸마다 '측판이 곧은 세로 기둥뿐이고 다른 부품이 걸치지 않는 높이' 를 찾아 그곳만 늘림 (측판 모양 · 뒷판 · 바닥판은 그대로)
 function lightCuts(lv) {
-  const side = parts.filter(q => /측판/.test(q.role)), other = parts.filter(q => !/측판/.test(q.role)), out = [];
+  const side = parts.filter(q => /측판|다리/.test(q.role)), other = parts.filter(q => !/측판|다리/.test(q.role)), out = [];
   const ok = y => { if (other.some(q => q.bb0.min.y < y - 1 && q.bb0.max.y > y + 1)) return false;
     for (const q of side) { const o = q.orig, sz = q.bb0.getSize(new THREE.Vector3()), h = sz.x < sz.z ? 2 : 0, gr = q.mesh.geometry.groups.find(g => g.materialIndex === 1); if (!gr) continue;
       for (let i = gr.start; i < gr.start + gr.count; i += 3) { const y0 = Math.min(o[i * 3 + 1], o[i * 3 + 4], o[i * 3 + 7]), y1 = Math.max(o[i * 3 + 1], o[i * 3 + 4], o[i * 3 + 7]);
@@ -1344,14 +1365,14 @@ function lightCuts(lv) {
 }
 function applySize(snap) {
   if (!curBase) return;
-  const b = isLight() ? [0, cur.W, cur.D] : baseOf(cur.W, cur.D), ext = curBase.ext, W0 = ext[0], H0 = ext[1], D0 = ext[2];      // 라이트는 늘리지 않음 (표준 크기 그대로)
-  const W1 = W0 + (cur.W - b[1]), D1 = D0 + (cur.D - b[2]), H1 = H0 + (isLight() ? (S.lh || 0) * Math.max(1, S.tier || 1) : cur.H - 750);
-  const lv = isLight() ? [...new Set(parts.filter(q => /바닥판/.test(q.role)).map(q => Math.round(q.bb0.max.y)))].sort((a, b) => a - b) : [];      // 라이트 높이 = 바닥판은 그대로, 칸마다 기둥을 늘려 안쪽 높이를 올림
-  const cuts = isLight() ? (curBase.cuts ??= lightCuts(lv)) : [], lup = v => (S.lh || 0) * cuts.filter(t => v > t).length;
-  const fx = v => remapC(v, W0, W1, 60), fz = v => remapC(v, D0, D1, 60), fy = isLight() ? (v => v + lup(v)) : (v => remapY(v, H0, H1));
+  const b = isPlain() ? plainPre(cur.W, cur.D) : isRack() ? [0, cur.W, cur.D] : baseOf(cur.W, cur.D), ext = curBase.ext, W0 = ext[0], H0 = ext[1], D0 = ext[2];      // 라이트는 늘리지 않음 (표준 크기 그대로)
+  const W1 = W0 + (cur.W - b[1]), D1 = D0 + (cur.D - b[2]), H1 = H0 + (isRack() ? (S.lh || 0) * Math.max(1, S.tier || 1) : cur.H - 750);
+  const lv = isRack() ? [...new Set(parts.filter(q => /바닥판|플레인 상판/.test(q.role)).map(q => Math.round(q.bb0.max.y)))].sort((a, b) => a - b) : [];      // 라이트 높이 = 바닥판은 그대로, 칸마다 기둥을 늘려 안쪽 높이를 올림
+  const cuts = isRack() ? (curBase.cuts ??= lightCuts(lv)) : [], lup = v => (S.lh || 0) * cuts.filter(t => v > t).length;
+  const fx = v => remapC(v, W0, W1, isPlain() ? 115 : 60), fz = v => remapC(v, D0, D1, 60), fy = isRack() ? (v => v + lup(v)) : (v => remapY(v, H0, H1));
   for (const q of parts) {
     const a = q.mesh.geometry.attributes.position, o = q.orig, bb = q.bb0, c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
-    const sx = sz.x < 70 ? fx(c.x) - c.x : null, sy = sz.y < 70 || (isLight() && !/측판/.test(q.role)) ? fy(c.y) - c.y : null, sz_ = sz.z < 70 ? fz(c.z) - c.z : null;
+    const sx = sz.x < 70 ? fx(c.x) - c.x : null, sy = sz.y < 70 || (isRack() && !/측판|다리/.test(q.role)) ? fy(c.y) - c.y : null, sz_ = sz.z < 70 ? fz(c.z) - c.z : null;
     for (let i = 0; i < o.length; i += 3) {
       a.array[i] = sx != null ? o[i] + sx : fx(o[i]);
       a.array[i + 1] = sy != null ? o[i + 1] + sy : fy(o[i + 1]);
@@ -1816,7 +1837,7 @@ function placePeople() {      // 왼쪽에 사이펀 작업 중인 사람, 오�
   buildSiphon();
   const k = S.stature * 10 / MAN_H; sitMan.scale.setScalar(k); sitMan.position.set(Math.max(geoBox.max.x, workTank().x + workTank().w / 2) + 720 * k, 0, (geoBox.min.z + geoBox.max.z) / 2);
 }
-function showPeople() { return S.people && !isLight() && !['inside', 'back', 'lside', 'rside'].includes(view) && S.step !== 3; }      // 판을 볼 때는 가리지 않게 사람을 숨김
+function showPeople() { return S.people && !isRack() && !['inside', 'back', 'lside', 'rside'].includes(view) && S.step !== 3; }      // 판을 볼 때는 가리지 않게 사람을 숨김
 
 // ---------- 내 키·어항에 맞는 높이인지 (일반 인체 비율: 팔꿈치 0.63 · 어깨 0.82 · 앉은 눈높이 0.69 × 키) ----------
 function ergoOf(stature, cabH, tankH) {
@@ -1844,7 +1865,7 @@ ergoEl.querySelector('.eg-add').onclick = () => {
   S.tanks = []; siphonKey = ''; addTank(w, d, h);
 };
 function drawErgo() {
-  const on = S.people && !isLight() && S.step !== 3 && !!geoBox; ergoEl.hidden = !on; if (!on) return;
+  const on = S.people && !isRack() && S.step !== 3 && !!geoBox; ergoEl.hidden = !on; if (!on) return;
   // PC: 메뉴와 분리해 그림 오른쪽 가장자리(메뉴 바로 옆)에 따로. 휴대폰(좁은 화면): 그림 아래 안내 칸
   const narrow = stage.clientWidth < 760;
   if (narrow) { if (ergoEl.nextElementSibling !== $('#bar')) $('#bar').parentElement.insertBefore(ergoEl, $('#bar')); }
@@ -1873,7 +1894,7 @@ function drawDims() {
   if (!S.dim) return;
   const b = geoBox, o = 60, th = Math.max(0, ...S.tanks.map(t => t.h)), M = new THREE.LineBasicMaterial({ color: 0x111111 });      // 수조가 있으면 위 치수선을 수조 위로
   const seg = (a, c, txt) => { dimGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, c]), M)); const s = document.createElement('span'); s.textContent = txt; labels.appendChild(s); dimPts.push([a.clone().add(c).multiplyScalar(0.5), s]); };
-  const gcm = v => (Math.round(v) / 10).toFixed(1).replace(/\.0$/, ''), E = curBase.ext, LW = isLight() ? gcm(E[0]) : S.W / 10, LH = isLight() ? gcm(E[1]) : S.H / 10, LD = isLight() ? gcm(E[2]) : S.D / 10;      // 라이트는 바깥 치수 (아래 막대 · 요약과 같은 값)
+  const gcm = v => (Math.round(v) / 10).toFixed(1).replace(/\.0$/, ''), E = isRack() ? rackExt(curBase) : curBase.ext, LW = isRack() ? gcm(E[0]) : S.W / 10, LH = isRack() ? gcm(E[1] + (S.lh || 0) * (S.tier || 1)) : S.H / 10, LD = isRack() ? gcm(E[2]) : S.D / 10;      // 라이트는 바깥 치수 (아래 막대 · 요약과 같은 값)
   seg(new THREE.Vector3(b.min.x, b.max.y + o + th, b.max.z), new THREE.Vector3(b.max.x, b.max.y + o + th, b.max.z), `가로 ${LW}cm`);
   seg(new THREE.Vector3(b.max.x + o, 0, b.max.z), new THREE.Vector3(b.max.x + o, b.max.y, b.max.z), `높이 ${LH}cm`);
   seg(new THREE.Vector3(b.max.x + o, b.max.y + o + th, b.min.z), new THREE.Vector3(b.max.x + o, b.max.y + o + th, b.max.z), `세로 ${LD}cm`);
@@ -1919,7 +1940,7 @@ function loop() {
   for (const k of ['W', 'D', 'H']) { const d = S[k] - cur[k]; if (Math.abs(d) > 0.5) { cur[k] += d * 0.25; moved = true; } else if (cur[k] !== S[k]) { cur[k] = S[k]; moved = true; } }
   const bk = S.line + keyOf(cur.W, cur.D);
   if (bk !== lastKey && Object.keys(MODELS).length) { lastKey = bk; buildModel(); moved = true; }
-  if (S.line + S.fin !== lastMat && parts.length) { lastMat = S.line + S.fin; const M = mats(); parts.forEach(q => q.mesh.material = M); shelfMeshes.forEach(m => m.material = M); }      // v0.3 색만 바꿔도 3D 에 반영
+  if (S.line + S.fin !== lastMat && parts.length) { lastMat = S.line + S.fin; const M = mats(); parts.forEach(q => q.mesh.material = q.t ? mats(q.t) : M); shelfMeshes.forEach(m => m.material = M); }      // v0.3 색만 바꿔도 3D 에 반영
   if (moved) { applySize(); fitDirty = true; refit = 1; }
   if (fitDirty && Math.abs(S.W - cur.W) < 1 && Math.abs(S.D - cur.D) < 1 && Math.abs(S.H - cur.H) < 1) { fitDirty = false; drawShelves(); showFit(); drawDims(); if (refit) { refit = 0; setView(view); } }
   const target = S.door ? 1 : 0; doorAng += (target - doorAng) * 0.12;
@@ -1952,7 +1973,7 @@ for (const [st, ids] of Object.entries(PAGE_AT)) {
   [...step.children].forEach(c => { if (starts.includes(c)) { pg = document.createElement('div'); pg.className = 'pg'; pages.push(pg); } pg.appendChild(c); });
   pages.forEach(x => step.appendChild(x));
 }
-const pagesOf = i => (EMBED || (i === 1 && isLight())) ? 1 :      /* v5.8: 맞춤 칸(embed)은 쪽 나누기 없음 — 휴대폰 마지막 칸 주문 단추가 '다음'(맨 위로)으로 바뀌던 것 고침 */ document.querySelectorAll(`.step[data-s="${i}"] > .pg`).length || 1;
+const pagesOf = i => (EMBED || (i === 1 && isRack())) ? 1 :      /* v5.8: 맞춤 칸(embed)은 쪽 나누기 없음 — 휴대폰 마지막 칸 주문 단추가 '다음'(맨 위로)으로 바뀌던 것 고침 */ document.querySelectorAll(`.step[data-s="${i}"] > .pg`).length || 1;
 let pageStep = 0; S.page = 0;
 function drawPage() {
   if (S.step !== pageStep) { pageStep = S.step; S.page = 0; }
@@ -1984,33 +2005,34 @@ function draw() {
   fixShelf();
   if (!stepList().includes(S.step)) S.step = S.step > 1 ? 4 : 1;
   document.body.dataset.line = S.line;
-  const L = LINES[S.line], P = PRICES ? priceOf() : null, m = curModel(), LT = isLight(), ext = m ? m.ext.map(v => (v / 10).toFixed(1).replace(/\.0$/, '')) : null;
+  const L = LINES[S.line], P = PRICES ? priceOf() : null, m = curModel(), LT = isRack(), LS = LT && !!rackStore() && (!isPlain() || plainStd() && !S.lh), ext = m ? rackExt(m).map(v => (v / 10).toFixed(1).replace(/\.0$/, '')) : null;
   const BEST_T = '<span class="best">BEST</span>';
   ORDER = P ? orderOf(P) : null;
   document.querySelectorAll('.step').forEach(s => s.classList.toggle('on', +s.dataset.s === S.step));
   $('.hero').hidden = S.step > 0;      // 첫 단계만 소개 글
   drawBar();
-  $('#stepno').textContent = `${stepList().indexOf(S.step) + 1} / ${stepList().length} · ${S.step === 4 && (ORDER || LT) ? '주문' : STEPS[S.step]}`;
-  $('#s4-h').textContent = ORDER || LT ? '이대로 주문하세요.' : '이대로 상담받으세요.';
-  $('#s4-l').innerHTML = LT ? '스토어 상품에서 <b>단과 크기만 고르면</b> 됩니다. 궁금한 점은 아래 상담 버튼으로.' : ORDER ? '이름·전화번호만 적으면 고르신 구성이 네이버 주문에 그대로 붙습니다. <b>궁금한 점은 아래 상담 버튼으로.</b>' : '버튼을 누르면 구성이 복사되고 상담 창이 열립니다. <b>붙여 넣기만 하세요.</b>';
+  $('#stepno').textContent = `${stepList().indexOf(S.step) + 1} / ${stepList().length} · ${S.step === 4 && (ORDER || LS) ? '주문' : STEPS[S.step]}`;
+  $('#s4-h').textContent = ORDER || LS ? '이대로 주문하세요.' : '이대로 상담받으세요.';
+  $('#s4-l').innerHTML = LS ? '스토어 상품에서 <b>단과 크기만 고르면</b> 됩니다. 궁금한 점은 아래 상담 버튼으로.' : ORDER ? '이름·전화번호만 적으면 고르신 구성이 네이버 주문에 그대로 붙습니다. <b>궁금한 점은 아래 상담 버튼으로.</b>' : '버튼을 누르면 구성이 복사되고 상담 창이 열립니다. <b>붙여 넣기만 하세요.</b>';
   const cheapest = k => { const l = (PRICES && PRICES.lines[k]) || {}; const all = Object.values(l).flat(); return all.length ? Math.min(...all.map(x => x.sale)) : 0; };
   opt($('#o-line'), Object.entries(LINES).map(([k, v]) => ({ k, n: `${v.name} · ${v.mat}${k === BEST.line ? BEST_T : ''}`, d: v.desc + (n0(statsOf(k, v.fins[0].k).orders30) ? `<i class="hint">최근 30일 ${n0(statsOf(k, v.fins[0].k).orders30)}건 넘게 주문됐어요</i>` : ''), dp: PRICES ? (cheapest(k) ? won(cheapest(k)) + '부터' : '스토어 가격') : '', on: k === S.line })), x => {
     S.line = x.k; if (!LINES[x.k].fins.some(f => f.k === S.fin)) S.fin = LINES[x.k].fins[0].k; fitLine(); });
   $('#quick').hidden = isBest();
   // 크기
   $('#s1-h').textContent = LT ? '올릴 수조 크기를 고르세요.' : '수조에 맞는 크기를 고르세요.';
-  $('#s1-l').innerHTML = LT ? '수조 <b>가로 × 깊이</b>에 맞춘 표준 크기입니다. 바닥판이 수조보다 가로 2cm · 깊이 1cm 넉넉합니다.' : '표준 크기는 바로 만들고, 다른 크기는 맞춤으로 만듭니다. <b>5cm 마다 15,000원</b>. 크기를 바꾸면 금액이 바로 바뀝니다.';
+  $('#s1-l').innerHTML = isPlain() ? '수조 <b>가로 × 깊이</b>로 고르세요. 안쪽 폭이 수조보다 5mm 넉넉해요. <b>막대를 움직이면 맞춤 크기</b>도 볼 수 있어요 (맞춤 가격은 상담 때 확정).' : LT ? '수조 <b>가로 × 깊이</b>에 맞춘 표준 크기입니다. 바닥판이 수조보다 가로 2cm · 깊이 1cm 넉넉합니다.' : '표준 크기는 바로 만들고, 다른 크기는 맞춤으로 만듭니다. <b>5cm 마다 15,000원</b>. 크기를 바꾸면 금액이 바로 바뀝니다.';
   $('#o-tier').hidden = !LT; $('#lhbox').hidden = !LT; $('#rlh').value = S.lh || 0; $('#llh').textContent = S.lh ? `+${S.lh / 10} cm (상담 때 확정)` : '기본';
-  $('#o-tier').innerHTML = [1, 2].map(n => `<button class="chip${S.tier === n ? ' on' : ''}" data-t="${n}">${n}단 <small>${n === 1 ? '수조 1개' : '수조 2개 (위·아래)'}</small></button>`).join('');
+  $('#o-tier').innerHTML = [1, 2].map(n => `<button class="chip${S.tier === n ? ' on' : ''}" data-t="${n}">${n}단 <small>${isPlain() ? (n === 1 ? '바닥판 1 · 상판 1' : '바닥판 2 · 상판 1') : n === 1 ? '수조 1개' : '수조 2개 (위·아래)'}</small></button>`).join('');
   $('#o-tier').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.tier = +b.dataset.t; fitLine(); draw(); });
-  if (LT) {
+  if (isLight()) {
     $('#o-pre').innerHTML = LIGHT_PRE.filter(p => S.tier === 1 || p[0] !== '2020').map(p => `<button class="chip${S.W === p[1] && S.D === p[2] ? ' on' : ''}" data-w="${p[1]}" data-d="${p[2]}">${p[1] / 10}×${p[2] / 10}</button>`).join('');
   } else
   $('#o-pre').innerHTML = presets().map(p => `<button class="chip${S.W === p[1] && S.D === p[2] ? ' on' : ''}" data-w="${p[1]}" data-d="${p[2]}">${p[1] / 10}×${p[2] / 10}${S.line === BEST.line && p[1] === BEST.W && p[2] === BEST.D ? BEST_T : ''}</button>`).join('');
   $('#o-pre').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.W = +b.dataset.w; S.D = +b.dataset.d; draw(); });
-  $('#rd').max = maxD(); if (!isLight() && S.D > maxD()) S.D = maxD();
+  $('#rd').max = maxD(); if (!isRack() && S.D > maxD()) S.D = maxD();
   for (const [k, id] of [['W', 'w'], ['D', 'd'], ['H', 'h']]) { $('#r' + id).value = S[k]; $('#l' + id).textContent = (S[k] / 10) + ' cm'; }
-  if (m && LT) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 높이 35cm 까지 올릴 수 있어요${S.tier === 2 ? ' (위 · 아래 칸 모두)' : ''}.<br><small>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) * (S.tier || 1) / 10).toFixed(1) : ext[1]}cm</small>`;
+  if (m && isPlain()) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 칸 안쪽 높이 <b>${+((m.clear[0] + (S.lh || 0)) / 10).toFixed(1)}cm</b>${S.tier === 2 ? ' (위 · 아래 칸 같음)' : ''}.<br><small>수조 위로 손이 들어갈 자리 18cm 를 비우면, 높이 ${Math.floor((m.clear[0] + (S.lh || 0) - 180) / 50) * 5}cm 수조까지 알맞아요.<br>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${+(+ext[1] + (S.lh || 0) * S.tier / 10).toFixed(1)}cm</small>`;
+  else if (m && LT) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 높이 35cm 까지 올릴 수 있어요${S.tier === 2 ? ' (위 · 아래 칸 모두)' : ''}.<br><small>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) * (S.tier || 1) / 10).toFixed(1) : ext[1]}cm</small>`;
   else if (m) { const st = structText(m); $('#i-struct').innerHTML = `이 폭은 <b>문 ${st.doors}개</b>${st.mids ? ` · <b>가운데 칸막이 ${st.mids}개</b>` : ''}로 만듭니다.`; }
   if (parts.length && !LT && !EMBED) $('#i-struct').insertAdjacentHTML('beforeend', `<br><b>${doorGapText()}</b>`);      // v5: 문 아래 높이는 '바닥 매트' 한 곳에서
   const ch = $('#cheap');
@@ -2040,7 +2062,7 @@ function draw() {
   $('#fin-lead').textContent = `${L.name} 라인의 색입니다. 고르면 ${nar ? '위' : '왼쪽'} 그림이 바로 바뀝니다.`;
   opt($('#o-fin'), L.fins.map(f => { const keep = S.fin; S.fin = f.k; const q = PRICES ? priceOf() : null; S.fin = keep;
     const c90 = n0(statsOf(S.line, f.k).color90); return { ...f, n: f.k + (S.line === BEST.line && f.k === BEST.fin ? BEST_T : ''), d: L.mat + (c90 ? `<i class="hint">최근 90일 ${c90}건 넘게 골랐어요</i>` : ''), on: f.k === S.fin, dp: q && P ? (q.sale === P.sale ? '' : (q.sale > P.sale ? '+' : '−') + won(Math.abs(q.sale - P.sale))) : '' }; }), x => { S.fin = x.k; });
-  $('#fin-info').innerHTML = S.line === 'mono' ? `<b>겉은 HPL, 속은 자작합판.</b> 판 옆면에 자작합판 겹이 보입니다.${pipTip} <button class="linkbtn" data-mat>소재 비교 →</button>`
+  $('#fin-info').innerHTML = isPlain() ? `<b>겉은 HPL, 속은 라디에타파인 집성판.</b> 앞뒤 양면에 HPL을 입혔어요.${pipTip} <button class="linkbtn" data-mat>소재 비교 →</button>` : isHPL() ? `<b>겉은 HPL, 속은 자작합판.</b> 판 옆면에 자작합판 겹이 보입니다.${pipTip} <button class="linkbtn" data-mat>소재 비교 →</button>`
     : `<b>원목 쪽을 이어 붙인 집성판.</b> 쪽마다 결과 색이 조금씩 다릅니다.${pipTip} <button class="linkbtn" data-mat>소재 비교 →</button>`;
   $('#fin-info [data-mat]').onclick = openMat;
   drawPip();
@@ -2060,7 +2082,7 @@ function draw() {
     const mk = n0(st.making); if (S.step === 4 && mk) $('#s4-l').insertAdjacentHTML('beforeend', `<span class="hint">지금 ${mk}건 넘게 제작 중이라, 받는 날짜는 상담 때 정확히 알려 드려요.</span>`); }
   const addList = P ? [['사이즈 조절', P.sizeD], ['선반', P.shelfD]].filter(x => x[1]) : [], addText = addList.map(([n, v]) => ` ${v > 0 ? '+' : '−'} ${n} ${won(Math.abs(v))}`).join('');
   $('#b-price').closest('.bar').classList.toggle('add', addList.length > 0);
-  $('#b-price').innerHTML = LT ? '<b class="store-p">스토어 가격</b><small>네이버 스토어에서 확인 · 옵션에서 크기 선택</small>' : !P ? '' : addList.length
+  $('#b-price').innerHTML = isPlain() ? (LS ? '<b class="store-p">스토어 가격</b><small>네이버 스토어에서 확인 · 옵션에서 크기 선택</small>' : '<b class="store-p">상담 때 안내</b><small>크기를 고르고 물어보시면 바로 알려 드려요</small>') : LT ? '<b class="store-p">스토어 가격</b><small>네이버 스토어에서 확인 · 옵션에서 크기 선택</small>' : !P ? '' : addList.length
     ? `<b>${won(P.sale)}</b><small>본품 <s>${won(P.base.price)}</s>${won(P.base.sale)} (${P.off}%)${addText}<br>${P.std ? '' : '맞춤 예상가 · '}배송비 ${won(P.ship)}</small>`
     : `<span class="off">${P.off}%</span><s>${won(P.price)}</s><b>${won(P.sale)}</b>`;      // 배송비는 요약 줄에 (12-10 '할인가 · 배송비' 글 뺌)
   const rows = [['라인', `${L.name} (${L.mat})`], ['크기', `가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm`], ['색', S.fin],
@@ -2068,7 +2090,7 @@ function draw() {
     ['본품 정가', P ? won(P.base.price) : ''], ['본품 할인가', P ? `${won(P.base.sale)} (${P.off}% 할인)` : '상담'],
     ...addList.map(([n, v]) => [`${n} (추가상품)`, `${v > 0 ? '+' : '−'}${won(Math.abs(v))}`]),
     ['합계', P ? `${won(P.sale)}${P.std ? '' : ' (예상가)'}` : '상담'], ['배송비', P ? won(P.ship) : '']];
-  if (LT) rows.splice(0, rows.length, ['라인', '라이트 (HPL)'], ['단', `${S.tier}단`], ['올릴 수조', `가로 ${S.W / 10} × 깊이 ${S.D / 10}cm · 높이 35cm 까지`], ['바깥 크기', ext ? `가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) * (S.tier || 1) / 10).toFixed(1) : ext[1]}cm` : ''], ['색', S.fin], ['가격', '네이버 스토어 가격 기준']);
+  if (LT) rows.splice(0, rows.length, ['라인', `${L.name} (HPL)`], ['단', `${S.tier}단`], ['올릴 수조', `가로 ${S.W / 10} × 깊이 ${S.D / 10}cm${isPlain() ? (plainStd() ? '' : ' (맞춤)') : ' · 높이 35cm 까지'}`], ['바깥 크기', ext ? `가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) * (S.tier || 1) / 10).toFixed(1) : ext[1]}cm` : ''], ['색', S.fin], ['가격', LS ? '네이버 스토어 가격 기준' : '상담 때 안내']);
   if (LT && S.lh) rows.splice(rows.findIndex(r => r[0] === '색'), 0, ['안쪽 높이', `칸마다 +${S.lh / 10}cm (상담 때 확정)`]);
   if (reqText()) rows.splice(LT ? rows.length : rows.findIndex(r => r[0] === '올릴 수조') + 1, 0, ['요청', escH(reqText())]);
   $('#sum').innerHTML = rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
@@ -2077,13 +2099,13 @@ function draw() {
   const links = [['kakao', '카카오톡 채널로 상담하기'], ['talk', '네이버 톡톡으로 상담하기']].filter(([k]) => LK[k]);
   $('#ctas').innerHTML = links.map(([k, t]) => `<button class="cta ${k}" data-k="${k}">${t}</button>`).join('') + `<button class="cta copy" data-k="">구성만 복사하기</button>`
     + (false && CH_HOME ? `<a class="ch-add" href="${CH_HOME}" target="_blank" rel="noopener">아카인 카카오톡 채널 가기</a><p class="small ch-note">채널 홈에서 「채널 추가」를 눌러 두면 다음에 카카오톡으로 바로 문의할 수 있어요. 여기서는 이름·전화번호를 적지 않습니다.</p>` : '')
-    + (links.length ? '' : '<p class="small">상담 연결 주소를 준비 중입니다. 구성을 복사해 아카인 채널로 보내 주세요.</p>');
+    + (links.length ? '' : '<p class="small">구성을 복사해 아카인 채널로 보내 주세요.</p>');
   $('#ctas').querySelectorAll('.cta').forEach(b => b.onclick = () => consult(b.dataset.k));
   $('#back').hidden = S.step === 0;
   const last = S.step === STEPS.length - 1;
-  $('#next').textContent = !last ? '다음' : LT ? '이대로 스토어에서 주문하기' : ORDER ? (orderBusy ? '구성 저장 중…' : '이대로 스토어에서 주문하기') : (links.length ? (LK.kakao ? '카카오톡으로 상담하기' : '톡톡으로 상담하기') : '구성 복사하기');
+  $('#next').textContent = !last ? '다음' : LS ? '이대로 스토어에서 주문하기' : ORDER ? (orderBusy ? '구성 저장 중…' : '이대로 스토어에서 주문하기') : (links.length ? (LK.kakao ? '카카오톡으로 상담하기' : '톡톡으로 상담하기') : '구성 복사하기');
   drawPage();
-  $('#next').classList.toggle('buy', last && (!!ORDER || LT) && $('#next').textContent !== '다음');
+  $('#next').classList.toggle('buy', last && (!!ORDER || LS) && $('#next').textContent !== '다음');
   history.replaceState(null, '', '#' + hashStr()); keepUi();
 }
 function shelfText() { const n = SHELF_N[S.shelf] || 0; if (!n) return '없음'; const w = { '1': '1개', '2': '2개 (한 칸에 위아래)', L: '좌측 칸 1개', R: '우측 칸 1개', B: '양쪽 칸 1개씩 (2개)' }[S.shelf]; return `${w} · +${won(n * SHELF_FEE)}`; }
@@ -2094,7 +2116,8 @@ function drawPip() {
   if (!show) return;
   const L = LINES[S.line], f = L.fins.find(x => x.k === S.fin) || L.fins[0], sw = c => `<i style="background:${c}"></i>`;
   $('#pip-t').textContent = isHPL() ? '판 옆면 확대 (실시간)' : '판 모서리 확대 (실시간)';
-  $('#pip-l').innerHTML = isHPL()
+  $('#pip-l').innerHTML = isPlain() ? `<div class="lg"><span>${sw(f.c)}HPL 표면 · ${f.k}</span><span>${sw('#e9cf9f')}라디에타파인 집성판</span></div><b>다리 약 24mm · 상판 · 바닥판 약 15mm</b> · 양면 HPL`
+    : isHPL()
     ? `<div class="lg"><span>${sw(f.c)}HPL 표면 · ${f.k}</span><span>${sw('#e8d3aa')}자작합판 겹</span></div><b>${L.name} 약 ${L.t}mm</b> · 겉 HPL + 속 자작합판 (결을 엇갈려 겹친 판)`
     : `<div class="lg"><span>${sw(f.c)}${f.k} 원목 쪽</span></div><b>퓨어 약 ${Math.round(L.t)}mm</b> · 같은 나무 쪽을 이어 붙인 집성판. 쪽마다 결과 색이 다릅니다.`;
 }
@@ -2104,7 +2127,7 @@ function renderPip() {
   const win = $('#pip-win'); if ($('#pip').hidden || !geoBox) return;
   const r = win.getBoundingClientRect(), c = renderer.domElement.getBoundingClientRect();
   const x = r.left - c.left, y = r.top - c.top, w = r.width, h = r.height; if (w < 10 || h < 10) return;
-  const top = parts.filter(q => q.role === '상판').map(BB)[0] || geoBox, k = 0.001;
+  const top = parts.filter(q => q.role === '상판' || q.role === '플레인 상판').map(BB)[0] || geoBox, k = 0.001;
   const corner = new THREE.Vector3(top.max.x, top.max.y, top.max.z).multiplyScalar(k);
   pipCam.aspect = w / h; pipCam.updateProjectionMatrix();
   pipCam.position.copy(corner).add(new THREE.Vector3(0.075, 0.03, 0.095)); pipCam.lookAt(corner.clone().add(new THREE.Vector3(-0.012, -0.012, -0.01)));
@@ -2122,8 +2145,8 @@ function openMat() {
 function closeMat() { $('#mat').hidden = true; document.body.style.overflow = ''; }
 function summaryText() {
   const L = LINES[S.line], P = PRICES ? priceOf() : null, req = $('#req').value.trim();
-  if (isLight()) { const e = curModel() ? curModel().ext.map(v => (v / 10).toFixed(1).replace(/\.0$/, '')) : ['?', '?', '?'];
-    return `[아카인 쇼룸 상담 요청]\n${lightName()} (HPL)\n올릴 수조: 가로 ${S.W / 10} × 깊이 ${S.D / 10}cm (높이 35cm 까지)\n바깥 크기: 가로 ${e[0]} × 깊이 ${e[2]} × 높이 ${e[1]}cm\n색: ${S.fin}\n가격: 네이버 스토어 가격 기준\n${reqText() ? `요청: ${reqText()}\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`; }
+  if (isRack()) { const e = curModel() ? rackExt(curModel()).map(v => (v / 10).toFixed(1).replace(/\.0$/, '')) : ['?', '?', '?'];
+    return `[아카인 쇼룸 상담 요청]\n${lightName()} (HPL)\n올릴 수조: 가로 ${S.W / 10} × 깊이 ${S.D / 10}cm${isPlain() ? (plainStd() ? '' : ' (맞춤)') : ' (높이 35cm 까지)'}\n바깥 크기: 가로 ${e[0]} × 깊이 ${e[2]} × 높이 ${+(+e[1] + (S.lh || 0) * S.tier / 10).toFixed(1)}cm${S.lh ? ` (칸마다 +${S.lh / 10}cm)` : ''}\n색: ${S.fin}\n가격: ${rackStore() ? '네이버 스토어 가격 기준' : '상담 때 안내'}\n${reqText() ? `요청: ${reqText()}\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`; }
   return `[아카인 쇼룸 상담 요청]\n${L.name} ${codeOf()} (${L.mat})\n크기: 가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm${P && !P.std ? ` (맞춤, ${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})` : ''}\n색: ${S.fin}\n선반: ${shelfText()}\n구멍 막기: ${plugText()}\n${P ? `가격: 합계 ${won(P.sale)} = 본품 할인가 ${won(P.base.sale)} (정가 ${won(P.base.price)}, ${P.off}% 할인)${P.sizeD ? ` ${P.sizeD > 0 ? '+' : '−'} 사이즈 조절 ${won(Math.abs(P.sizeD))}` : ''}${P.shelfD ? ` + 선반 ${won(P.shelfD)}` : ''}${P.std ? '' : ' · 맞춤 예상가'} · 배송비 ${won(P.ship)}\n` : ''}안에 넣을 것: ${itemsText()}\n${S.tanks.length ? `올릴 수조: ${S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ')} cm (위치는 구성 보기 그림)\n` : ''}${reqText() ? `요청: ${reqText()}\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`;
 }
 // ---------- 제작 확인서: 주문 전에 고객이 모양·치수·옵션을 한 장으로 확인 ----------
@@ -2199,7 +2222,7 @@ $('#back').onclick = () => {
 $('#next').onclick = () => {
   if (narrowNow() && S.page < pagesOf(S.step) - 1) { S.page++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (S.step < STEPS.length - 1) { const L0 = stepList(); S.step = L0[L0.indexOf(S.step) + 1]; stepDoor(); draw(); $('#aside').scrollTo({ top: 0 }); if (innerWidth <= 900) window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  if (isLight()) { window.open('https://smartstore.naver.com/arkain/products/' + LIGHT_STORE[S.tier], '_blank', 'noopener'); return; }
+  if (isRack() && rackStore() && (!isPlain() || plainStd() && !S.lh)) { window.open('https://smartstore.naver.com/arkain/products/' + rackStore(), '_blank', 'noopener'); return; }
   if (ORDER) { goOrder(); return; }
   const links = ['kakao', 'talk'].filter(k => LK[k]); consult(links[0] || '');
 };
@@ -2216,7 +2239,7 @@ function drawReal() {
   const box = $('#real'); box.hidden = !realOn; if (!realOn) return;
   const list = INTRO_PICS.filter(x => x.go && x.go[0] === S.line && x.go[1] === S.fin), x = list[realI % (list.length || 1)];
   box.innerHTML = x ? `<img src="../img/intro/${x.f}" alt="${x.n}" style="object-position:${x.o}"><div class="real-b"><span><b>${x.n}</b><small>실제 제품 사진 · 고른 크기와 다를 수 있어요</small></span>${list.length > 1 ? '<button type="button" class="real-n">다음 사진</button>' : ''}<button type="button" class="real-x">닫기</button></div>`
-    : `<div class="real-b"><span><b>${S.fin} 실물 사진은 준비 중입니다</b><small>상담 때 보내 드립니다</small></span><button type="button" class="real-x">닫기</button></div>`;
+    : `<div class="real-b"><span><b>${S.fin} 실물 사진은 상담 때 보내 드려요</b><small>카카오톡 · 톡톡으로 물어보세요</small></span><button type="button" class="real-x">닫기</button></div>`;
   box.querySelector('.real-x').onclick = () => { realOn = false; $('#t-real').setAttribute('aria-pressed', false); drawReal(); };
   const n = box.querySelector('.real-n'); if (n) n.onclick = () => { realI++; drawReal(); };
 }
@@ -2229,7 +2252,7 @@ $('#t-man').onclick = () => { S.people = !S.people; $('#t-man').setAttribute('ar
 document.querySelectorAll('#views button').forEach(b => b.onclick = () => setView(b.dataset.v));
 
 // ---------- v0.3 첫 화면: 실제 제품 사진 슬라이드 (무작위 순서 · 천천히 확대 · 겹쳐 바뀜) ----------
-// 사진 = 사용자 제공 (../img/intro). go = 쇼룸에서 바로 볼 구성 (없으면 아직 쇼룸에 없는 제품 → '출시 예정' 또는 상담)
+// 사진 = 사용자 제공 (../img/intro). go = 쇼룸에서 바로 볼 구성 (없으면 아직 쇼룸에 없는 제품 → 상담)
 const INTRO_PICS = [
   { f: '1.webp', n: '오리진2 월넛 HPL 5050', soon: true, o: '50% 45%' },
   { f: '2.webp', n: '모노 화이트 1245', go: ['mono', '화이트', 1200, 450], o: '60% 55%' },
@@ -2250,7 +2273,7 @@ function introShow(k) {
   box.querySelectorAll('img.on').forEach(x => { if (x !== img) x.classList.remove('on'); });
   img.classList.remove('on'); void img.offsetWidth; img.classList.add('on'); box.insertBefore(img, box.querySelector('.i-cap'));      // 맨 위로 → 겹쳐 바뀜
   if (!box.querySelector(`img[data-f="${nx.f}"]`)) { const pre = new Image(); pre.src = '../img/intro/' + nx.f; }      // 다음 사진 미리 받기
-  $('#i-cap').innerHTML = `<span><b>${P.n}${P.soon ? '<span class="soon">출시 예정</span>' : ''}</b><small>${P.go ? '쇼룸에서 크기 · 색 · 가격을 바로 볼 수 있어요' : P.ask ? '이 색은 상담으로 주문할 수 있어요' : '곧 쇼룸에서 만나요'}</small></span>${P.go ? '<button class="see" id="i-see">이 구성 보기 →</button>' : ''}`;
+  $('#i-cap').innerHTML = `<span><b>${P.n}${P.soon ? '<span class="soon">상담 가능</span>' : ''}</b><small>${P.go ? '쇼룸에서 크기 · 색 · 가격을 바로 볼 수 있어요' : P.ask ? '이 색은 상담으로 주문할 수 있어요' : '곧 쇼룸에서 만나요'}</small></span>${P.go ? '<button class="see" id="i-see">이 구성 보기 →</button>' : ''}`;
   $('#i-cap').style.animation = 'none'; void $('#i-cap').offsetWidth; $('#i-cap').style.animation = '';
   if (P.go) $('#i-see').onclick = () => { const [line, fin, W, D, tier] = P.go; Object.assign(S, { line, fin, W, D, H: 750, shelf: '0', step: 1, tier: tier || 1 }); fitLine(); endIntro(); };
   const n = INTRO.order.length, c = k % n;
@@ -2323,7 +2346,8 @@ $('#t-add').onclick = () => { const v = id => Math.round(parseFloat($(id).value)
 // ---------- 그림 누르기: 수조는 끌어 옮기고, 판은 이름 · 치수 팝업 ----------
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let drag = null, down = null, selMesh = null, selMat = null;
 function pick(e, objs) { const r = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, cam); return ray.intersectObjects(objs, false)[0]; }
-const ROLE = { '문': '문', '측판': '옆판', '중간 측판': '가운데 칸막이', '뒷판': '뒷판', '상판': '상판', '바닥판': '바닥판', '가로에이프런': '보강대 (가로 에이프런)', '상단에이프런': '위 보강대', '보조선반': '보조 선반', '툴거치대': '도구 거치대', '선반': '선반 (옵션)', '라이트 측판': '옆판', '라이트 바닥판': '바닥판 (수조 받침)', '라이트 앞 가로대': '앞 가로대', '라이트 뒤 에이프런': '뒤 보강대' };
+const ROLE = { '문': '문', '측판': '옆판', '중간 측판': '가운데 칸막이', '뒷판': '뒷판', '상판': '상판', '바닥판': '바닥판', '가로에이프런': '보강대 (가로 에이프런)', '상단에이프런': '위 보강대', '보조선반': '보조 선반', '툴거치대': '도구 거치대', '선반': '선반 (옵션)', '라이트 측판': '옆판', '라이트 바닥판': '바닥판 (수조 받침)', '라이트 앞 가로대': '앞 가로대', '라이트 뒤 에이프런': '뒤 보강대',
+  '플레인 다리': '다리', '플레인 상판': '상판', '플레인 바닥판': '바닥판 (수조 받침)', '플레인 앞 덮개': '앞 가로대', '플레인 뒤 덮개': '뒤 가로대', '플레인 가로에이프런': '보강대 (가로)', '플레인 세로에이프런': '옆 보강대', '플레인 중간에이프런': '가운데 보강대' };
 function hideTip() { $('#ptip').hidden = true; if (selMesh) { selMesh.material = selMat; selMesh = null; } }
 const pickItem = e => {      // 안쪽 공간 단계의 여과기·봄베
   if (!fitMesh || !fitMesh.visible || S.step !== 3) return null;
@@ -2509,7 +2533,7 @@ if (EMBED) {
   $('#next').onclick = e => { if (S.step < 4) lastSec().scrollIntoView({ behavior: 'smooth', block: 'start' }); else nextOrig(e); };
   const SKIP = ['라인', '구분', '본품 정가', '본품 할인가'];
   const draw0 = draw; draw = () => { draw0();
-    if (S.step < 4) { $('#next').textContent = isLight() ? '주문 · 상담으로' : '상담 · 주문으로'; $('#next').classList.remove('buy'); }
+    if (S.step < 4) { $('#next').textContent = isRack() && rackStore() ? '주문 · 상담으로' : '상담 · 주문으로'; $('#next').classList.remove('buy'); }
     const rows = [...$('#sum').children].map(d => [d.children[0]?.textContent, d.children[1]?.innerHTML]).filter(r => r[0] && !SKIP.includes(r[0]));
     quote.querySelector('.qrows').innerHTML = rows.map(([a, b]) => `<div class="qr${a === '합계' ? ' t' : ''}"><span>${a}</span><b>${b}</b></div>`).join('');
     drawMatUi(); drawMat();
@@ -2554,7 +2578,7 @@ if (EMBED) {
 buildTanks();
 cam.position.set(2, 1.4, 3); ctl.target.set(0, 0.35, 0);
 resize(); draw();
-Promise.all([fetch('../models_public.json?v=3').then(r => r.json()), fetch('../prices.json?v=5').then(r => r.json())]).then(([m, p]) => {
+Promise.all([fetch('../models_public.json?v=4').then(r => r.json()), fetch('../prices.json?v=5').then(r => r.json())]).then(([m, p]) => {
   MODELS = m; PRICES = p; $('#loading').remove(); lastKey = ''; loop(); draw();
   requestAnimationFrame(() => { setView('angle', true); if (LINKED) stepDoor(); });
 }).catch(e => { console.error(e); const l = $('#loading'); if (l) l.textContent = '불러오지 못했습니다. 새로고침해 주세요.'; });

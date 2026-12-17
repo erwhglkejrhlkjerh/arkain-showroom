@@ -101,6 +101,7 @@
       else { q = /[?&]l=(mono|pure|light)\b/.exec(location.search || ''); if (q) c = { line: q[1] }; }
     } catch (e) { c = null; }
     c = c && typeof c === 'object' ? c : {};
+    if (c.line === 'plain') c = {};      // v6.2: 상담 서버가 플레인을 배우기 전까지 제품 정보를 붙이지 않음
     return { line: c.line, fin: c.fin, w: c.w, d: c.d, h: c.h, tier: c.tier, page: page };
   }
   function fallbackTalk() { var k = window.ARKAIN_LINKS && window.ARKAIN_LINKS.talk; return { url: talkUrl(k) || TALK_URL, copy: '' }; }

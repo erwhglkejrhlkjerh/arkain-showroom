@@ -6,4 +6,5 @@ window.ARKAIN_LINKS = {
   kakao: 'https://pf.kakao.com/_qvjvn/chat',      // 채널 홈은 https://pf.kakao.com/_qvjvn — /chat 이면 바로 대화창
   talk: 'https://talk.naver.com/ct/w49ii45?frm=psf',
   store: '',
+  plain: { 1: '', 2: '' },      // 플레인 스토어 상품 번호 (1단 · 2단). 비어 있으면 쇼룸은 상담으로 안내
 };
