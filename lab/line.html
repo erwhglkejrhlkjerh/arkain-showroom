@@ -169,7 +169,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 const $ = s => document.querySelector(s);
 const MOBILE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 
-const QS = new URLSearchParams(location.search), SHOT = QS.has('shot') ? ({ mono: { d: 2.5, ty: 0.38 }, pure: { d: 2.5, ty: 0.38 }, light: { d: 3.4, ty: 0.68 }, plain: { d: 3.9, ty: 0.66 } })[QS.get('l') || 'mono'] : null;      // 제품 목록 카드용 사진 (?shot)
+const QS = new URLSearchParams(location.search), SHOT = QS.has('shot') ? ({ mono: { d: 2.5, ty: 0.38 }, pure: { d: 2.5, ty: 0.38 }, light: { d: 3.4, ty: 0.68 }, plain: { d: 4.6, ty: 0.76 } })[QS.get('l') || 'mono'] : null;      // 제품 목록 카드용 사진 (?shot)
 if (SHOT) document.documentElement.classList.add('shot'); let FIXP = QS.has('p') ? +QS.get('p') : null;      // 시험용: ?p=0.45 = 그 장면에 고정
 
 // ---------- 라인마다 다른 것 (글 · 재질 · 바탕 도면 · 스토어). 글은 실제 자료에 있는 사실만 ----------
@@ -452,7 +452,7 @@ const K0 = [      // ox: 제품을 옆으로 비킴 (글이 왼쪽에 있을 때
   { p: 1.00, az: 0, el: 7, d: 4.2, ty: 0.8, ox: 0, door: 0, W: 600 },
 ];
 const KX = { '0.12': 0, '0.20': 1, '0.31': 0 };      // 퓨어 분해 → 조립 구간
-const K = !RACK ? K0.map(k => ({ ...k, ex: KX[k.p.toFixed(2)] ?? 0, d: k.p >= 0.2 && k.p <= 0.31 ? k.d + 1.2 : k.d, ty: k.p >= 0.2 && k.p <= 0.31 ? k.ty + 0.1 : k.ty })) : RACK ? K0.map(k => ({ ...k, door: 0, d: k.d * 1.5, ty: k.ty + (k.p < 0.7 ? 0.3 : 0.1), W: k.W > 600 ? 600 : k.W === 600 && k.p <= 0.5 ? 300 : k.W })).map(k => LK !== 'plain' ? k : { ...k, d: k.d * (k.W > 300 && k.p < 0.9 ? 1.35 : 1.15), ty: k.ty + (k.p < 0.15 ? 0.24 : 0.06), W: k.p < 0.6 ? 300 : k.p < 0.9 ? 900 : 600 }) : K0;      // 라이트: 문 없음 · '1단, 그리고 2단' 부터 2단 · 30 → 60cm      // 라이트: 문 없음 · 30 → 60cm
+const K = !RACK ? K0.map(k => ({ ...k, ex: KX[k.p.toFixed(2)] ?? 0, d: k.p >= 0.2 && k.p <= 0.31 ? k.d + 1.2 : k.d, ty: k.p >= 0.2 && k.p <= 0.31 ? k.ty + 0.1 : k.ty })) : RACK ? K0.map(k => ({ ...k, door: 0, d: k.d * 1.5, ty: k.ty + (k.p < 0.7 ? 0.3 : 0.1), W: k.W > 600 ? 600 : k.W === 600 && k.p <= 0.5 ? 300 : k.W })).map(k => LK !== 'plain' ? k : { ...k, d: k.d * (k.p < 0.15 ? 1.42 : k.p >= 0.9 ? 1.32 : k.W > 300 ? 1.42 : 1.24), ty: k.ty + (k.p < 0.15 ? 0.4 : k.p >= 0.9 ? 0.16 : 0.1), W: k.p < 0.6 ? 300 : k.p < 0.9 ? 900 : 600 }) : K0;      // 라이트: 문 없음 · '1단, 그리고 2단' 부터 2단 · 30 → 60cm      // 라이트: 문 없음 · 30 → 60cm
 const ss = x => x * x * (3 - 2 * x), lerp = (a, b, t) => a + (b - a) * t;
 function at(p) { let i = 0; while (i < K.length - 2 && p > K[i + 1].p) i++; const a = K[i], b = K[i + 1], t = ss(Math.min(1, Math.max(0, (p - a.p) / (b.p - a.p)))); const o = {}; for (const k in a) o[k] = lerp(a[k], b[k], t); return o; }
 const story = $('#story'), caps = [...document.querySelectorAll('.cap')];
@@ -553,7 +553,7 @@ document.querySelectorAll('a[href="#fit"]').forEach(a => a.addEventListener('cli
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-fetch('../models_public.json?v=4').then(r => r.json()).then(m => { MODELS = m; resize(); setWidth(RACK ? 300 : 600); setFin(LN.fins[0][0]); requestAnimationFrame(frame); });
+fetch('../models_public.json?v=5').then(r => r.json()).then(m => { MODELS = m; resize(); setWidth(RACK ? 300 : 600); setFin(LN.fins[0][0]); requestAnimationFrame(frame); });
 // Blender 렌더용: 지금 장면의 제품(GLB) + 카메라 내보내기 (scratchpad 의 렌더 스크립트가 씀)
 async function exportFrame() {
   update(); scene.updateMatrixWorld(true);
