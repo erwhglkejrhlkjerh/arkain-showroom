@@ -908,8 +908,9 @@ const LIGHT_STORE = { 1: '12843621780', 2: '13685196354' };
 const PLAIN_STORE = (window.ARKAIN_LINKS || {}).plain || {};      // 플레인 스토어 상품 번호 (config.js, 비어 있으면 상담으로)
 const isLight = () => S.line === 'light', isPlain = () => S.line === 'plain', isRack = () => isLight() || isPlain(), isHPL = () => LINES[S.line].mat === 'HPL';
 const lightPre = (W, D) => LIGHT_PRE.filter(x => S.tier === 1 || x[0] !== '2020').sort((a, b) => (Math.abs(a[1] - W) + Math.abs(a[2] - D)) - (Math.abs(b[1] - W) + Math.abs(b[2] - D)))[0];
-// 플레인 바탕 = 다리 폭이 같은(폭 55cm 미만 75 · 그 이상 95) 표준 크기 중 가장 가까운 것
-const plainPre = (W, D) => PRESETS0.filter(p => (p[1] < 550) === (W < 550)).sort((a, b) => (Math.abs(a[1] - W) + Math.abs(a[2] - D)) - (Math.abs(b[1] - W) + Math.abs(b[2] - D)))[0];
+// 플레인 바탕 = 구조가 같은(폭 55cm 미만 다리 75 · 90cm 까지 다리 95 · 그 위는 보강대 100 + 가운데 2개, v6.5) 표준 크기 중 가장 가까운 것
+const plainGrp = W => W < 550 ? 0 : W <= 900 ? 1 : 2;
+const plainPre = (W, D) => PRESETS0.filter(p => plainGrp(p[1]) === plainGrp(W)).sort((a, b) => (Math.abs(a[1] - W) + Math.abs(a[2] - D)) - (Math.abs(b[1] - W) + Math.abs(b[2] - D)))[0];
 const rackPre = (W, D) => isPlain() ? plainPre(W, D) : lightPre(W, D), rackStore = () => (isPlain() ? PLAIN_STORE : LIGHT_STORE)[S.tier];
 const plainStd = () => PRESETS0.some(p => p[1] === S.W && p[2] === S.D);
 // 바깥 크기 (mm): 플레인은 맞춤 크기만큼 늘린 값
@@ -2031,7 +2032,7 @@ function draw() {
   $('#o-pre').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.W = +b.dataset.w; S.D = +b.dataset.d; draw(); });
   $('#rd').max = maxD(); if (!isRack() && S.D > maxD()) S.D = maxD();
   for (const [k, id] of [['W', 'w'], ['D', 'd'], ['H', 'h']]) { $('#r' + id).value = S[k]; $('#l' + id).textContent = (S[k] / 10) + ' cm'; }
-  if (m && isPlain()) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 칸 안쪽 높이 <b>${+((m.clear[0] + (S.lh || 0)) / 10).toFixed(1)}cm</b>${S.tier === 2 ? ' (위 · 아래 칸 같음)' : ''}.<br><small>수조 위로 손이 들어갈 자리 ${S.tier === 2 ? 15 : 18}cm 를 비우면, 높이 ${Math.floor((m.clear[0] + (S.lh || 0) - (S.tier === 2 ? 150 : 180)) / 50) * 5}cm 수조까지 알맞아요.<br>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${+(+ext[1] + (S.lh || 0) * S.tier / 10).toFixed(1)}cm</small>`;
+  if (m && isPlain()) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 칸 안쪽 높이 <b>${+((m.clear[0] + (S.lh || 0)) / 10).toFixed(1)}cm</b>${S.tier === 2 ? ' (위 · 아래 칸 같음)' : ''}.<br><small>수조 위로 손이 들어갈 자리 ${S.tier === 2 || S.W > 900 ? 15 : 18}cm 를 비우면, 높이 ${Math.floor((m.clear[0] + (S.lh || 0) - (S.tier === 2 || S.W > 900 ? 150 : 180)) / 50) * 5}cm 수조까지 알맞아요.<br>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${+(+ext[1] + (S.lh || 0) * S.tier / 10).toFixed(1)}cm</small>`;
   else if (m && LT) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 높이 35cm 까지 올릴 수 있어요${S.tier === 2 ? ' (위 · 아래 칸 모두)' : ''}.<br><small>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) * (S.tier || 1) / 10).toFixed(1) : ext[1]}cm</small>`;
   else if (m) { const st = structText(m); $('#i-struct').innerHTML = `이 폭은 <b>문 ${st.doors}개</b>${st.mids ? ` · <b>가운데 칸막이 ${st.mids}개</b>` : ''}로 만듭니다.`; }
   if (parts.length && !LT && !EMBED) $('#i-struct').insertAdjacentHTML('beforeend', `<br><b>${doorGapText()}</b>`);      // v5: 문 아래 높이는 '바닥 매트' 한 곳에서
@@ -2578,7 +2579,7 @@ if (EMBED) {
 buildTanks();
 cam.position.set(2, 1.4, 3); ctl.target.set(0, 0.35, 0);
 resize(); draw();
-Promise.all([fetch('../models_public.json?v=5').then(r => r.json()), fetch('../prices.json?v=5').then(r => r.json())]).then(([m, p]) => {
+Promise.all([fetch('../models_public.json?v=6').then(r => r.json()), fetch('../prices.json?v=5').then(r => r.json())]).then(([m, p]) => {
   MODELS = m; PRICES = p; $('#loading').remove(); lastKey = ''; loop(); draw();
   requestAnimationFrame(() => { setView('angle', true); if (LINKED) stepDoor(); });
 }).catch(e => { console.error(e); const l = $('#loading'); if (l) l.textContent = '불러오지 못했습니다. 새로고침해 주세요.'; });
