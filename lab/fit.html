@@ -1445,7 +1445,9 @@ function drawShelves() {
   const plan = { '0': [], '1': [[big, .5]], '2': [[big, 1 / 3], [big, 2 / 3]], L: [[B[0], .5]], R: [[last, .5]], B: [[B[0], .5], [last, .5]] }[S.shelf] || [];
   const info = [];
   for (const [b, fr] of plan) {
-    const x0 = b.x0 + 1, x1 = b.x1 - 1, z0 = b.z0 + 2, z1 = b.z1 - 25;
+    const x0 = b.x0 + 1, x1 = b.x1 - 1, z0 = b.z0 + 2;
+    const tool = b.obs.filter(o => o.r === '툴거치대' && o.b.max.x > x0 && o.b.min.x < x1);      // v6.6 문 안쪽 툴거치대 앞에서 멈춤 (스튜디오 v0.18.53: 긴 툴이 선반에 안 닿게)
+    const z1 = Math.min(b.z1 - 25, ...tool.map(o => o.b.min.z - 10));
     let y = b.y0 + b.hFront * fr - t / 2;
     for (const o of b.obs) if (o.b.max.x > x0 && o.b.min.x < x1 && o.b.max.z > z0 && o.b.min.z < z1 && o.b.max.y > y && o.b.min.y < y + t) y = o.b.max.y;      // 보조선반 등과 겹치면 그 위에 얹음
     const sh = new THREE.Shape([new THREE.Vector2(x0, -z1), new THREE.Vector2(x1, -z1), new THREE.Vector2(x1, -z0), new THREE.Vector2(x0, -z0)]);
