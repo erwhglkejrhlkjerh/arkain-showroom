@@ -104,6 +104,24 @@
   .doc .sg img { height: 70px; border-bottom: 1px solid #111; }
   .doc .small { font-size: 12px; color: #555; }
   .row2 { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+  /* 잠금 (v6.8): 4자리 비밀번호 */
+  #lock { position: fixed; inset: 0; z-index: 90; background: var(--bg2); display: grid; place-items: center; }
+  #lock[hidden] { display: none; }
+  #lock .in { width: min(360px, 92vw); text-align: center; }
+  #lock img { height: 26px; margin-bottom: 18px; }
+  #lock h2 { font-size: 24px; margin: 0 0 6px; } #lock p { color: var(--sub); margin: 0 0 22px; font-size: 15px; }
+  .dots { display: flex; gap: 16px; justify-content: center; margin-bottom: 26px; }
+  .dots i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--esp); }
+  .dots i.on { background: var(--esp); }
+  .dots.bad { animation: shake .35s; } @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .pad button { height: 68px; border-radius: 18px; border: 0; background: #fff; font: inherit; font-size: 26px; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .pad button:active { background: #ebe7e1; } .pad button.k { font-size: 16px; color: var(--sub); background: none; }
+  #lock .msg { min-height: 22px; margin-top: 14px; color: #b4532a; font-size: 15px; }
+  .qr { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .qr canvas, .qr img { width: 150px; height: 150px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+  .kmsg { min-height: 300px; font-size: 16px; line-height: 1.6; }
+  .ok-t { color: #2f6b3a; font-weight: 700; }
   @media (max-width: 900px) {
     .top .ttl { display: none; } .steps button { padding: 0 12px; font-size: 15px; } .steps button span { display: none; }
     .grid2 { grid-template-columns: 1fr; }
@@ -126,6 +144,7 @@
   <nav class="steps" id="steps" aria-label="상담 단계">
     <button data-s="1"><i>1</i><span>상담 내역</span></button><button data-s="2"><i>2</i><span>고객 정보</span></button><button data-s="3"><i>3</i><span>안내 · 동의</span></button><button data-s="4"><i>4</i><span>확인서</span></button>
   </nav>
+  <button class="saved" id="lock-now" title="화면 잠그기" aria-label="화면 잠그기">🔒</button>
   <button class="saved" id="open-saved">🗂<span> 저장된 상담 <b id="n-saved">0</b></span></button>
 </div>
 
@@ -217,6 +236,23 @@
     <h2 class="h">확인서가 준비됐어요.</h2>
     <p class="lead">인쇄하거나 PDF로 저장해 고객님께 드려요. 저장하면 이 태블릿의 「저장된 상담」에 남아요.</p>
     <div class="row2"><button class="btn2" id="print">🖨 인쇄 · PDF</button><button class="btn2" id="copy">📋 내용 복사 (카톡 전달용)</button><button class="btn2" id="new">＋ 새 상담</button></div>
+    <div class="card noprint" id="kakao-card">
+      <h3>카카오톡 안내 보내기 <small id="k-state"></small></h3>
+      <div class="qr"><div id="k-qr"></div><div style="flex:1;min-width:240px">
+        <b style="font-size:18px">① 고객님이 아카인 채널을 추가해요</b>
+        <p class="lead" style="margin:6px 0 8px;font-size:15.5px">휴대폰 카메라로 QR 을 찍으면 아카인 카카오 채널이 열려요. 「채널 추가」를 누르면 끝.</p>
+        <label class="chk"><input type="checkbox" id="k-added"> <span>고객님이 채널을 추가했어요</span></label>
+      </div></div>
+      <b style="font-size:18px;display:block;margin:14px 0 8px">② 보낼 안내 메시지 <small style="color:var(--sub);font-weight:500">고쳐도 돼요</small></b>
+      <textarea class="kmsg" id="k-msg"></textarea>
+      <div class="row2" style="margin:10px 0 0"><button class="btn2" id="k-send">카카오톡으로 보내기</button><button class="btn2 sm" id="k-copy">📋 복사만</button><button class="btn2 sm" id="k-reset">↺ 처음 문구로</button></div>
+      <div class="note" id="k-note"></div>
+    </div>
+    <div class="card noprint">
+      <h3>도면 만들기로 보내기 <small>퍼니처 스튜디오 「복수 도면」에 붙여 넣기</small></h3>
+      <p class="lead" style="margin:0 0 10px;font-size:15.5px">가구 구성만 담긴 주문 코드를 복사해요 (고객 이름 · 연락처 · 주소는 넣지 않아요).</p>
+      <button class="btn2" id="to-studio">🧾 주문 코드 복사</button>
+    </div>
     <div class="doc" id="doc"></div>
   </section>
 </main>
@@ -234,13 +270,21 @@
 </div>
 
 <div id="drawer" hidden><div class="in">
-  <div style="display:flex;align-items:center;gap:10px"><h2 class="h" style="font-size:24px;margin:0">저장된 상담</h2><span style="flex:1"></span><button class="btn2 sm" id="csv">표로 받기 (CSV)</button><button class="mini" id="drawer-x">✕</button></div>
+  <div style="display:flex;align-items:center;gap:10px"><h2 class="h" style="font-size:24px;margin:0">저장된 상담</h2><span style="flex:1"></span><button class="btn2 sm" id="multi">🧾 고른 주문 코드</button><button class="btn2 sm" id="csv">CSV</button><button class="mini" id="drawer-x">✕</button></div>
   <p class="lead" style="font-size:15px;margin:8px 0 6px">이 태블릿(브라우저)에만 있어요. 인터넷 사용 기록을 지우면 같이 지워져요. 주문 · A/S가 끝난 상담은 지워 주세요.</p>
   <div id="saved-list"></div>
+  <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:14px"><button class="btn2 sm" id="pin-change">🔑 비밀번호 바꾸기</button> <small style="color:var(--sub)">이 태블릿에만 저장돼요</small></div>
 </div></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <div class="toast" id="toast"></div>
+<div id="lock"><div class="in">
+  <img src="../img/logo_clear.png" alt="ARKAIN"><h2 id="lock-h">영업 상담</h2><p id="lock-p">비밀번호 4자리를 눌러 주세요.</p>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div>
+  <div class="msg" id="lock-msg"></div>
+</div></div>
 
-<script src="../config.js?v=10"></script>
+<script src="../config.js?v=11"></script>
 <script>
 // ============ 설정 · 안내 문구 (대표 확인 뒤 바꿀 곳) ============
 // 입금 계좌는 공개 저장소에 적지 않음 — config.js 의 ARKAIN_SALES.bank 에 넣으면 확인서에 나옴, 비우면 「담당자가 안내」
@@ -322,7 +366,8 @@ $('#pick-ok').onclick = () => {
   let r = null; try { r = $('#pick-f').contentWindow.ARKAIN_PICK && $('#pick-f').contentWindow.ARKAIN_PICK(); } catch (e) { }
   if (!r) return toast('아직 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.');
   const lines = String(r.text || '').split('\n').filter(s => s && !/^\[|^구성 보기/.test(s)).slice(1);
-  C.items.push({ name: `${r.name} ${r.fin}`.trim(), spec: lines.filter(s => !/^가격/.test(s)).join(' · '), qty: 1, price: r.price || '', ship: r.ship || 0, std: r.std, url: r.url });
+  C.items.push({ name: `${r.name} ${r.fin}`.trim(), spec: lines.filter(s => !/^가격/.test(s)).join(' · '), qty: 1, price: r.price || '', ship: r.ship || 0, std: r.std, url: r.url,
+    cfg: { line: r.line, W: r.W, D: r.D, H: r.H, tier: r.tier, fin: r.fin, shelf: r.shelf, lh: r.lh } });
   if (r.ship && !C.ship) C.ship = r.ship;
   keep(); closePick(); drawItems(); toast(`${r.name} 을(를) 담았어요${r.price ? '' : ' — 금액은 직접 넣어 주세요'}`);
 };
@@ -412,7 +457,7 @@ function save(quiet) {
 const drawSavedN = () => { $('#n-saved').textContent = loadAll().length; };
 function drawSaved() {
   const all = loadAll();
-  $('#saved-list').innerHTML = all.length ? all.map(x => { const d = new Date(x.savedAt || x.at); return `<div class="sv"><div><b>${esc(x.cust.name || '(이름 없음)')} · ${won(x.items.reduce((a, y) => a + num(y.price) * (+y.qty || 1), 0) + num(x.ship) - num(x.disc))}</b><small>${d.getMonth() + 1}/${d.getDate()} · ${esc(x.items.map(y => y.name).join(', ') || '가구 없음')}</small></div><button class="btn2 sm" data-open="${x.id}">열기</button><button class="mini" data-rm="${x.id}" aria-label="지우기">🗑</button></div>`; }).join('')
+  $('#saved-list').innerHTML = all.length ? all.map(x => { const d = new Date(x.savedAt || x.at); return `<div class="sv"><div><label class="chk" style="padding:0 0 4px"><input type="checkbox" data-pick="${x.id}"> <span><b>${esc(x.cust.name || '(이름 없음)')} · ${won(x.items.reduce((a, y) => a + num(y.price) * (+y.qty || 1), 0) + num(x.ship) - num(x.disc))}</b></b></span></label><small>${d.getMonth() + 1}/${d.getDate()} · ${esc(x.items.map(y => y.name).join(', ') || '가구 없음')}${x.kakao && x.kakao.at ? ' · 카톡 안내 ✓' : ''}</small></div><button class="btn2 sm" data-open="${x.id}">열기</button><button class="mini" data-rm="${x.id}" aria-label="지우기">🗑</button></div>`; }).join('')
     : '<div class="empty">저장된 상담이 없어요.</div>';
   $$('[data-open]').forEach(b => b.onclick = () => { const x = loadAll().find(y => y.id === b.dataset.open); if (!x) return; C = x; keep(); $('#drawer').hidden = true; go(1); });
   $$('[data-rm]').forEach(b => b.onclick = () => { if (!confirm('이 상담을 지울까요? 되돌릴 수 없어요.')) return; saveAll(loadAll().filter(y => y.id !== b.dataset.rm)); drawSaved(); drawSavedN(); });
@@ -426,6 +471,113 @@ $('#csv').onclick = () => {
   const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = `아카인_상담_${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
+
+// ============ v6.8 카카오톡 안내 (보내기 연결은 나중에 — 지금은 미리보기 · 복사) ============
+// 보내기 연결: config.js ARKAIN_SALES.kakaoSend = async ({ phone, name, text }) => ({ ok: true }) 또는 비즈메시지 중계 서버 주소(문자열, POST JSON)
+const chHome = () => String((window.ARKAIN_LINKS || {}).kakao || 'https://pf.kakao.com/_qvjvn').replace(/\/chat\/?$/, '');
+const fmtDate = v => { if (!v) return ''; const d = new Date(v + 'T12:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+function kakaoText() {
+  const c = C.cust, t = total(), nm = c.name ? `${c.name} 고객님` : '고객님', p = plus14();
+  const items = C.items.map(x => `· ${x.name}${(+x.qty || 1) > 1 ? ` × ${x.qty}` : ''}`).join('\n');
+  const recv = { '택배': '택배(대신택배)로 보내 드려요. 택배는 옮겨 싣는 과정에서 파손될 수 있어, 받으신 날 꼭 확인해 주세요.', '직접 수령': '제작이 끝나면 받으러 오실 날을 연락드려요.', '화물': '화물로 보내 드려요. 운임은 지역 · 크기에 따라 따로 안내드려요.' }[c.recv] || '받으실 방법은 확정 때 다시 안내드려요.';
+  return `[아카인 ARKAIN] ${nm}, 주문해 주셔서 진심으로 감사합니다.
+
+고객님 공간에 오래 머물 가구를 한 점씩 정성껏 만들어 보내 드릴게요.
+
+■ 주문 내용 (${C.id})
+${items}
+최종 금액: ${won(t.all)}${c.pay === '입금' ? '\n※ 입금을 확인한 뒤 제작을 시작해요.' : ''}
+
+■ 제작 기간
+주문을 확정한 날부터 보통 주말을 빼고 14일 이내에 보내 드려요 (대략 ${p.getMonth() + 1}월 ${p.getDate()}일 무렵).${c.date ? `\n희망하신 날짜(${fmtDate(c.date)})에 최대한 맞출게요.` : ''}
+주문이 많으면 조금 늦어질 수 있고, 늦어지면 미리 연락드려요.
+제작 과정은 이 채널로 알려 드려요.
+
+■ 취소 · 환불 안내
+· 주문 제작 가구라 제작을 시작한 뒤에는 취소가 어려워요.
+· 제품에 이상이 없으면 단순 변심으로 교환 · 환불하기 어려워요.
+· 받으신 제품에 문제가 있으면 바로 연락 주세요. 확인 후 수리 · 교환을 도와드려요.
+
+■ 배송 안내
+${recv}
+· 포장은 상자 없이 스크래치 랩 → 모서리 보호대 → 에어캡 세 겹이에요. 교환 · 수리 때 필요하니 포장재는 며칠 보관해 주세요.
+· 파손이 보이면 사진 4장(포장 겉모습 · 파손 부위 가까이 · 제품 전체 · 운송장)을 찍어 이 채널로 보내 주세요.
+· 배송 일정 · 재배송 · 부재는 택배사와 직접 조율해 주세요.
+
+■ 궁금한 점
+이 채널로 편하게 메시지 남겨 주세요.
+평일 10:00~17:00 (점심 12:30~13:30) · 토 · 일 · 공휴일 쉼 · 메시지는 24시간 받아요.
+
+다시 한번 아카인을 선택해 주셔서 감사합니다.`;
+}
+function drawKakao() {
+  C.kakao = C.kakao || {};
+  const q = $('#k-qr'); if (!q.firstChild && window.qrcode) { try { const g = qrcode(0, 'M'); g.addData(chHome()); g.make(); q.innerHTML = g.createImgTag(5, 8); } catch (e) { q.innerHTML = ''; } }
+  if (!q.firstChild) q.innerHTML = `<a class="link" href="${chHome()}" target="_blank" rel="noopener">채널 열기</a>`;
+  $('#k-added').checked = !!C.kakao.added;
+  if (!C.kakao.text) C.kakao.text = kakaoText();
+  $('#k-msg').value = C.kakao.text;
+  const linked = !!CFG.kakaoSend;
+  $('#k-state').innerHTML = C.kakao.at ? `<span class="ok-t">✓ ${esc(C.kakao.how)} ${esc(C.kakao.at)}</span>` : '';
+  $('#k-note').innerHTML = linked ? '「카카오톡으로 보내기」를 누르면 고객님 카톡으로 바로 가요. 채널을 추가한 고객님만 받을 수 있어요.'
+    : '<b>카카오톡 보내기는 아직 연결 전이에요.</b> 지금은 누르면 메시지가 복사돼요 — 카카오톡 채널 관리자센터의 고객님 채팅에 붙여 넣으세요. 연결은 config.js 의 ARKAIN_SALES.kakaoSend 에 넣으면 돼요.';
+}
+$('#k-added').onchange = e => { C.kakao.added = e.target.checked; keep(); };
+$('#k-msg').oninput = e => { C.kakao.text = e.target.value; keep(); };
+$('#k-reset').onclick = () => { C.kakao.text = kakaoText(); $('#k-msg').value = C.kakao.text; keep(); };
+const copyT = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { } a.remove(); return ok; } };
+const stamp = how => { const d = new Date(); C.kakao.at = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; C.kakao.how = how; save(true); drawKakao(); };
+$('#k-copy').onclick = async () => { toast(await copyT($('#k-msg').value) ? '복사했어요' : '복사하지 못했어요'); };
+$('#k-send').onclick = async () => {
+  if (!C.kakao.added && !confirm('고객님이 아직 채널을 추가하지 않았어요. 그래도 보낼까요?')) return;
+  const body = { phone: C.cust.phone, name: C.cust.name, text: $('#k-msg').value, id: C.id };
+  if (CFG.kakaoSend) {
+    try {
+      const r = typeof CFG.kakaoSend === 'function' ? await CFG.kakaoSend(body) : await (await fetch(CFG.kakaoSend, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+      if (r && r.ok !== false) { stamp('카톡 보냄'); return toast('카카오톡으로 보냈어요'); }
+      return toast('보내지 못했어요: ' + ((r && r.error) || '알 수 없음'));
+    } catch (e) { return toast('보내지 못했어요 — 인터넷 연결을 확인해 주세요'); }
+  }
+  const ok = await copyT(body.text); stamp('복사함');
+  toast(ok ? '연결 전이라 메시지를 복사했어요 — 채널 채팅에 붙여 넣으세요' : '복사하지 못했어요');
+};
+// ============ v6.8 주문 코드 → 퍼니처 스튜디오 「복수 도면」 (개인정보 없음) ============
+const orderCode = list => 'ARKAIN-ORDER1 ' + btoa(unescape(encodeURIComponent(JSON.stringify(list.map(x => ({ id: x.id, date: x.cust.date || '', items: x.items.map(y => ({ n: y.name, q: +y.qty || 1, c: y.cfg || null })) }))))));
+$('#to-studio').onclick = async () => { toast(await copyT(orderCode([C])) ? '주문 코드를 복사했어요 — 스튜디오 「복수 도면 › 📋 상담 붙여넣기」에' : '복사하지 못했어요'); };
+$('#multi').onclick = async () => { const ids = $$('[data-pick]:checked').map(x => x.dataset.pick), all = loadAll().filter(x => ids.includes(x.id));
+  if (!all.length) return toast('묶을 상담을 골라 주세요'); toast(await copyT(orderCode(all)) ? `상담 ${all.length}건 주문 코드를 복사했어요` : '복사하지 못했어요'); };
+
+// ============ v6.8 잠금 (4자리 · 처음 0000) — 화면 잠금일 뿐, 고객 정보는 원래 이 태블릿 밖으로 안 나감 ============
+const PKEY = 'arkain.sales.pin.v1', IDLE = 10 * 60 * 1000;
+const hashPin = async p => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('arkain-sales:' + p)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); };
+let pin = '', pinMode = 'unlock', pinNew = '', fails = 0, waitUntil = 0, idleT = null;
+function lock() { $('#lock').hidden = false; pinMode = 'unlock'; pin = ''; dots(); $('#lock-h').textContent = '영업 상담'; $('#lock-p').textContent = '비밀번호 4자리를 눌러 주세요.'; $('#lock-msg').textContent = ''; try { sessionStorage.removeItem('arkain.sales.open'); } catch (e) { } }
+const unlock = () => { $('#lock').hidden = true; try { sessionStorage.setItem('arkain.sales.open', '1'); } catch (e) { } idle(); };
+const dots = () => $$('#dots i').forEach((d, i) => d.classList.toggle('on', i < pin.length));
+const idle = () => { clearTimeout(idleT); idleT = setTimeout(() => { if ($('#lock').hidden) { lock(); } }, IDLE); };
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if ($('#lock').hidden) idle(); }, { passive: true }));
+$('#pad').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'x', '0', '<'].map(k => `<button data-k="${k}" class="${/[x<]/.test(k) ? 'k' : ''}">${k === 'x' ? '취소' : k === '<' ? '⌫' : k}</button>`).join('');
+async function press(k) {
+  if (Date.now() < waitUntil) { $('#lock-msg').textContent = `잠시 뒤 다시 눌러 주세요 (${Math.ceil((waitUntil - Date.now()) / 1000)}초)`; return; }
+  if (k === '<') { pin = pin.slice(0, -1); return dots(); }
+  if (k === 'x') { pin = ''; dots(); if (pinMode !== 'unlock') lock(); return; }
+  if (pin.length >= 4) return; pin += k; dots(); if (pin.length < 4) return;
+  const h = await hashPin(pin), saved = localStorage.getItem(PKEY) || await hashPin('0000');
+  if (pinMode === 'unlock' || pinMode === 'old') {
+    if (h === saved) { fails = 0; if (pinMode === 'unlock') { unlock(); } else { pinMode = 'new'; $('#lock-p').textContent = '새 비밀번호 4자리를 눌러 주세요.'; $('#lock-msg').textContent = ''; } }
+    else { fails++; $('#dots').classList.remove('bad'); void $('#dots').offsetWidth; $('#dots').classList.add('bad'); $('#lock-msg').textContent = '비밀번호가 달라요';
+      if (fails >= 5) { waitUntil = Date.now() + 30000; fails = 0; $('#lock-msg').textContent = '5번 틀려서 30초 기다려요'; } }
+  } else if (pinMode === 'new') { pinNew = h; pinMode = 'again'; $('#lock-p').textContent = '한 번 더 눌러 주세요.'; }
+  else if (pinMode === 'again') {
+    if (h === pinNew) { localStorage.setItem(PKEY, h); unlock(); toast('비밀번호를 바꿨어요'); } else { pinMode = 'new'; $('#lock-p').textContent = '두 번이 달라요. 새 비밀번호 4자리를 다시 눌러 주세요.'; }
+  }
+  setTimeout(() => { pin = ''; dots(); }, 180);
+}
+$('#pad').onclick = e => { const b = e.target.closest('[data-k]'); if (b) press(b.dataset.k); };
+addEventListener('keydown', e => { if ($('#lock').hidden) return; if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('<'); });
+$('#lock-now').onclick = lock;
+$('#pin-change').onclick = () => { $('#drawer').hidden = true; lock(); pinMode = 'old'; $('#lock-h').textContent = '비밀번호 바꾸기'; $('#lock-p').textContent = '지금 비밀번호 4자리를 눌러 주세요.'; };
+try { if (sessionStorage.getItem('arkain.sales.open') === '1') unlock(); else lock(); } catch (e) { lock(); }
 
 // ============ 단계 이동 ============
 function need(s) {      // 그 단계로 가기 전에 빠진 것
@@ -444,7 +596,7 @@ function go(s) {
   step = s; $$('.pane').forEach(p => p.hidden = p.id !== 'p' + s);
   $$('#steps button').forEach(b => { b.classList.toggle('on', +b.dataset.s === s); b.classList.toggle('done', +b.dataset.s < s); });
   if (s === 1) { drawItems(); drawMemos(); } if (s === 2) drawCust(); if (s === 3) { drawAgree(); requestAnimationFrame(sizeSig); }
-  if (s === 4) { $('#doc').innerHTML = docHtml(); save(true); toast('확인서를 만들고 이 태블릿에 저장했어요'); }
+  if (s === 4) { $('#doc').innerHTML = docHtml(); save(true); toast('확인서를 만들고 이 태블릿에 저장했어요'); drawKakao(); }
   foot(); window.scrollTo({ top: 0 });
 }
 function foot() {
