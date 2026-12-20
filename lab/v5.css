@@ -30,7 +30,7 @@ footer { font-size: 12px; color: var(--sub); text-align: center; padding: 30px; 
 
 @media (max-width: 760px) {
   :root { --nav: 56px; }
-  .nav { gap: 14px; } .nav a.t { display: none; } .nav .ttl { font-size: 18px; }
+  .nav { gap: 14px; } .nav a.t { display: none; } .nav a.t.sale { display: inline; } .nav .ttl { font-size: 18px; }
   section.blk { padding: 84px 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .reveal { transition: none; opacity: 1; transform: none; } }
