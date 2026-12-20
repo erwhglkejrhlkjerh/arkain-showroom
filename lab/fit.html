@@ -708,7 +708,7 @@
     html.consult body.typing #stage { position: relative; }      /* 글자 넣을 때는 그림을 놓아 줌 (자판이 가림) */
   }
 </style>
-<script src="../config.js?v=9"></script>
+<script src="../config.js?v=10"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>
@@ -2578,6 +2578,10 @@ if (EMBED) {
     paint();
   }
 }
+// v6.7 영업 화면(lab/sales.html)이 지금 구성을 상담 목록에 담아 감 — 같은 사이트 안에서만 (고객 정보는 다루지 않음)
+window.ARKAIN_PICK = () => { const P = PRICES && !isRack() ? priceOf() : null;
+  return { line: S.line, name: isRack() ? lightName() : `${LINES[S.line].name} ${codeOf()}`, mat: LINES[S.line].mat, fin: S.fin, W: S.W, D: S.D, H: S.H, tier: S.tier,
+    price: P ? P.sale : null, ship: P ? P.ship : null, std: P ? !!P.std : null, text: summaryText(), url: shareUrl() }; };
 buildTanks();
 cam.position.set(2, 1.4, 3); ctl.target.set(0, 0.35, 0);
 resize(); draw();
