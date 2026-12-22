@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="v5.css">
 <style>
-  /* 영업 상담 (v6.7 ~ v7.0): 매장 · 현장에서 태블릿으로 고객과 같이 보며 상담 → 고객 정보 → 안내 · 동의 → 확인서.
+  /* 영업 상담 (v6.7 ~ v7.1): 매장 · 현장에서 태블릿으로 고객과 같이 보며 상담 → 고객 정보 → 안내 · 동의 → 확인서.
      고객 정보는 이 기기(브라우저)에만 저장 — 서버 · 저장소로 보내지 않음 */
   html, body { height: 100%; }
   body { font-size: 17px; background: var(--bg2); -webkit-tap-highlight-color: transparent; }
@@ -22,8 +22,8 @@
   .steps button.on { background: var(--esp); color: #fff; }
   .steps button.done:not(.on) i::before { content: '✓ '; }
   .top .saved { height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: none; box-shadow: inset 0 0 0 1.5px var(--line); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-  main { max-width: 1240px; margin: 0 auto; padding: 24px max(20px, env(safe-area-inset-left)) 116px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px; align-items: start; }
-  main.fin { grid-template-columns: minmax(0, 1fr); } main.fin #rc { display: none; }
+  main { max-width: none; margin: 0; padding: 24px max(20px, env(safe-area-inset-left)) 116px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
+  main.fin { max-width: 1240px; margin: 0 auto; grid-template-columns: minmax(0, 1fr); } main.fin #rc { display: none; }
   /* 왼쪽 주문 내역 (v7.0) — 간이 영수증 모양, 1 ~ 3 단계 동안 늘 보임 */
   #rc { position: sticky; top: 88px; }
   .rc-bar { display: none; }
@@ -36,8 +36,9 @@
   .ri { padding: 14px 0; border-bottom: 1px dashed #cfc8bd; } .ri:last-child { border-bottom: 0; }
   .ri .t { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-weight: 800; font-size: 18px; line-height: 1.35; }
   .ri .t em { font-style: normal; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rc-d { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; padding: 8px 12px; border-radius: 8px; background: #f7f1ea; font-size: 14.5px; } .rc-d s, .ri .q s { color: var(--sub); } .rc-d b { color: var(--wal); }
   .ri .q { font-size: 14px; color: var(--sub); text-align: right; font-variant-numeric: tabular-nums; }
-  dl.sp { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 5px 8px; margin: 10px 0 0; font-size: 14px; line-height: 1.45; }
+  dl.sp { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 5px 6px; margin: 10px 0 0; font-size: 14px; letter-spacing: -0.02em; line-height: 1.45; }
   dl.sp dt { color: var(--sub); } dl.sp dd { margin: 0; font-weight: 600; } dl.sp dd.w { grid-column: 1 / -1; font-weight: 500; } dl.sp dd.no { font-weight: 500; color: var(--sub); }
   .rc-t { border-top: 1px dashed #cfc8bd; padding-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 15px; font-variant-numeric: tabular-nums; }
   .rc-t span:nth-child(odd) { color: var(--sub); } .rc-t span:nth-child(even) { text-align: right; }
@@ -86,12 +87,24 @@
   .memos { display: flex; flex-direction: column; } .memo { display: grid; grid-template-columns: 64px 1fr 40px; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); font-size: 16.5px; line-height: 1.5; }
   .memo time { color: var(--sub); font-size: 14px; font-variant-numeric: tabular-nums; padding-top: 2px; }
   .addmemo { display: flex; gap: 8px; margin-top: 8px; align-items: center; } .addmemo .btn2 { height: 54px; }
+  .pct { display: flex; gap: 6px; } .pct .chip { min-height: 54px; padding: 0 14px; border-radius: 12px; font-size: 16px; white-space: nowrap; }
+  #t-pct { font-weight: 600; } #std .chip:not(.on) { background: #fff; }
+  .money { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(300px, 1.7fr) minmax(130px, 1fr); gap: 14px 18px; align-items: end; }
+  .was { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; margin-top: 14px; padding: 12px 16px; min-height: 66px; border-radius: 14px; background: #f7f1ea; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .was span { color: var(--sub); } .was s, .was b { margin-left: 6px; } .was b { color: var(--ink); font-size: 18px; } .was .df0 b { color: var(--wal); } .was .btn2 { margin-left: auto; background: #fff; }
+  /* 기본 모델 */
+  #std { position: fixed; inset: 0; z-index: 40; background: var(--bg2); display: flex; flex-direction: column; } #std[hidden] { display: none; }
+  #std .bar { display: flex; align-items: center; gap: 12px; height: 64px; flex: none; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  #std .bd { flex: 1; overflow: auto; padding: 18px 20px 30px; } #std .gr { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 14px; margin-top: 16px; }
+  .mdl { border: 0; border-radius: 16px; background: #fff; padding: 10px 14px 14px; font: inherit; color: var(--ink); text-align: left; cursor: pointer; } .mdl:active { background: #faf7f2; } .mdl img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .mdl b { display: block; font-size: 18px; margin-top: 4px; } .mdl small { display: block; font-size: 14px; color: var(--sub); margin: 2px 0 6px; } .mdl em { font-style: normal; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; } .mdl em.no { font-size: 14px; font-weight: 500; color: var(--sub); }
   /* 동의 · 안내 */
   table.pv { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.5; }
   table.pv th, table.pv td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
   table.pv th { background: #f8f6f2; width: 150px; font-weight: 700; }
   .notices .chk { border-top: 1px solid var(--line); padding: 16px 4px; gap: 14px; } .notices .chk:first-child { border-top: 0; }
-  .notices .chk b { display: block; font-size: 18px; margin-bottom: 3px; } .notices .chk span { color: #4b4b50; } .notices .chk span b { color: var(--ink); }
+  .notices.one .chk { padding: 10px 4px; gap: 12px; font-size: 15px; align-items: center; } .notices.one .chk input { width: 22px; height: 22px; margin: 0; }
+  .notices:not(.one) .chk b { display: block; font-size: 18px; margin-bottom: 3px; } .notices .chk span { color: #4b4b50; } .notices .chk span b { color: var(--ink); }
   .sig { position: relative; border-radius: 14px; border: 1.5px dashed #cfc8bd; background: #fff; height: 180px; touch-action: none; }
   .sig canvas { width: 100%; height: 100%; display: block; border-radius: 14px; }
   .sig .ph { position: absolute; inset: 0; display: grid; place-items: center; color: #bdb5aa; font-size: 18px; pointer-events: none; }
@@ -106,7 +119,7 @@
   #drawer[hidden] { display: none; }
   #drawer .in { width: min(520px, 100%); height: 100%; background: #fff; padding: 20px; overflow: auto; }
   .sv { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
-  .sv b { display: block; } .sv small { color: var(--sub); }
+  .sv .chk { padding: 0; align-items: center; } .sv b { display: block; font-size: 18px; } .sv .ph1 { display: block; font-size: 16px; font-variant-numeric: tabular-nums; } .sv small { display: block; color: var(--sub); font-size: 14px; }
   .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--esp); color: #fff; padding: 14px 22px; border-radius: 999px; font-size: 16px; z-index: 60; opacity: 0; transition: opacity .25s; pointer-events: none; }
   .toast.on { opacity: 1; }
   /* 확인서 단계: 왼쪽 확인서 · 오른쪽 전달 (v7.0) */
@@ -130,6 +143,7 @@
   .dt .a { text-align: right; } .dt .a span { display: block; font-size: 13px; color: var(--d2); } .dt .a b { font-size: 32px; letter-spacing: -0.03em; line-height: 1.15; color: var(--d1); }
   .d2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; } .d2 dl { margin-top: 12px; }
   .dn { columns: 2; column-gap: 36px; padding-top: 14px; font-size: 12px; line-height: 1.55; color: #574d45; } .dn > div { break-inside: avoid; margin-bottom: 12px; } .dn b { display: block; font-size: 13px; color: var(--d1); } .dn b i { font-style: normal; color: var(--wal); margin-right: 5px; }
+  .dn.one { columns: 1; padding-top: 10px; font-size: 12.5px; } .dn.one > div { margin-bottom: 4px; } .dn.one b { display: inline; font-size: inherit; } .dn.one i { font-style: normal; color: var(--wal); margin-right: 7px; }
   .doc .small { font-size: 11.5px; line-height: 1.55; color: var(--d2); margin: 10px 0 0; } .doc .small b { color: var(--d1); }
   .dm { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 3px 12px; padding-top: 12px; font-size: 13px; } .dm time { color: var(--d2); font-variant-numeric: tabular-nums; }
   .doc .sg { display: flex; justify-content: space-between; align-items: flex-end; gap: 36px; }
@@ -156,7 +170,10 @@
   .kmsg { min-height: 300px; font-size: 16px; line-height: 1.6; }
   .ok-t { color: #2f6b3a; font-weight: 700; }
   @media (max-width: 1140px) { .fin4 { grid-template-columns: minmax(0, 1fr); } }
-  @media (min-width: 961px) { .foot .sum { display: none; } main { grid-template-columns: clamp(292px, 26vw, 320px) minmax(0, 1fr); } }
+  @media (min-width: 961px) { .foot .sum { display: none; } main { grid-template-columns: clamp(304px, 26vw, 320px) minmax(0, 1fr); } }
+  @media (min-width: 961px) and (max-width: 1180px) { .it { grid-template-columns: 76px minmax(0, 1fr) 132px 108px 40px; gap: 6px 10px; } .it .no { width: 76px; height: 60px; } .rc-p { padding-left: 18px; padding-right: 18px; } }
+  /* 낮은 화면(노트북 반쪽 창): 영수증을 촘촘하게 */
+  @media (min-width: 961px) and (max-height: 720px) { #rc { top: 76px; } main { padding-top: 12px; } .rc-p { max-height: calc(100vh - 76px - 88px); padding-top: 14px; padding-bottom: 18px; } .rc-h { padding-bottom: 8px; } .ri { padding: 9px 0; } dl.sp { gap: 2px 6px; margin-top: 6px; } .rc-t { gap: 1px 12px; padding-top: 8px; } .rc-t .big { margin-top: 3px; } .rc-d { margin-top: 3px; padding: 5px 12px; } }
   /* 세로 태블릿 · 휴대폰: 영수증은 위에 접힌 한 줄, 누르면 펼침 */
   @media (max-width: 960px) {
     .top { gap: 10px; } .top .ttl { display: none; } .steps button { padding: 0 13px; font-size: 15px; } .steps button.done:not(.on) i::before { content: ''; }
@@ -165,7 +182,10 @@
     .rc-bar span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rc-bar i { font-style: normal; font-weight: 600; font-size: 15px; color: var(--wal); }
     .rc-p { display: none; max-height: none; margin-top: 8px; } #rc.open .rc-p { display: flex; }
   }
+  @media (max-width: 1180px) { .money { grid-template-columns: 1fr 1fr; } .money .wide { grid-column: 1 / -1; grid-row: 2; } }
   @media (max-width: 760px) {
+    .pct { flex-wrap: wrap; } .pct input { flex: 1 1 100%; } .pct .chip { flex: 1; } .was .btn2 { margin-left: 0; } #std .bar { flex-wrap: wrap; height: auto; padding: 10px 12px; } #std .bar .steps { order: 3; margin: 0 !important; } #std .gr { grid-template-columns: 1fr 1fr; gap: 10px; }
+    #std .bd { padding: 14px 12px 24px; } .mdl { padding: 8px 10px 12px; }
     .top .ttl { display: none; } .steps button { padding: 0 12px; font-size: 15px; } .steps button span { display: none; }
     .grid2 { grid-template-columns: 1fr; }
     .it { grid-template-columns: 72px minmax(0, 1fr) 44px; } .it .no { width: 72px; height: 56px; } .it [data-del] { grid-column: 3; grid-row: 1; } .it .qty { grid-column: 1 / 3; } .it .pr, .it .lk, .it .sx { grid-column: 1 / -1; }
@@ -180,6 +200,7 @@
     .top, .foot, .noprint, #rc, #lock, .toast, .pane:not(#p4), #p4 > h2, #p4 > p { display: none !important; }
     main, .fin4 { display: block; padding: 0; max-width: none; } .doc { padding: 0; box-shadow: none; font-size: 13px; }
     .doc h1 { margin: 16px 0 2px; font-size: 32px; } .doc .hi { margin-bottom: 14px; font-size: 14px; } .doc h4 { margin-top: 13px; padding-bottom: 5px; } .doc dl { line-height: 1.42; font-size: 12.5px; } .di { padding: 11px 0; } .dt { margin-top: 13px; padding: 11px 22px; } .dn > div { margin-bottom: 8px; } .d2 dl { margin-top: 9px; } .dn { padding-top: 9px; font-size: 10.8px; line-height: 1.45; } .dm { padding-top: 8px; } .doc .small { font-size: 10.5px; margin-top: 8px; } .doc .sg .s div { height: 60px; } .doc .sg img { max-height: 58px; } .doc .sg p.y { margin-top: 9px; } .doc .df { margin-top: 13px; padding-top: 9px; }
+    .dn.one { font-size: 11.5px; } .dn.one > div { margin-bottom: 3px; }
     .di, .dt, .dn > div, .kp, .d2, .doc .sg, .dm > * { break-inside: avoid; } .doc h4 { break-after: avoid; }
   }
 </style>
@@ -205,7 +226,7 @@
       <h3>담은 가구 <small id="n-items"></small></h3>
       <div class="items" id="items"></div>
       <div class="row2" style="margin:14px 0 0">
-        <button class="btn2" id="add-3d">＋ 3D로 골라 담기</button><button class="btn2" id="add-hand">＋ 직접 적기</button>
+        <button class="btn2" id="add-std">＋ 기본 모델</button><button class="btn2" id="add-3d">＋ 3D로 골라 담기</button><button class="btn2" id="add-hand">＋ 직접 적기</button>
       </div>
     </div>
     <div class="card">
@@ -215,7 +236,12 @@
     </div>
     <div class="card">
       <h3>배송비 · 할인</h3>
-      <div class="grid2"><label class="f"><span>배송비 (원)</span><input id="t-ship" inputmode="numeric" placeholder="0"></label><label class="f"><span>할인 (원)</span><input id="t-disc" inputmode="numeric" placeholder="0"></label></div>
+      <div class="money">
+        <label class="f"><span>배송비 (원)</span><input id="t-ship" inputmode="numeric" placeholder="0"></label>
+        <div class="f wide"><label class="f" for="t-pct" style="margin-bottom:6px"><span>할인 (%) · 가구 값에서</span></label><div class="pct"><input id="t-pct" inputmode="decimal" placeholder="0"><button class="chip" data-pct="3">3%</button><button class="chip" data-pct="5">5%</button><button class="chip" data-pct="10">10%</button></div></div>
+        <label class="f"><span>할인 (원)</span><input id="t-disc" inputmode="numeric" placeholder="0"></label>
+      </div>
+      <div class="was" id="was" aria-live="polite"></div>
       <div class="note">맞춤 크기는 <b>상담 예상가</b>예요. 제작 가능 여부와 금액은 확정 때 다시 확인해요.</div>
     </div>
   </section>
@@ -316,6 +342,13 @@
   <button class="btn2" id="back">이전</button><button class="btn" id="next">다음</button>
 </div>
 
+<div id="std" hidden role="dialog" aria-label="기본 모델">
+  <div class="bar"><b style="font-size:18px">기본 모델</b>
+    <div class="steps" id="std-line" style="margin:0 auto"><button data-l="mono">모노</button><button data-l="pure">퓨어</button><button data-l="light">라이트</button><button data-l="plain">플레인</button></div>
+    <button class="btn2 sm" id="std-x" style="margin-left:auto">닫기</button></div>
+  <div class="bd"><div class="chips" id="std-opt"></div><div class="gr" id="std-list"></div></div>
+</div>
+
 <div id="pick" hidden>
   <div class="bar"><b style="font-size:18px">3D로 골라 담기</b>
     <div class="steps" id="pick-line" style="margin:0 0 0 auto"><button data-l="mono">모노</button><button data-l="pure">퓨어</button><button data-l="light">라이트</button><button data-l="plain">플레인</button></div>
@@ -343,8 +376,17 @@
 // ============ 설정 · 안내 문구 (대표 확인 뒤 바꿀 곳) ============
 // 입금 계좌는 공개 저장소에 적지 않음 — config.js 의 ARKAIN_SALES.bank 에 넣으면 확인서에 나옴, 비우면 「담당자가 안내」
 const CFG = Object.assign({ bank: '', pickup: '', freight: '' }, window.ARKAIN_SALES || {});
-// v7.0: 14가지 → 핵심 6가지 (대표). [이름, 제목, 내용]
+// v7.1: 핵심 6가지를 한 줄씩 (대표). [이름, 제목(안 씀), 한 줄]
 const NOTICES = [
+  ['w1', '', '<b>주문 제작 가구</b>라 주문을 확정하면 바로 제작을 시작해요.'],
+  ['w2', '', '<b>제작을 시작하면 취소할 수 없고</b>, 단순 변심 교환 · 환불은 어려워요.'],
+  ['w3', '', '<b>주말 빼고 보통 14일 이내</b> 발송, 주문이 많으면 늦어질 수 있어요.'],
+  ['w4', '', '<b>택배는 파손 위험</b>이 있어요. 파손되면 받은 날 사진 4장, 포장재는 보관!'],
+  ['w5', '', '<b>90cm 이상은 옮길 사람 · 문 폭</b> 미리 확인, 배송 일정은 택배사와 조율해요.'],
+  ['w6', '', '<b>원목의 색 · 무늬 · 옹이 차이</b>는 교환 · 환불 사유가 아니에요.'],
+];
+// v7.0 에서 서명한 상담은 그때 읽은 글 그대로
+const NOTICES_V7 = [
   ['v7made', '주문 제작 가구예요', '주문을 확정하면 고객님 가구를 새로 만들기 시작해요.'],
   ['v7cancel', '제작을 시작하면 취소할 수 없어요', '제품에 이상이 없으면 단순 변심으로 교환 · 환불하기도 어려워요. 크기 · 색 · 구멍 · 선반은 확정 전에 꼭 확인해 주세요.'],
   ['v7lead', '보통 14일 이내에 보내 드려요', '주말은 빼고 세요. 주문이 많으면 더 늦어질 수 있고, 늦어지면 미리 연락드려요. 제작 과정은 카카오톡으로 알려 드리니 아카인 채널을 추가해 주세요.'],
@@ -369,7 +411,7 @@ const NOTICES_V6 = [
   ['place', '가구는 <b>실내 10~30°C · 습도 40~70%</b>에서 써 주세요. 수조를 올리기 전에 바닥 수평을 꼭 확인해 주세요.'],
   ['cs', '고객센터: 평일 10:00~17:00 (점심 12:30~13:30) · 토 · 일 · 공휴일 쉼. 톡톡은 24시간 받지만 답이 늦을 수 있어요.'],
 ];
-const NL = () => C.nv === 7 ? NOTICES : NOTICES_V6.map(([k, t]) => [k, '', t]);
+const NL = () => C.nv === 8 ? NOTICES : C.nv === 7 ? NOTICES_V7 : NOTICES_V6.map(([k, t]) => [k, '', t]);
 // ============ 상태 · 저장 (이 기기에만) ============
 const KEY = 'arkain.sales.v1', DRAFT = 'arkain.sales.draft.v1';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -377,9 +419,9 @@ const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const won = n => (Math.round(+n || 0)).toLocaleString('ko-KR') + '원';
 const num = v => +String(v ?? '').replace(/[^\d.-]/g, '') || 0;
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const blank = () => ({ id: 'S' + Date.now().toString(36).toUpperCase(), at: new Date().toISOString(), items: [], memos: [], ship: '', disc: '', cust: { name: '', phone: '', addr: '', addr2: '', pay: '', recv: '', date: '' }, agree: null, notice: {}, parcelOk: false, sign: '', saved: false, nv: 7 });
+const blank = () => ({ id: 'S' + Date.now().toString(36).toUpperCase(), at: new Date().toISOString(), items: [], memos: [], ship: '', disc: '', cust: { name: '', phone: '', addr: '', addr2: '', pay: '', recv: '', date: '' }, agree: null, notice: {}, parcelOk: false, sign: '', saved: false, nv: 8 });
 let C = (() => { try { return JSON.parse(localStorage.getItem(DRAFT)) || blank(); } catch (e) { return blank(); } })();
-const upgrade = () => { if (C.nv !== 7 && !C.sign) { C.nv = 7; C.notice = {}; } }; upgrade();
+const upgrade = () => { if (C.nv !== 8 && !C.sign) { C.nv = 8; C.notice = {}; } }; upgrade();
 let step = 1;
 const loadAll = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
 const saveAll = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { toast('저장 공간이 부족해요 — 오래된 상담을 지워 주세요'); } };
@@ -397,15 +439,23 @@ function drawRc() {
   const who = [['성함', c.name], ['결제', { '입금': '계좌 입금', '카드': '카드 결제' }[c.pay]], ['받는 방법', c.recv], ['희망 날짜', fmtDate(c.date)]].filter(x => x[1]);
   $('#rc-bar').innerHTML = `<span>주문 내역 · 가구 ${qtyAll()}개</span><i>${$('#rc').classList.contains('open') ? '접기' : '펼치기'}</i>`;
   $('#rc-p').innerHTML = `<div class="rc-h"><b>주문 내역</b><span>${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.</span></div>
-    <div class="rc-l" tabindex="0">${C.items.length ? C.items.map(x => { const q = +x.qty || 1, p = num(x.price); return `<div class="ri"><div class="t"><span>${esc(x.name || '이름 없는 가구')}</span><em>${p ? won(p * q) : '상담'}</em></div>${q > 1 ? `<div class="q">${p ? won(p) + ' × ' : ''}${q}개</div>` : ''}${specDl(x.spec, 'sp')}</div>`; }).join('') : '<div class="rc-0">아직 담은 가구가 없어요.<br>가구를 담으면 여기에 차례로 적혀요.</div>'}
+    <div class="rc-l" tabindex="0">${C.items.length ? C.items.map(x => { const q = +x.qty || 1, p = num(x.price); return `<div class="ri"><div class="t"><span>${esc(x.name || '이름 없는 가구')}</span><em>${p ? won(p * q) : '상담'}</em></div>${x.base && p && x.base !== p ? `<div class="q"><s>${won(x.base * q)}</s></div>` : ''}${q > 1 ? `<div class="q">${p ? won(p) + ' × ' : ''}${q}개</div>` : ''}${specDl(x.spec, 'sp')}</div>`; }).join('') : '<div class="rc-0">아직 담은 가구가 없어요.<br>가구를 담으면 여기에 차례로 적혀요.</div>'}
       ${who.length ? `<div class="ri"><dl class="sp" style="margin:0">${who.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>` : ''}</div>
-    <div class="rc-t"><span>가구 합계</span><span>${won(t.s)}</span><span>배송비</span><span>${won(t.ship)}</span>${t.disc ? `<span>할인</span><span>−${won(t.disc)}</span>` : ''}<span class="big k">최종 금액</span><span class="big">${won(t.all)}</span></div>`;
+    <div class="rc-t"><span>가구 합계</span><span>${won(t.s)}</span><span>배송비</span><span>${won(t.ship)}</span>${t.disc ? `<span>${discName(t)}</span><span>−${won(t.disc)}</span>` : ''}<span class="big k">최종 금액</span><span class="big">${won(t.all)}</span>${t.diff ? `<div class="rc-d"><span>원래 <s>${won(t.orig)}</s></span><b>${signed(t.diff)}</b></div>` : ''}</div>`;
   const l = $('.rc-l'), more = () => l.classList.toggle('more', l.scrollHeight - l.clientHeight - l.scrollTop > 6); l.scrollTop = top; l.onscroll = more; more();
 }
 $('#rc-bar').onclick = () => { $('#rc').classList.toggle('open'); drawRc(); };
 
 // ============ 1. 상담 내역 ============
-const total = () => { const s = C.items.reduce((a, x) => a + num(x.price) * (+x.qty || 1), 0); return { s, ship: num(C.ship), disc: num(C.disc), all: s + num(C.ship) - num(C.disc) }; };
+// 할인: 원(disc) 또는 %(pct) — % 는 가구 값에서만, 100원 단위로 맞춤. orig = 손대기 전 금액(담을 때 가격 · 기본 배송비)
+const total = (c = C) => { const s = c.items.reduce((a, x) => a + num(x.price) * (+x.qty || 1), 0), ship = num(c.ship), pct = Math.min(100, Math.max(0, +c.pct || 0));
+  const disc = pct ? Math.min(s, Math.round(s * pct / 100 / 100) * 100) : num(c.disc), all = s + ship - disc;
+  const orig = c.items.reduce((a, x) => a + (x.base || num(x.price)) * (+x.qty || 1), 0) + (c.ship0 ?? ship);
+  return { s, ship, pct, disc, all, orig, diff: all - orig }; };
+const signed = n => (n < 0 ? '−' : '+') + won(Math.abs(n));
+const discName = t => t.pct ? `할인 ${t.pct}%` : '할인';
+// 담기 (기본 모델 · 3D 공통): 처음 가격 · 배송비를 기억 → 「되돌리기」
+function addItem(x) { x.base = num(x.price) || 0; C.items.push(x); if (x.ship && !C.ship) C.ship = C.ship0 = x.ship; keep(); drawItems(); toast(`${x.name} 담았어요${x.price ? '' : ' — 금액은 직접 넣어 주세요'}`); }
 const openSpec = new WeakSet();      // 「내용 고치기」로 펼친 가구
 function drawItems() {
   $('#n-items').textContent = C.items.length ? C.items.length + '개' : '';
@@ -415,7 +465,7 @@ function drawItems() {
       <div class="qty"><button class="mini" data-q="-1" aria-label="하나 빼기">−</button><input data-k="qty" inputmode="numeric" value="${esc(x.qty || 1)}"><button class="mini" data-q="1" aria-label="하나 더">＋</button></div>
       <div class="pr"><input data-k="price" inputmode="numeric" value="${x.price ? num(x.price).toLocaleString('ko-KR') : ''}" placeholder="금액(원)"></div>
       <button class="mini" data-del aria-label="빼기">✕</button>
-      ${x.url && !openSpec.has(x) ? `<div class="lk"><span>3D 구성 연결됨${x.std === false ? ' · 맞춤 예상가' : ''}</span><button data-sx>내용 고치기</button></div>` : `<div class="sx"><textarea data-k="spec" rows="3" aria-label="내용" placeholder="크기: 60 × 45 × 75 cm · 색: 화이트 · 선반: 없음">${esc(x.spec)}</textarea></div>`}</div>`).join('') : '<div class="empty">아직 담은 가구가 없어요. 「3D로 골라 담기」로 고객님과 같이 골라 보세요.</div>';
+      ${x.url && !openSpec.has(x) ? `<div class="lk"><span>${x.std === false ? '맞춤 예상가' : '기본 크기'}</span><button data-sx>내용 고치기</button></div>` : `<div class="sx"><textarea data-k="spec" rows="3" aria-label="내용" placeholder="크기: 60 × 45 × 75 cm · 색: 화이트 · 선반: 없음">${esc(x.spec)}</textarea></div>`}</div>`).join('') : '<div class="empty">아직 담은 가구가 없어요. 「기본 모델」에서 바로 담거나 「3D로 골라 담기」로 같이 골라 보세요.</div>';
   $$('#items .it').forEach(r => {
     const x = C.items[+r.dataset.i];
     r.querySelectorAll('[data-k]').forEach(n => n.oninput = () => { x[n.dataset.k] = n.dataset.k === 'qty' ? Math.max(1, num(n.value)) : n.value; keep(); drawTot(); });
@@ -427,10 +477,20 @@ function drawItems() {
   drawTot();
 }
 function drawTot() {
-  [['ship', '#t-ship'], ['disc', '#t-disc']].forEach(([k, q]) => { if (document.activeElement !== $(q)) $(q).value = C[k] ? num(C[k]).toLocaleString('ko-KR') : ''; });
+  const t = total(), put = (q, v) => { if (document.activeElement !== $(q)) $(q).value = v; }, f = n => n ? n.toLocaleString('ko-KR') : '';
+  put('#t-ship', f(t.ship)); put('#t-disc', f(t.disc)); put('#t-pct', t.pct || '');
+  $$('[data-pct]').forEach(b => b.classList.toggle('on', +b.dataset.pct === t.pct));
+  const ch = t.diff || t.disc || C.items.some(x => x.base && x.base !== num(x.price));
+  $('#was').innerHTML = ch ? `<div><span>원래 금액</span><s>${won(t.orig)}</s></div><div><span>바뀐 금액</span><b>${won(t.all)}</b></div><div class="df0"><span>차이</span><b>${signed(t.diff)}</b></div><button class="btn2 sm" id="undo">되돌리기</button>`
+    : `<div><span>지금 금액</span><b>${won(t.all)}</b></div><span>할인을 넣으면 원래 금액과의 차이가 보여요.</span>`;
+  const u = $('#undo'); if (u) u.onclick = () => { C.items.forEach(x => { if (x.base) x.price = x.base; }); C.disc = C.pct = ''; if (C.ship0 !== undefined) C.ship = C.ship0; keep(); drawItems(); toast('원래 금액으로 되돌렸어요'); };
   foot();
 }
-[['ship', '#t-ship'], ['disc', '#t-disc']].forEach(([k, q]) => { $(q).oninput = e => { C[k] = num(e.target.value); keep(); foot(); }; $(q).onblur = () => drawTot(); });
+$('#t-ship').oninput = e => { C.ship = num(e.target.value); keep(); drawTot(); };
+$('#t-disc').oninput = e => { C.disc = Math.max(0, num(e.target.value)); C.pct = ''; keep(); drawTot(); };
+$('#t-pct').oninput = e => { C.pct = Math.min(100, Math.max(0, num(e.target.value))) || ''; C.disc = ''; keep(); drawTot(); };
+['#t-ship', '#t-disc', '#t-pct'].forEach(q => $(q).onblur = () => setTimeout(drawTot));
+$$('[data-pct]').forEach(b => b.onclick = () => { const v = +b.dataset.pct; C.pct = +C.pct === v ? '' : v; C.disc = ''; keep(); drawTot(); });
 function drawMemos() {
   $('#memos').innerHTML = C.memos.length ? C.memos.map((m, i) => `<div class="memo"><time>${esc(m.t)}</time><span>${esc(m.x)}</span><button class="mini" data-md="${i}" aria-label="지우기">✕</button></div>`).join('') : '<div class="empty">고객님 이야기를 한 줄씩 적어요. 수조 크기 · 놓을 자리 · 배송 희망 같은 것.</div>';
   $$('[data-md]').forEach(b => b.onclick = () => { C.memos.splice(+b.dataset.md, 1); keep(); drawMemos(); });
@@ -438,6 +498,27 @@ function drawMemos() {
 const addMemo = () => { const v = $('#memo-in').value.trim(); if (!v) return; const d = new Date(); C.memos.push({ t: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, x: v }); $('#memo-in').value = ''; keep(); drawMemos(); };
 $('#memo-add').onclick = addMemo; $('#memo-in').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addMemo(); } };
 $('#add-hand').onclick = () => { C.items.push({ name: '', spec: '', qty: 1, price: '' }); keep(); drawItems(); const n = $$('#items .it input[data-k="name"]').pop(); if (n) n.focus(); };
+
+// 기본 모델 = std.json (구성 · 그림) + prices.json (가격 · 배송비), 누르면 바로 담김
+let STD = null, stdL = 'mono', stdF = '화이트', stdT = 1;
+const stdPrice = m => { const p = ((STD.prices[m.cfg.line] || {})[m.cfg.fin] || []).find(x => x.W === m.cfg.W && x.D === m.cfg.D); return p || {}; };
+function drawStd() {
+  const of = STD.items.filter(m => m.cfg.line === stdL), fins = { pure: ['멀바우', '고무나무'] }[stdL] || ['화이트', '월넛'], rack = stdL === 'light' || stdL === 'plain';
+  if (!fins.includes(stdF)) stdF = fins[0];
+  $$('#std-line button').forEach(b => b.classList.toggle('on', b.dataset.l === stdL));
+  $('#std-opt').innerHTML = fins.map(f => `<button class="chip${f === stdF ? ' on' : ''}" data-f="${f}">${f}</button>`).join('') + (rack ? '<span style="width:14px"></span>' + [1, 2].map(t => `<button class="chip${t === stdT ? ' on' : ''}" data-t="${t}">${t}단</button>`).join('') : '');
+  const list = of.filter(m => m.cfg.fin === stdF && (!rack || m.cfg.tier === stdT)).sort((a, b) => a.cfg.W - b.cfg.W || a.cfg.D - b.cfg.D);
+  $('#std-list').innerHTML = list.map(m => { const p = stdPrice(m); return `<button class="mdl" data-m="${STD.items.indexOf(m)}"><img src="../img/std/${m.img}" alt="" loading="lazy"><b>${esc(m.name)}</b><small>${rack ? '수조 ' : ''}${m.cfg.W / 10} × ${m.cfg.D / 10}${rack ? '' : ' × ' + m.cfg.H / 10} cm</small>${p.sale ? `<em>${won(p.sale)}</em>` : '<em class="no">금액은 담은 뒤 넣어요</em>'}</button>`; }).join('');
+  $$('#std-opt [data-f]').forEach(b => b.onclick = () => { stdF = b.dataset.f; drawStd(); }); $$('#std-opt [data-t]').forEach(b => b.onclick = () => { stdT = +b.dataset.t; drawStd(); });
+  $$('#std-list .mdl').forEach(b => b.onclick = () => { const m = STD.items[+b.dataset.m], p = stdPrice(m); closeStd();
+    addItem({ name: `${m.name} ${m.cfg.fin}`, spec: m.spec, qty: 1, price: p.sale || '', ship: p.ship || 0, std: true, url: new URL('fit.html#' + encodeURIComponent(m.hash), location.href).href, img: '../img/std/' + m.img, cfg: { ...m.cfg } }); });
+}
+const closeStd = () => { $('#std').hidden = true; document.body.style.overflow = ''; };
+$('#add-std').onclick = async () => {
+  if (!STD) try { const [a, b] = await Promise.all([fetch('std.json?v=1').then(r => r.json()), fetch('../prices.json?v=5').then(r => r.json())]); STD = { items: a.items, prices: b.lines }; } catch (e) { return toast('기본 모델을 불러오지 못했어요 — 인터넷 연결을 확인해 주세요'); }
+  $('#std').hidden = false; document.body.style.overflow = 'hidden'; drawStd();
+};
+$$('#std-line button').forEach(b => b.onclick = () => { stdL = b.dataset.l; drawStd(); }); $('#std-x').onclick = closeStd;
 
 // 3D 고르기 = 쇼룸 「맞춰 보기」 그대로 (fit.html 이 window.ARKAIN_PICK 으로 지금 구성을 알려 줌)
 const START = { mono: 'mono-600-450-750-화이트', pure: 'pure-600-450-750-멀바우', light: 'light-300-300-1-화이트', plain: 'plain-600-450-1-화이트' };
@@ -452,10 +533,8 @@ $('#pick-ok').onclick = () => {
   if (!r) return toast('아직 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.');
   let img = ''; try { img = $('#pick-f').contentWindow.ARKAIN_SNAP(); } catch (e) { }      // 고른 모습 그림 (없어도 담김)
   const lines = String(r.text || '').split('\n').filter(s => s && !/^\[|^구성 보기/.test(s)).slice(1);
-  C.items.push({ name: `${r.name} ${r.fin}`.trim(), spec: lines.filter(s => !/^가격/.test(s)).join(' · '), qty: 1, price: r.price || '', ship: r.ship || 0, std: r.std, url: r.url, img,
+  closePick(); addItem({ name: `${r.name} ${r.fin}`.trim(), spec: lines.filter(s => !/^가격/.test(s)).join(' · '), qty: 1, price: r.price || '', ship: r.ship || 0, std: r.std, url: r.url, img,
     cfg: { line: r.line, W: r.W, D: r.D, H: r.H, tier: r.tier, fin: r.fin, shelf: r.shelf, lh: r.lh } });
-  if (r.ship && !C.ship) C.ship = r.ship;
-  keep(); closePick(); drawItems(); toast(`${r.name} 을(를) 담았어요${r.price ? '' : ' — 금액은 직접 넣어 주세요'}`);
 };
 
 // ============ 2. 고객 정보 ============
@@ -488,6 +567,7 @@ function drawCust() {
 function drawAgree() {
   $$('#c-agree .chip').forEach(b => { b.classList.toggle('on', C.agree === (b.dataset.v === '1')); b.onclick = () => { C.agree = b.dataset.v === '1'; keep(); drawAgree(); }; });
   $('#agree-note').innerHTML = C.agree === false ? '<div class="note">동의하지 않으시면 주문 제작과 배송을 진행할 수 없어요. 상담 내용만 이 태블릿에 남겨 둘 수 있어요.</div>' : '';
+  $('#notices').classList.toggle('one', C.nv === 8);
   $('#notices').innerHTML = NL().map(([k, h, t]) => `<label class="chk"><input type="checkbox" data-n="${k}"${C.notice[k] ? ' checked' : ''}> <span>${h ? `<b>${h}</b>` : ''}${t}</span></label>`).join('');
   $$('#notices [data-n]').forEach(c => c.onchange = () => { C.notice[c.dataset.n] = c.checked; keep(); nCount(); });
   nCount();
@@ -517,19 +597,19 @@ function docHtml() {
   return `<div class="dh"><img src="../img/logo_clear.png" alt="ARKAIN"><div><span>상담 번호</span><b>${esc(C.id)}</b><span>작성일</span><b>${ds}</b></div></div>
     <h1>주문 확인서</h1><p class="hi">${esc(c.name)} 고객님의 가구를 아래 내용으로 한 점씩 제작해 드립니다.</p>
     <h4 style="margin-top:0">주문 내역<span>가구 ${qtyAll()}개</span></h4>${items}
-    <div class="dt">${dl([['가구 합계', won(t.s)], ['배송비', won(t.ship)], ...(t.disc ? [['할인', '−' + won(t.disc)]] : [])])}<div class="a"><span>최종 금액</span><b>${won(t.all)}</b></div></div>
+    <div class="dt">${dl([['가구 합계', won(t.s)], ['배송비', won(t.ship)], ...(t.disc ? [[discName(t), '−' + won(t.disc)]] : [])])}<div class="a"><span>최종 금액</span><b>${won(t.all)}</b></div></div>
     ${C.items.some(x => x.std === false) ? '<p class="small">맞춤 크기 금액은 예상가예요. 제작 가능 여부와 금액은 확정 때 다시 확인해요.</p>' : ''}
     <div class="d2"><div><h4>받는 분</h4>${dl([['성함', esc(c.name)], ['연락처', esc(c.phone)], ['주소', `${esc(c.addr)} ${esc(c.addr2)}`]])}</div>
       <div><h4>결제 · 배송</h4>${dl([['결제 방법', c.pay === '입금' ? '계좌 입금' + (CFG.bank ? ` (${esc(CFG.bank)})` : '') + '<br>입금 확인 뒤 제작 시작' : c.pay === '카드' ? '카드 결제' : ''], ['받는 방법', esc(c.recv) + (c.recv === '택배' ? ` (파손 위험 안내 ${C.parcelOk ? '확인함' : '<b>미확인</b>'})` : '')], ['희망 날짜', c.date ? esc(fmtDate(c.date)) + ' (확정은 제작 뒤 연락)' : '제작이 끝나는 대로']])}</div></div>
     ${C.memos.length ? `<h4>상담 메모</h4><div class="dm">${C.memos.map(m => `<time>${esc(m.t)}</time><span>${esc(m.x)}</span>`).join('')}</div>` : ''}
-    <div class="kp"><h4>제작 · 배송 안내<span>${nDone()} / ${NL().length} 확인</span></h4><div class="dn">${NL().map(([k, h, x]) => `<div>${h ? `<b><i>${C.notice[k] ? '✓' : '☐'}</i>${h}</b>${x}` : `${C.notice[k] ? '✓' : '☐'} ${x.replace(/<\/?b>/g, '')}`}</div>`).join('')}</div></div>
+    <div class="kp"><h4>제작 · 배송 안내<span>${nDone()} / ${NL().length} 확인</span></h4><div class="dn${C.nv === 8 ? ' one' : ''}">${NL().map(([k, h, x]) => `<div>${C.nv === 8 ? `<i>${C.notice[k] ? '✓' : '☐'}</i>${x}` : h ? `<b><i>${C.notice[k] ? '✓' : '☐'}</i>${h}</b>${x}` : `${C.notice[k] ? '✓' : '☐'} ${x.replace(/<\/?b>/g, '')}`}</div>`).join('')}</div></div>
     <h4>개인정보 수집 · 이용<span>${C.agree === true ? '✓ 동의함' : C.agree === false ? '동의하지 않음' : '답 없음'}</span></h4><div class="sg"><div><p class="small">목적: 주문 접수 · 제작 · 배송 · 결제 확인 · A/S 연락 / 항목: 성함 · 연락처 · 주소 · 결제 방법 · 배송 희망 날짜 · 받는 방법 / 기간: 주문 · 배송 · A/S가 끝날 때까지(법령이 정한 기록은 그 기간) / 택배 · 화물로 받으실 때 배송 업체에 성함 · 연락처 · 주소 전달 / 동의하지 않을 수 있으나 이 경우 주문 제작 · 배송 불가</p><p class="y">위 내용을 안내받고 확인했습니다.</p></div><div class="s"><div>${C.sign ? `<img src="${C.signT || C.sign}" alt="서명">` : ''}</div><span>고객 서명<b>${esc(c.name)}</b></span></div></div>
     <div class="df"><span>Designed for Nature. Built for Living.</span><span>고객센터 평일 10:00~17:00 (점심 12:30~13:30) · showroom.arkain.co.kr</span></div>`;
 }
 function docText() {
   const t = total(), c = C.cust;
   return `[아카인 주문 확인] ${C.id}\n` + C.items.map((x, i) => `${i + 1}. ${x.name} × ${x.qty || 1}${x.price ? ' — ' + won(num(x.price) * (+x.qty || 1)) : ''}${x.spec ? '\n   ' + x.spec : ''}`).join('\n')
-    + `\n최종 금액 ${won(t.all)} (가구 ${won(t.s)} · 배송비 ${won(t.ship)}${t.disc ? ' · 할인 −' + won(t.disc) : ''})\n받는 분: ${c.name} · ${c.phone}\n주소: ${c.addr} ${c.addr2}\n결제: ${c.pay} · 받는 방법: ${c.recv}\n배송 희망: ${c.date || '제작이 끝나는 대로'}\n※ 주문 제작 — 제작 시작 뒤 취소 불가 · 보통 주말 제외 14일 이내 발송, 주문이 많으면 늦어질 수 있어요.`;
+    + `\n최종 금액 ${won(t.all)} (가구 ${won(t.s)} · 배송비 ${won(t.ship)}${t.disc ? ` · ${discName(t)} −${won(t.disc)}` : ''})\n받는 분: ${c.name} · ${c.phone}\n주소: ${c.addr} ${c.addr2}\n결제: ${c.pay} · 받는 방법: ${c.recv}\n배송 희망: ${c.date || '제작이 끝나는 대로'}\n※ 주문 제작 — 제작 시작 뒤 취소 불가 · 보통 주말 제외 14일 이내 발송, 주문이 많으면 늦어질 수 있어요.`;
 }
 $('#print').onclick = () => { save(true); window.print(); };
 $('#copy').onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(docText()); ok = true; } catch (e) { } toast(ok ? '복사했어요. 카톡에 붙여 넣으세요.' : '복사하지 못했어요.'); };
@@ -543,7 +623,8 @@ function save(quiet) {
 const drawSavedN = () => { $('#n-saved').textContent = loadAll().length; };
 function drawSaved() {
   const all = loadAll();
-  $('#saved-list').innerHTML = all.length ? all.map(x => { const d = new Date(x.savedAt || x.at); return `<div class="sv"><div><label class="chk" style="padding:0 0 4px"><input type="checkbox" data-pick="${x.id}"> <span><b>${esc(x.cust.name || '(이름 없음)')} · ${won(x.items.reduce((a, y) => a + num(y.price) * (+y.qty || 1), 0) + num(x.ship) - num(x.disc))}</b></b></span></label><small>${d.getMonth() + 1}/${d.getDate()} · ${esc(x.items.map(y => y.name).join(', ') || '가구 없음')}${x.kakao && x.kakao.at ? ' · 카톡 안내 ✓' : ''}</small></div><button class="btn2 sm" data-open="${x.id}">열기</button><button class="mini" data-rm="${x.id}" aria-label="지우기">✕</button></div>`; }).join('')
+  $('#saved-list').innerHTML = all.length ? all.map(x => { const d = new Date(x.savedAt || x.at); const y = x.items[0], fin = y && y.cfg && y.cfg.fin, nm = y ? String(y.name || '가구').replace(fin ? ' ' + fin : /$^/, '') : '가구 없음', more = x.items.length > 1 ? ` 외 ${x.items.length - 1}` : '';
+    return `<div class="sv"><label class="chk"><input type="checkbox" data-pick="${x.id}"> <span><b>${esc(nm)}${more} ${esc(x.cust.name || '(이름 없음)')}</b><span class="ph1">${esc(x.cust.phone || '연락처 없음')}</span><small>${d.getMonth() + 1}/${d.getDate()}${fin ? ' · ' + esc(fin) : ''} · ${won(total(x).all)}${x.kakao && x.kakao.at ? ' · 카톡 안내 ✓' : ''}</small></span></label><button class="btn2 sm" data-open="${x.id}">열기</button><button class="mini" data-rm="${x.id}" aria-label="지우기">✕</button></div>`; }).join('')
     : '<div class="empty">저장된 상담이 없어요.</div>';
   $$('[data-open]').forEach(b => b.onclick = () => { const x = loadAll().find(y => y.id === b.dataset.open); if (!x) return; C = x; upgrade(); keep(); $('#drawer').hidden = true; go(1); });
   $$('[data-rm]').forEach(b => b.onclick = () => { if (!confirm('이 상담을 지울까요? 되돌릴 수 없어요.')) return; saveAll(loadAll().filter(y => y.id !== b.dataset.rm)); drawSaved(); drawSavedN(); });
@@ -553,7 +634,7 @@ $('#drawer-x').onclick = () => { $('#drawer').hidden = true; };
 $('#drawer').onclick = e => { if (e.target.id === 'drawer') $('#drawer').hidden = true; };
 $('#csv').onclick = () => {
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, rows = [['상담 번호', '날짜', '성함', '연락처', '주소', '가구', '최종 금액', '결제', '받는 방법', '희망 날짜', '개인정보 동의']];
-  loadAll().forEach(x => rows.push([x.id, (x.savedAt || x.at).slice(0, 10), x.cust.name, x.cust.phone, `${x.cust.addr} ${x.cust.addr2}`, x.items.map(y => `${y.name}×${y.qty || 1}`).join(' / '), x.items.reduce((a, y) => a + num(y.price) * (+y.qty || 1), 0) + num(x.ship) - num(x.disc), x.cust.pay, x.cust.recv, x.cust.date, x.agree ? '동의' : '미동의']));
+  loadAll().forEach(x => rows.push([x.id, (x.savedAt || x.at).slice(0, 10), x.cust.name, x.cust.phone, `${x.cust.addr} ${x.cust.addr2}`, x.items.map(y => `${y.name}×${y.qty || 1}`).join(' / '), total(x).all, x.cust.pay, x.cust.recv, x.cust.date, x.agree ? '동의' : '미동의']));
   const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = `아카인_상담_${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
@@ -601,7 +682,7 @@ function drawKakao() {
   const q = $('#k-qr'); if (!q.firstChild && window.qrcode) { try { const g = qrcode(0, 'M'); g.addData(chHome()); g.make(); q.innerHTML = g.createImgTag(5, 8); } catch (e) { q.innerHTML = ''; } }
   if (!q.firstChild) q.innerHTML = `<a class="link" href="${chHome()}" target="_blank" rel="noopener">채널 열기</a>`;
   $('#k-added').checked = !!C.kakao.added;
-  if (!C.kakao.text) C.kakao.text = kakaoText();
+  if (!C.kakao.text || C.kakao.text === C.kakao.auto) C.kakao.text = C.kakao.auto = kakaoText();      // 고치지 않은 문구는 바뀐 금액 · 내용으로 새로
   $('#k-msg').value = C.kakao.text;
   const linked = !!CFG.kakaoSend;
   $('#k-state').innerHTML = C.kakao.at ? `<span class="ok-t">✓ ${esc(C.kakao.how)} ${esc(C.kakao.at)}</span>` : '';
@@ -610,7 +691,7 @@ function drawKakao() {
 }
 $('#k-added').onchange = e => { C.kakao.added = e.target.checked; keep(); };
 $('#k-msg').oninput = e => { C.kakao.text = e.target.value; keep(); };
-$('#k-reset').onclick = () => { C.kakao.text = kakaoText(); $('#k-msg').value = C.kakao.text; keep(); };
+$('#k-reset').onclick = () => { C.kakao.text = C.kakao.auto = kakaoText(); $('#k-msg').value = C.kakao.text; keep(); };
 const copyT = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { } a.remove(); return ok; } };
 const stamp = how => { const d = new Date(); C.kakao.at = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; C.kakao.how = how; save(true); drawKakao(); };
 $('#k-copy').onclick = async () => { toast(await copyT($('#k-msg').value) ? '복사했어요' : '복사하지 못했어요'); };
