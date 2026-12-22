@@ -2154,11 +2154,11 @@ function summaryText() {
   return `[아카인 쇼룸 상담 요청]\n${L.name} ${codeOf()} (${L.mat})\n크기: 가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm${P && !P.std ? ` (맞춤, ${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})` : ''}\n색: ${S.fin}\n선반: ${shelfText()}\n구멍 막기: ${plugText()}\n${P ? `가격: 합계 ${won(P.sale)} = 본품 할인가 ${won(P.base.sale)} (정가 ${won(P.base.price)}, ${P.off}% 할인)${P.sizeD ? ` ${P.sizeD > 0 ? '+' : '−'} 사이즈 조절 ${won(Math.abs(P.sizeD))}` : ''}${P.shelfD ? ` + 선반 ${won(P.shelfD)}` : ''}${P.std ? '' : ' · 맞춤 예상가'} · 배송비 ${won(P.ship)}\n` : ''}안에 넣을 것: ${itemsText()}\n${S.tanks.length ? `올릴 수조: ${S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ')} cm (위치는 구성 보기 그림)\n` : ''}${reqText() ? `요청: ${reqText()}\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`;
 }
 // ---------- 제작 확인서: 주문 전에 고객이 모양·치수·옵션을 한 장으로 확인 ----------
-const WM_IMG = new Image(); WM_IMG.src = '../img/logo_clear.png';
-function snapViews() {
+let SNAP_LAST = null; const WM_IMG = new Image(); WM_IMG.src = '../img/logo_clear.png';
+function snapViews(thumb) {      // thumb = 앞 그림 한 장만 · 로고 없이 (영업 화면 확인서용)
   const keep = { people: people.visible, dim: dimGroup.visible, tank: tankRoot.visible, wall: wall.visible, fit: fitMesh && fitMesh.visible, door: doorPiv.map(d => d.piv.rotation.y) };
   people.visible = dimGroup.visible = tankRoot.visible = wall.visible = false; if (fitMesh) fitMesh.visible = false;
-  const W = (geoBox.max.x - geoBox.min.x) / 1000, H = geoBox.max.y / 1000, c = new THREE.Vector3(0, H * 0.5, 0), r = Math.max(W * 1.15, H * 1.35) * 2.5;
+  const W = (geoBox.max.x - geoBox.min.x) / 1000, H = geoBox.max.y / 1000, c = new THREE.Vector3(0, H * 0.5, 0), r = Math.max(W * 1.15, H * 1.35) * (thumb ? 2.6 : 2.5); if (thumb) c.x += H * 0.2;      // thumb: 가구를 왼쪽에, 그림자가 잘리지 않게
   const cm2 = new THREE.PerspectiveCamera(28, 4 / 3, 0.01, 60);
   renderer.setSize(800, 600, false);
   const fill = new THREE.DirectionalLight(0xffffff, 0);
@@ -2168,13 +2168,13 @@ function snapViews() {
     cm2.position.set(...dir).normalize().multiplyScalar(r).add(c); cm2.lookAt(c); fill.intensity = dir[2] < 0 ? 1.6 : 0; renderer.render(scene, cm2);
     const out = document.createElement('canvas'); out.width = 800; out.height = 600; const g = out.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, 800, 600); g.drawImage(renderer.domElement, 0, 0, 800, 600);
-    if (WM_IMG.complete && WM_IMG.naturalWidth) {      // 오른쪽 아래에 로고 하나(인쇄해도 남게 그림 안에)
+    if (!thumb && WM_IMG.complete && WM_IMG.naturalWidth) {      // 오른쪽 아래에 로고 하나(인쇄해도 남게 그림 안에)
       const lw = 190, lh = lw * WM_IMG.naturalHeight / WM_IMG.naturalWidth;
       g.save(); g.globalAlpha = 0.6; g.globalCompositeOperation = 'multiply'; g.drawImage(WM_IMG, 800 - lw - 18, 600 - lh - 14, lw, lh); g.restore();
     }
-    return out.toDataURL('image/jpeg', 0.88);
+    SNAP_LAST = out; return out.toDataURL('image/jpeg', 0.88);
   };
-  const shots = [['앞 (문 닫음)', shot([0.65, 0.35, 1], false)], ['안쪽 (문 열음)', shot([0.12, 0.3, 1], true)], ['뒤 (구멍)', shot([0.25, 0.25, -1], false)]];
+  const shots = thumb ? [['앞', shot([0.65, 0.35, 1], false)]] : [['앞 (문 닫음)', shot([0.65, 0.35, 1], false)], ['안쪽 (문 열음)', shot([0.12, 0.3, 1], true)], ['뒤 (구멍)', shot([0.25, 0.25, -1], false)]];
   doorPiv.forEach((d, i) => { d.piv.rotation.y = keep.door[i]; });
   people.visible = keep.people; dimGroup.visible = keep.dim; tankRoot.visible = keep.tank; wall.visible = keep.wall; if (fitMesh) fitMesh.visible = keep.fit;
   scene.remove(fill); resize();
@@ -2580,6 +2580,8 @@ if (EMBED) {
   }
 }
 // v6.7 영업 화면(lab/sales.html)이 지금 구성을 상담 목록에 담아 감 — 같은 사이트 안에서만 (고객 정보는 다루지 않음)
+// 고른 모습 그림 한 장 (480×360 JPEG) — v7.0
+window.ARKAIN_SNAP = () => { if (!geoBox) return ''; snapViews(true); const o = document.createElement('canvas'); o.width = 480; o.height = 360; o.getContext('2d').drawImage(SNAP_LAST, 0, 0, 480, 360); return o.toDataURL('image/jpeg', 0.85); };
 window.ARKAIN_PICK = () => { const P = PRICES && !isRack() ? priceOf() : null;
   return { line: S.line, name: isRack() ? lightName() : `${LINES[S.line].name} ${codeOf()}`, mat: LINES[S.line].mat, fin: S.fin, W: S.W, D: S.D, H: S.H, tier: S.tier,
     price: P ? P.sale : null, ship: P ? P.ship : null, std: P ? !!P.std : null, shelf: S.shelf, lh: S.lh || 0, text: summaryText(), url: shareUrl() }; };
