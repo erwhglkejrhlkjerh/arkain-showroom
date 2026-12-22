@@ -669,6 +669,28 @@
   .res small, .info small { display: block; margin-top: 6px; font-weight: 500; }
   #mat-res.no { color: #8a2020; }
   .btab { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 6px 8px; align-items: baseline; } .btab i { font-style: normal; font-size: 12px; color: var(--sub); text-align: right; } .btab span { font-weight: 700; } .btab em { font-style: normal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; } html.embed body:is([data-line="light"], [data-line="plain"]) #matbox { display: none; }
+  /* v7.5 소식 카드 (대표 12-23): 왼쪽 안내 패널 바로 아래 · 폭은 패널과 같게 · 높이는 폭보다 조금 짧게(250). 광고와 실제 구매 · 후기 소식이 같은 모양으로 번갈아 나옴 */
+  #news { display: none; }
+  html.embed #news { display: block; position: relative; overflow: hidden; border-radius: 18px; background: #2b211b; color: #fff; box-shadow: 0 4px 20px rgba(18,21,25,.06); }
+  html.embed #lcol { height: calc(100% - 48px); pointer-events: none; } html.embed #lcol > * { pointer-events: auto; } html.embed #lcol > #quote, html.embed #lcol > .bottom { flex: none; }
+  html.embed #lcol > #news { flex: 0 1 250px; min-height: 0; } html.embed #lcol > #news.off, #news:empty { display: none; }
+  #news .nw { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 18px 18px 34px; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s .7s; cursor: pointer; text-align: left; border: 0; background: none; color: inherit; font: inherit; width: 100%; }
+  #news .nw.on { opacity: 1; visibility: visible; transition: opacity .7s ease; }
+  #news .nw img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 50%); }
+  #news .nw::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20,15,11,.86) 0%, rgba(20,15,11,.58) 42%, rgba(20,15,11,.06) 78%); }
+  #news .nw > span { position: relative; z-index: 1; display: block; }
+  #news .ey { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.82); margin-bottom: 5px; }
+  #news .tt { font-size: 19px; font-weight: 700; line-height: 1.32; letter-spacing: -.02em; word-break: keep-all; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  #news .ss { font-size: 13px; line-height: 1.45; color: rgba(255,255,255,.86); margin-top: 5px; }
+  #news .dots { position: absolute; z-index: 2; left: 12px; bottom: 8px; display: flex; } #news .dots button { width: 18px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  #news .dots button::before { content: ''; width: 6px; height: 6px; border-radius: 9px; background: rgba(255,255,255,.45); transition: width .3s, background .3s; } #news .dots button.on::before { width: 14px; background: #fff; }
+  #news :focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+  @media (max-width: 900px) { html.embed .v5sec #news { height: 250px; margin: 26px 0 6px; } }
+  @media (min-width: 901px) and (max-height: 830px) {      /* 낮은 창: 위 두 칸을 조금 조여 카드 자리를 만듦 */
+    html.embed #lcol { gap: 10px; top: 16px; height: calc(100% - 32px); max-height: none; } html.embed #quote { padding: 14px 18px 8px; } #quote .qr { padding: 5px 0; } html.embed #quote .bar { padding: 10px 0 8px; } html.embed #quote .bar .pr { margin-top: 4px; }
+    html.embed #lcol .vrow { padding: 8px; gap: 6px; } html.embed #lcol .vrow .views button, html.embed #lcol .vrow .doorbtn, html.embed #lcol .vrow .tb { height: 38px; font-size: 14px; }
+    #news .nw { padding: 12px 16px 30px; } #news .tt { font-size: 17px; -webkit-line-clamp: 2; }
+  }
   @media (max-width: 900px) {
     html.embed #topbar, html.embed #lcol { display: none !important; }
     html.embed .vrow { box-shadow: none; padding: 0; background: none; }
@@ -713,7 +735,7 @@
     html.consult body.typing #stage { position: relative; }      /* 글자 넣을 때는 그림을 놓아 줌 (자판이 가림) */
   }
 </style>
-<script src="../config.js?v=11"></script>
+<script src="../config.js?v=12"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>
@@ -2526,11 +2548,62 @@ if (EMBED) {
   const MATS = [0, 10, 20, 30, 50];
   const drawMatUi = () => { $('#o-mat').innerHTML = MATS.map(t => `<button class="chip${S.mat === t ? ' on' : ''}" data-t="${t}">${t ? t / 10 + 'cm' : '없음'}</button>`).join('');
     $('#o-mat').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.mat = +b.dataset.t; drawMatUi(); matKey = ''; drawMat(); if (S.mat) { toggleDoor(doorGap() == null || S.mat < doorGap()); setView('angle'); } }); };
+  // ---------- v7.5 소식 카드: 광고(config.js ARKAIN_ADS) + 실제 구매(buys.json) + 실제 후기(reviews.json) ----------
+  //  구매 수는 buys.json 에 이번 달 실제 값이 있을 때만 나옴 (달이 지나거나 min 보다 적으면 숨김). 지어낸 숫자 · 그림 문자 · 재촉 문구 금지
+  const NEWS = (() => {
+    let host = ''; try { host = window.parent !== window ? window.parent.location.pathname : ''; } catch (e) { }
+    if (document.documentElement.classList.contains('consult') || /sales|quote/.test(host)) return null;      // 상담 중에는 안 보임
+    const box = document.createElement('div'); box.id = 'news'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', '아카인 소식');
+    const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    let buys = null, revs = [], list = [], at = 0, key = '', hold = false;
+    const now = new Date(), YM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const sizeName = (l, W, D) => { const c = `${W / 10}×${D / 10}`; return `${LINES[l].name} ${c}${/[2459]$/.test(c) ? '를' : '을'}`; };
+    const openGo = go => { if (go[0] === S.line) { openConfig(go); return; } const u = `line.html?l=${go[0]}#fit`; try { window.parent.location.href = u; } catch (e) { location.href = u; } };
+    function build() {
+      const out = [], T = isRack() ? S.tier : 1;
+      if (buys && buys.month === YM) {
+        const min = Math.max(2, +buys.min || 3), hit = (buys.items || []).filter(x => x.line === S.line && +x.n >= min && (!isRack() || (x.tier || 1) === T));
+        const same = hit.filter(x => x.W === S.W && x.D === S.D), sum = same.reduce((a, x) => a + +x.n, 0), top = hit.slice().sort((a, b) => b.n - a.n)[0];
+        if (sum) out.push({ ey: '이번 달 구매', t: `이번 달 ${sum}분이 ${sizeName(S.line, S.W, S.D)} 구매했어요`, s: '지금 보고 계신 크기예요', img: imgOf(S.line, S.fin), src: 'buy' });
+        else if (top) out.push({ ey: '이번 달 구매', t: `이번 달 ${top.n}분이 ${sizeName(top.line, top.W, top.D)} 구매했어요`, s: '이 크기로 보기', img: imgOf(top.line, top.fin), go: [top.line, top.fin || S.fin, top.W, top.D, top.tier || 1], src: 'buy' });
+      }
+      const rv = revs.filter(r => r.model === S.line).sort((a, b) => (b.color === S.fin) - (a.color === S.fin) || String(b.month).localeCompare(a.month)).slice(0, 2);
+      rv.forEach(r => out.push({ ey: `${+r.month.slice(5)}월 구매 후기`, t: `“${r.pick}”`, s: `${LINES[r.model].name}${r.color ? ' ' + r.color : ''} · ${r.name} 고객님`, img: '../' + r.photos[0], at: r.at, rv: 1, src: 'review' }));
+      const ads = (window.ARKAIN_ADS || []).filter(a => !(a.go && a.go[0] === S.line && a.go[4] === (isRack() ? S.tier : a.go[4])) && a.line !== S.line);
+      const mix = []; for (let i = 0; i < Math.max(out.length, ads.length); i++) { if (out[i]) mix.push(out[i]); if (ads[i]) mix.push(ads[i]); }      // 소식 → 광고 번갈아
+      return mix.slice(0, 7);
+    }
+    const show = n => { if (!list.length) return; at = (n + list.length) % list.length; [...box.querySelectorAll('.nw')].forEach((e, i) => { const on = i === at; e.classList.toggle('on', on); e.tabIndex = on ? 0 : -1; const im = e.querySelector('img'); if (im && !im.src && (on || i === (at + 1) % list.length)) im.src = im.dataset.src; });
+      box.querySelectorAll('.dots button').forEach((b, i) => b.classList.toggle('on', i === at)); };
+    function act(a) {
+      if (window.ARKAIN_TRACK) window.ARKAIN_TRACK('news_click', { kind: a.src || 'ad', text: a.t });
+      if (a.url) window.open(a.url, '_blank', 'noopener'); else if (a.go) openGo(a.go);
+      else if (a.sec) document.querySelector(`.v5sec[data-k="${a.sec}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else if (a.rv) { try { window.parent.document.getElementById('reviews').scrollIntoView({ behavior: 'smooth' }); } catch (e) { } }
+    }
+    function paint(force) {
+      const k = [S.line, S.fin, S.W, S.D, S.tier].join(); if (k === key && !force) return; key = k; list = build(); at = 0;
+      box.innerHTML = list.map((a, i) => `<button type="button" class="nw" data-i="${i}" style="--at:${esc(a.at || '50% 50%')}">${a.img ? `<img alt="" data-src="${esc(a.img)}">` : ''}${a.ey ? `<span class="ey">${esc(a.ey)}</span>` : ''}<span class="tt">${esc(a.t)}</span>${a.s ? `<span class="ss">${esc(a.s)}</span>` : ''}</button>`).join('')
+        + (list.length > 1 ? `<span class="dots">${list.map((a, i) => `<button type="button" data-d="${i}" aria-label="소식 ${i + 1}"></button>`).join('')}</span>` : '');
+      box.querySelectorAll('.nw').forEach(e => e.onclick = () => act(list[+e.dataset.i])); box.querySelectorAll('.dots button').forEach(b => b.onclick = () => { show(+b.dataset.d); last = performance.now(); });
+      show(0); last = performance.now();
+    }
+    let last = performance.now(), x0 = null; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.onmouseenter = box.onfocusin = () => hold = true; box.onmouseleave = box.onfocusout = () => { hold = false; last = performance.now(); };
+    box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', e => { const dx = x0 == null ? 0 : e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { e.preventDefault(); show(at + (dx < 0 ? 1 : -1)); last = performance.now(); } });
+    if (!still) setInterval(() => { if (!hold && !document.hidden && box.offsetParent && performance.now() - last > 6000) { show(at + 1); last = performance.now(); } }, 500);
+    const roomy = () => { if (narrowNow()) { box.classList.remove('off'); return; } box.classList.remove('off'); const q = document.getElementById('lcol'); if (q && q.offsetParent && box.getBoundingClientRect().height < 128) box.classList.add('off'); };      // 자리가 모자란 낮은 창에서는 숨김
+    const get = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
+    Promise.all([get('../buys.json?m=' + YM), get('../reviews.json')]).then(([b, r]) => { buys = b; revs = (r && r.reviews || []).filter(x => x.pick && x.photos && x.photos[0]); paint(true); });
+    return { box, paint, roomy };
+  })();
   // 위 · 왼쪽 · 아래 배치 (휴대폰은 그림 아래로)
   layoutMode = () => {
     const box = $('#stage > .bottom') || $('#mctl .bottom'), vrow = box.querySelector('.vrow'), bar = $('#b-price').closest('.bar');
     if (narrowNow()) { if (box.parentElement !== mctl) mctl.prepend(box); mctl.append($('.tools')); $('.tools').append(...TB); $('.foot').prepend(bar); }
     else { lcol.append(box); vrow.append(sep, ...TB); quote.querySelector('.qslot').append(bar); }
+    if (NEWS) { if (narrowNow()) document.querySelector('.v5sec[data-k="size"]').append(NEWS.box); else lcol.append(NEWS.box); }
   };
   layoutMode();
   const resize0 = resize; resize = () => {      // 제품은 '이름 막대 아래 · 리모컨 위 · 견적서 오른쪽' 가운데에
@@ -2543,12 +2616,13 @@ if (EMBED) {
   const lastSec = () => document.querySelector('.v5sec[data-k="order"]');
   const nextOrig = $('#next').onclick;
   $('#next').onclick = e => { if (S.step < 4) lastSec().scrollIntoView({ behavior: 'smooth', block: 'start' }); else nextOrig(e); };
+  const d0 = h => String(h || '').replace(/<[^>]*>/g, '').trim(), NEWSIMG = { 'mono월넛': 'ad/wide_mono.jpg', mono: 'intro/7.webp', 'pure고무나무': 'ad/wide_pure.jpg', pure: 'intro/8.webp', light: 'intro/4.webp', plain: 'ad/card_plain.png' }, imgOf = (l, f) => '../img/' + (NEWSIMG[l + f] || NEWSIMG[l]);
   const SKIP = ['라인', '구분', '본품 정가', '본품 할인가'];
   const draw0 = draw; draw = () => { draw0();
     if (S.step < 4) { $('#next').textContent = isRack() && rackStore() ? '주문 · 상담으로' : '상담 · 주문으로'; $('#next').classList.remove('buy'); }
-    const rows = [...$('#sum').children].map(d => [d.children[0]?.textContent, d.children[1]?.innerHTML]).filter(r => r[0] && !SKIP.includes(r[0]));
+    const rows = [...$('#sum').children].map(d => [d.children[0]?.textContent, d.children[1]?.innerHTML]).filter(r => r[0] && !SKIP.includes(r[0]) && !/^없음/.test(d0(r[1])));      // v7.5 고르지 않은 줄(없음)은 접음 → 고르면 나타남
     quote.querySelector('.qrows').innerHTML = rows.map(([a, b]) => `<div class="qr${a === '합계' ? ' t' : ''}"><span>${a}</span><b>${b}</b></div>`).join('');
-    drawMatUi(); drawMat();
+    drawMatUi(); drawMat(); if (NEWS) { NEWS.paint(); NEWS.roomy(); }
     let no = 0; document.querySelectorAll('.v5sec').forEach(sc => { if (getComputedStyle(sc).display !== 'none') { const e = sc.querySelector('.ey'); e.textContent = e.textContent.replace(/^\d+/, String(++no).padStart(2, '0')); } });      // 보이는 칸만 번호 (라이트 = 01 · 02 · 03)
   };
   // 칸을 내리면 그림이 따라 바뀜
