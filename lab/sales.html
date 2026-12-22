@@ -418,7 +418,7 @@
 <script src="../config.js?v=11"></script>
 <script>
 // ============ 버전 (v7.3): 브라우저가 기억한 예전 화면이면 스스로 새로 고침 — 올릴 때마다 VER 을 바꿀 것 ============
-const VER = '7.3'; document.getElementById('ver').textContent = 'v' + VER;
+const VER = '7.4'; document.getElementById('ver').textContent = 'v' + VER;
 async function checkVer() {      // 작성 중인 상담은 이 기기에 저장돼 있어 새로 고쳐도 남음
   try { const t = await (await fetch(location.pathname, { cache: 'no-cache' })).text(), m = t.match(/const VER = '([\d.]+)'/);
     if (m && m[1] !== VER && sessionStorage.getItem('arkain.sales.ver') !== m[1]) { sessionStorage.setItem('arkain.sales.ver', m[1]); location.reload(); } } catch (e) { }
@@ -649,7 +649,8 @@ addEventListener('resize', () => { if (step === 3) sizeSig(); });
 // ============ 4. 확인서 ============
 function docHtml() {
   const t = total(), c = C.cust, d = new Date(C.at), ds = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`, dl = r => `<dl>${r.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
-  const items = C.items.map(x => { const q = +x.qty || 1, p = num(x.price); return `<div class="di${x.img ? '' : ' ni'}">${x.img ? `<img src="${x.img}" alt="">` : ''}<div><div class="n">${esc(x.name)}</div>${specDl(x.spec)}</div><div class="p">${p ? won(p * q) : '상담'}<small>${q > 1 && p ? won(p) + ' × ' : ''}${q}개</small></div></div>`; }).join('');
+  const one = C.items.length === 1;      // 한 가지면 제품 옆 금액은 아래 합계와 같아서 뺌, 두 가지부터는 제품별 금액을 보여 줌
+  const items = C.items.map(x => { const q = +x.qty || 1, p = num(x.price); return `<div class="di${x.img ? '' : ' ni'}">${x.img ? `<img src="${x.img}" alt="">` : ''}<div><div class="n">${esc(x.name)}</div>${specDl(x.spec)}</div>${one && p ? (q > 1 ? `<div class="p">${q}개</div>` : '') : `<div class="p">${p ? won(p * q) : '상담'}<small>${q > 1 && p ? won(p) + ' × ' : ''}${q}개</small></div>`}</div>`; }).join('');
   return `<div class="pg1"><div class="dh"><img src="../img/logo_clear.png" alt="ARKAIN"><div><span>상담 번호</span><b>${esc(C.id)}</b><span>작성일</span><b>${ds}</b></div></div>
     <h1>주문 확인서</h1><p class="hi">${esc(c.name)} 고객님의 가구를 아래 내용으로 한 점씩 제작해 드립니다.</p>
     <h4 style="margin-top:0">주문 내역<span>가구 ${qtyAll()}개</span></h4>${items}
