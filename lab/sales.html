@@ -9,13 +9,14 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="v5.css">
 <style>
-  /* 영업 상담 (v6.7 ~ v7.2): 매장 · 현장에서 태블릿으로 고객과 같이 보며 상담 → 고객 정보 → 안내 · 동의 → 확인서.
+  /* 영업 상담 (v6.7 ~ v7.3): 매장 · 현장에서 태블릿으로 고객과 같이 보며 상담 → 고객 정보 → 안내 · 동의 → 확인서.
      고객 정보는 이 기기(브라우저)에만 저장 — 서버 · 저장소로 보내지 않음 */
   html, body { height: 100%; }
   body { font-size: 17px; background: var(--bg2); -webkit-tap-highlight-color: transparent; }
   .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 max(16px, env(safe-area-inset-left)); background: #fff; border-bottom: 1px solid var(--line); }
   .top .logo img { height: 22px; display: block; }
   .top .ttl { font-size: 17px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+  .ver { font-size: 12px; color: #a39b90; margin-left: -6px; }
   .steps { display: flex; gap: 4px; margin: 0 auto; background: #f3f1ee; border-radius: 999px; padding: 4px; }
   .steps button { height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 16px; font-weight: 700; color: var(--sub); cursor: pointer; white-space: nowrap; }
   .steps button i { font-style: normal; font-variant-numeric: tabular-nums; margin-right: 6px; opacity: .7; }
@@ -186,6 +187,18 @@
   table.pv { font-size: 13.5px; line-height: 1.45; letter-spacing: -0.02em; } table.pv th, table.pv td { border: 0; padding: 3px 0; background: none; } table.pv th { width: 104px; font-weight: 500; color: var(--sub); }
   .notices .chk { padding: 6px 2px; gap: 11px; align-items: center; font-size: 15px; line-height: 1.4; letter-spacing: -0.02em; border-top: 1px solid #eee9e1; } .notices .chk input { width: 22px; height: 22px; margin: 0; } .notices .chk span { color: #4b4b50; } .notices .chk b { color: var(--ink); } .notices .chk:first-child { border-top: 0; }
   .old { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .old .btn2 { margin-left: auto; background: #fff; }
+  @media (max-width: 1140px) { #p4 > h2, #p4 > p { display: none; } main.fin { padding-top: 14px; } main.fin ~ .foot .sum { display: none; } }
+  @media (min-width: 700px) and (max-width: 860px) { .f4 .btn2 { padding: 0 14px; font-size: 15px; } }
+  @media (min-width: 700px) and (max-width: 960px) and (max-height: 600px) { .top { height: 54px; } .rc-bar { height: 38px; border-radius: 0; } main { gap: 8px; padding-top: 8px; } }
+  @media (max-width: 699px) { .foot { flex-wrap: wrap; } .f4 { order: 5; width: 100%; } .f4 .btn2 { flex: 1; padding: 0 6px; height: 44px; font-size: 14px; } main.fin { padding-bottom: 170px; } }
+  .fin4 > .doc { margin: 0 auto; }
+  .f4 { display: flex; gap: 8px; } .f4[hidden], #view4[hidden] { display: none; }
+  .fin4 .kmsg { min-height: 190px; font-size: 15px; }
+  /* 확인서 한눈에 보기: 두 쪽 펼침 */
+  main.fin.spread { max-width: 1500px; padding-top: 12px; } .spread #p4 > h2, .spread #p4 > p { display: none; } .spread .fin4 { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spread .doc { max-width: none; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 0 40px; padding: 22px 30px 18px; } .spread .pg2 { border-left: 1px solid var(--dl); margin-left: -20px; padding-left: 20px; display: flex; flex-direction: column; } .spread .pg2 > :first-child { margin-top: 0; } .spread .pg2 > .kp:first-child > h4 { margin-top: 0; } .spread .pg2 .df { margin-top: auto; }
+  .spread .doc h1 { margin: 8px 0 0; font-size: 28px; } .spread .doc .hi { margin-bottom: 8px; } .spread .doc h4 { margin-top: 10px; } .spread .di { grid-template-columns: 116px minmax(0, 1fr) auto; gap: 2px 16px; padding: 8px 0; } .spread .di.ni { grid-template-columns: minmax(0, 1fr) auto; } .spread .di > img { width: 116px; height: 87px; } .spread .dt { margin-top: 10px; padding: 8px 18px; } .spread .d2 { gap: 0 24px; } .spread .d2 dl { margin-top: 7px; grid-template-columns: 58px minmax(0, 1fr); gap: 2px 8px; } .spread .doc .sg { gap: 20px; } .spread .doc .sg .s { width: 190px; } .spread .doc .df { gap: 10px; font-size: 10.5px; }
+  .spread .side { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; align-items: start; }
   @media (max-width: 1140px) { .fin4 { grid-template-columns: minmax(0, 794px); } }
   @media (min-width: 961px) { .foot .sum { display: none; } main { grid-template-columns: clamp(304px, 26vw, 320px) minmax(0, 1fr); } }
   @media (min-width: 961px) and (max-width: 1180px) { .it { grid-template-columns: 76px minmax(0, 1fr) 132px 108px 40px; gap: 6px 10px; } .it .no { width: 76px; height: 60px; } .rc-p { padding-left: 18px; padding-right: 18px; } }
@@ -209,7 +222,7 @@
   }
   @media (max-width: 1180px) and (min-width: 961px) { main { grid-template-columns: 288px minmax(0, 1fr); gap: 16px; } .rc-p { padding-left: 14px; padding-right: 14px; } }
   @media (max-width: 699px) { .p3g, .cols { grid-template-columns: minmax(0, 1fr); } .p3g .sig { min-height: 150px; } }
-  @media (max-height: 860px) and (min-width: 961px) { .foot { padding-top: 8px; padding-bottom: 8px; } .foot .btn, .foot .btn2 { height: 46px; } main { padding-top: 12px; padding-bottom: 76px; } #rc { top: 76px; } .pane:not(#p4) { padding: 12px 22px 14px; } .pane:not(#p4) > p.lead { display: none; } h2.h { font-size: 24px; margin-bottom: 6px; } .card h3 { margin-bottom: 8px; padding-bottom: 5px; min-height: 30px; } .pane:not(#p4) .card { margin-bottom: 10px; }
+  @media (max-height: 860px) and (min-width: 861px) { .foot { padding-top: 8px; padding-bottom: 8px; } .foot .btn, .foot .btn2 { height: 46px; } main { padding-top: 12px; padding-bottom: 76px; } #rc { top: 76px; } .pane:not(#p4) { padding: 12px 22px 14px; } .pane:not(#p4) > p.lead { display: none; } h2.h { font-size: 24px; margin-bottom: 6px; } .card h3 { margin-bottom: 8px; padding-bottom: 5px; min-height: 30px; } .pane:not(#p4) .card { margin-bottom: 10px; }
     .pane input:not([type=checkbox]) { height: 42px; font-size: 16px; } .pane .cols .chip { min-height: 42px; } .addmemo .btn2 { height: 42px; } .cols .money { gap: 6px 14px; } label.f { gap: 3px; font-size: 14px; } .cols .was { margin-top: 8px; padding: 6px 12px; min-height: 52px; } .note { font-size: 14px; padding: 8px 12px; margin-top: 8px; } .note .chk { padding-top: 6px; font-size: 15px; } .it .no { height: 62px; } .it { padding: 6px 0; } .it .lk button { padding: 2px 0; }
     table.pv th, table.pv td { padding: 1.5px 0; } .notices .chk { padding: 4px 2px; } .notices .chk input { width: 20px; height: 20px; } }
   @media (max-width: 760px) {
@@ -219,15 +232,18 @@
     .top .ttl { display: none; } .steps button { padding: 0 12px; font-size: 15px; } .steps button span { display: none; }
     .grid2 { grid-template-columns: 1fr; }
     .it { grid-template-columns: 72px minmax(0, 1fr) 44px; } .it .no { width: 72px; height: 56px; } .it [data-del] { grid-column: 3; grid-row: 1; } .it .qty { grid-column: 1 / 3; } .it .pr, .it .lk, .it .sx { grid-column: 1 / -1; }
-    .doc { padding: 28px 20px; } .doc h1 { font-size: 30px; margin-top: 28px; } .d2 { grid-template-columns: 1fr; } .dn { columns: 1; } .di { grid-template-columns: 96px minmax(0, 1fr); gap: 4px 14px; } .di > img { width: 96px; height: 72px; } .di .p { grid-column: 1 / -1; }
-    .dt, .doc .sg, .doc .df { flex-direction: column; align-items: stretch; }
   }
   @media (max-width: 560px) { .top { gap: 8px; padding: 0 12px; } .top .logo img { height: 17px; } .steps { padding: 3px; } .steps button { padding: 0 11px; height: 40px; } .top .saved { padding: 0 11px; font-size: 14px; height: 40px; } .foot .btn, .foot .btn2 { padding: 0 18px; font-size: 16px; white-space: nowrap; } .foot .sum { font-size: 13px; } .foot .sum b { display: block; margin: 0; font-size: 19px; } .doc .di dl { grid-template-columns: 72px minmax(0, 1fr); }
     .top .saved span { display: none; } .steps button i { margin: 0; } }
+  @media (max-width: 699px) {
+    .doc { padding: 28px 20px; } .doc h1 { font-size: 30px; margin-top: 28px; } .d2 { grid-template-columns: 1fr; } .dn { columns: 1; } .di { grid-template-columns: 96px minmax(0, 1fr); gap: 4px 14px; } .di > img { width: 96px; height: 72px; } .di .p { grid-column: 1 / -1; }
+    .dt, .doc .sg, .doc .df { flex-direction: column; align-items: stretch; }
+  }
   @media print {
     @page { size: A4; margin: 12mm 14mm 9mm; }
     html, body { height: auto; background: #fff; }
     .top, .foot, .noprint, #rc, #lock, .toast, .pane:not(#p4), #p4 > h2, #p4 > p { display: none !important; }
+    .doc { zoom: 1 !important; } main, .fin4, main.spread .doc, main.spread .pg2 { display: block !important; } main.spread .pg2 { border: 0; margin: 0; padding: 0; }
     main, .fin4 { display: block; padding: 0; max-width: none; } .doc { padding: 0; box-shadow: none; max-width: none; }
     .di, .dt, .dn > div, .kp, .d2, .doc .sg, .dm > * { break-inside: avoid; } .doc h4 { break-after: avoid; }
   }
@@ -235,7 +251,7 @@
 </head>
 <body>
 <div class="top">
-  <a class="logo" href="./" aria-label="쇼룸 메인"><img src="../img/logo_clear.png" alt="ARKAIN"></a><b class="ttl">영업 상담</b>
+  <a class="logo" href="./" aria-label="쇼룸 메인"><img src="../img/logo_clear.png" alt="ARKAIN"></a><b class="ttl">영업 상담</b><small class="ver" id="ver"></small>
   <nav class="steps" id="steps" aria-label="상담 단계">
     <button data-s="1"><i>1</i><span>상담 내역</span></button><button data-s="2"><i>2</i><span>고객 정보</span></button><button data-s="3"><i>3</i><span>안내 · 동의</span></button><button data-s="4"><i>4</i><span>확인서</span></button>
   </nav>
@@ -340,14 +356,10 @@
   <!-- 4. 확인서 -->
   <section class="pane" id="p4" hidden>
     <h2 class="h">확인서가 준비됐어요.</h2>
-    <p class="lead">인쇄하거나 PDF로 저장해 고객님께 드려요. 저장하면 이 태블릿의 「저장된 상담」에 남아요.</p>
+    <p class="lead">고객님과 함께 확인하고, 인쇄하거나 PDF로 드려요. 이 태블릿의 「저장된 상담」에도 남아요.</p>
     <div class="fin4">
     <div class="doc" id="doc"></div>
     <div class="side noprint">
-      <div class="card">
-        <h3>확인서 전달</h3>
-        <div class="stack"><button class="btn2" id="print">인쇄 · PDF 저장</button><button class="btn2" id="copy">내용 복사</button><button class="btn2" id="new">새 상담 시작</button></div>
-      </div>
       <div class="card" id="kakao-card">
         <h3>카카오톡 안내 <small id="k-state"></small></h3>
         <b>1. 고객님이 아카인 채널을 추가해요</b>
@@ -371,7 +383,7 @@
 
 <div class="foot">
   <span class="sum" id="f-sum"></span><span class="sp"></span>
-  <button class="btn2" id="back">이전</button><button class="btn" id="next">다음</button>
+  <span class="f4" id="f4"><button class="btn2" id="view4"></button><button class="btn2" id="new">새 상담</button><button class="btn2" id="copy">내용 복사</button><button class="btn2" id="print">인쇄 · PDF</button></span><button class="btn2" id="back">이전</button><button class="btn" id="next">다음</button>
 </div>
 
 <div id="std" hidden role="dialog" aria-label="기본 모델">
@@ -405,6 +417,13 @@
 
 <script src="../config.js?v=11"></script>
 <script>
+// ============ 버전 (v7.3): 브라우저가 기억한 예전 화면이면 스스로 새로 고침 — 올릴 때마다 VER 을 바꿀 것 ============
+const VER = '7.3'; document.getElementById('ver').textContent = 'v' + VER;
+async function checkVer() {      // 작성 중인 상담은 이 기기에 저장돼 있어 새로 고쳐도 남음
+  try { const t = await (await fetch(location.pathname, { cache: 'no-cache' })).text(), m = t.match(/const VER = '([\d.]+)'/);
+    if (m && m[1] !== VER && sessionStorage.getItem('arkain.sales.ver') !== m[1]) { sessionStorage.setItem('arkain.sales.ver', m[1]); location.reload(); } } catch (e) { }
+}
+checkVer();
 // ============ 설정 · 안내 문구 (대표 확인 뒤 바꿀 곳) ============
 // 입금 계좌는 공개 저장소에 적지 않음 — config.js 의 ARKAIN_SALES.bank 에 넣으면 확인서에 나옴, 비우면 「담당자가 안내」
 const CFG = Object.assign({ bank: '', pickup: '', freight: '' }, window.ARKAIN_SALES || {});
@@ -488,7 +507,7 @@ const total = (c = C) => { const s = c.items.reduce((a, x) => a + num(x.price) *
 const signed = n => (n < 0 ? '−' : '+') + won(Math.abs(n));
 const discName = t => t.pct ? `할인 ${t.pct}%` : '할인';
 // 담기 (기본 모델 · 3D 공통): 처음 가격 · 배송비를 기억 → 「되돌리기」
-function addItem(x) { x.base = num(x.price) || 0; C.items.push(x); if (x.ship && !C.ship) C.ship = C.ship0 = x.ship; keep(); drawItems(); toast(`${x.name} 담았어요${x.price ? '' : ' — 금액은 직접 넣어 주세요'}`); }
+function addItem(x) { x.base = num(x.price) || 0; C.items.push(x); if (x.ship && !C.ship) C.ship = C.ship0 = x.ship; keep(); drawItems(); fitPane(); toast(`${x.name} 담았어요${x.price ? '' : ' — 금액은 직접 넣어 주세요'}`); }
 const openSpec = new WeakSet();      // 「내용 고치기」로 펼친 가구
 function drawItems() {
   $('#n-items').textContent = C.items.length ? C.items.length + '개' : '';
@@ -505,7 +524,7 @@ function drawItems() {
     r.querySelector('[data-k="price"]').onblur = e => { e.target.value = x.price ? num(x.price).toLocaleString('ko-KR') : ''; };
     r.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { x.qty = Math.max(1, (+x.qty || 1) + +b.dataset.q); keep(); drawItems(); });
     const sx = r.querySelector('[data-sx]'); if (sx) sx.onclick = () => { openSpec.add(x); drawItems(); $(`#items .it[data-i="${r.dataset.i}"] textarea`).focus(); };
-    r.querySelector('[data-del]').onclick = () => { if (confirm(`${x.name || (+r.dataset.i + 1) + '번'} 을(를) 뺄까요?`)) { C.items.splice(+r.dataset.i, 1); keep(); drawItems(); } };
+    r.querySelector('[data-del]').onclick = () => { if (confirm(`${x.name || (+r.dataset.i + 1) + '번'} 을(를) 뺄까요?`)) { C.items.splice(+r.dataset.i, 1); keep(); drawItems(); fitPane(); } };
   });
   drawTot();
 }
@@ -581,7 +600,7 @@ function dateNote() {
   const p = plus14(), want = new Date(v + 'T12:00');
   el.innerHTML = want < p ? `<div class="note">보통 발송 예상(대략 ${p.getMonth() + 1}월 ${p.getDate()}일)보다 빨라요. <b>날짜를 맞출 수 있는지 꼭 확인</b>해 주세요.</div>` : `<div class="note">희망 날짜로 적어 둘게요. 확정 날짜는 제작 뒤 연락드려요.</div>`;
 }
-function chips(id, k) { $$(`#${id} .chip`).forEach(b => { b.classList.toggle('on', C.cust[k] === b.dataset.v); b.onclick = () => { C.cust[k] = b.dataset.v; if (k === 'recv' && b.dataset.v !== '택배') C.parcelOk = false; keep(); drawCust(); }; }); }
+function chips(id, k) { $$(`#${id} .chip`).forEach(b => { b.classList.toggle('on', C.cust[k] === b.dataset.v); b.onclick = () => { C.cust[k] = b.dataset.v; if (k === 'recv' && b.dataset.v !== '택배') C.parcelOk = false; keep(); drawCust(); fitPane(); }; }); }
 function drawCust() {
   ['name', 'phone', 'addr', 'addr2', 'date'].forEach(k => { if (document.activeElement !== $('#c-' + k)) $('#c-' + k).value = C.cust[k] || ''; });
   $('#c-date').min = today();
@@ -631,17 +650,17 @@ addEventListener('resize', () => { if (step === 3) sizeSig(); });
 function docHtml() {
   const t = total(), c = C.cust, d = new Date(C.at), ds = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`, dl = r => `<dl>${r.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
   const items = C.items.map(x => { const q = +x.qty || 1, p = num(x.price); return `<div class="di${x.img ? '' : ' ni'}">${x.img ? `<img src="${x.img}" alt="">` : ''}<div><div class="n">${esc(x.name)}</div>${specDl(x.spec)}</div><div class="p">${p ? won(p * q) : '상담'}<small>${q > 1 && p ? won(p) + ' × ' : ''}${q}개</small></div></div>`; }).join('');
-  return `<div class="dh"><img src="../img/logo_clear.png" alt="ARKAIN"><div><span>상담 번호</span><b>${esc(C.id)}</b><span>작성일</span><b>${ds}</b></div></div>
+  return `<div class="pg1"><div class="dh"><img src="../img/logo_clear.png" alt="ARKAIN"><div><span>상담 번호</span><b>${esc(C.id)}</b><span>작성일</span><b>${ds}</b></div></div>
     <h1>주문 확인서</h1><p class="hi">${esc(c.name)} 고객님의 가구를 아래 내용으로 한 점씩 제작해 드립니다.</p>
     <h4 style="margin-top:0">주문 내역<span>가구 ${qtyAll()}개</span></h4>${items}
     <div class="dt">${dl([['가구 합계', won(t.s)], ['배송비', won(t.ship)], ...(t.disc ? [[discName(t), '−' + won(t.disc)]] : [])])}<div class="a"><span>최종 금액</span><b>${won(t.all)}</b></div></div>
     ${C.items.some(x => x.std === false) ? '<p class="small">맞춤 크기 금액은 예상가예요. 제작 가능 여부와 금액은 확정 때 다시 확인해요.</p>' : ''}
     <div class="d2"><div><h4>받는 분</h4>${dl([['성함', esc(c.name)], ['연락처', esc(c.phone)], ['주소', `${esc(c.addr)} ${esc(c.addr2)}`]])}</div>
       <div><h4>결제 · 배송</h4>${dl([['결제 방법', c.pay === '입금' ? '계좌 입금' + (CFG.bank ? ` (${esc(CFG.bank)})` : '') + '<br>입금 확인 뒤 제작 시작' : c.pay === '카드' ? '카드 결제' : ''], ['받는 방법', esc(c.recv) + (c.recv === '택배' ? ` (파손 위험 안내 ${C.parcelOk ? '확인함' : '<b>미확인</b>'})` : '')], ['희망 날짜', c.date ? esc(fmtDate(c.date)) + ' (확정은 제작 뒤 연락)' : '제작이 끝나는 대로']])}</div></div>
-    ${C.memos.length ? `<h4>상담 메모</h4><div class="dm">${C.memos.map(m => `<time>${esc(m.t)}</time><span>${esc(m.x)}</span>`).join('')}</div>` : ''}
+    </div><div class="pg2">${C.memos.length ? `<h4>상담 메모</h4><div class="dm">${C.memos.map(m => `<time>${esc(m.t)}</time><span>${esc(m.x)}</span>`).join('')}</div>` : ''}
     <div class="kp"><h4>제작 · 배송 안내<span>${nDone()} / ${NL().length} 확인</span></h4><div class="dn${C.nv === 8 ? ' one' : ''}">${NL().map(([k, h, x]) => `<div>${C.nv === 8 ? `<i>${C.notice[k] ? '✓' : '☐'}</i>${x}` : h ? `<b><i>${C.notice[k] ? '✓' : '☐'}</i>${h}</b>${x}` : `${C.notice[k] ? '✓' : '☐'} ${x.replace(/<\/?b>/g, '')}`}</div>`).join('')}</div></div>
     <h4>개인정보 수집 · 이용<span>${C.agree === true ? '✓ 동의함' : C.agree === false ? '동의하지 않음' : '답 없음'}</span></h4><div class="sg"><div><p class="small">목적: 주문 접수 · 제작 · 배송 · 결제 확인 · A/S 연락 / 항목: 성함 · 연락처 · 주소 · 결제 방법 · 배송 희망 날짜 · 받는 방법 / 기간: 주문 · 배송 · A/S가 끝날 때까지(법령이 정한 기록은 그 기간) / 택배 · 화물로 받으실 때 배송 업체에 성함 · 연락처 · 주소 전달 / 동의하지 않을 수 있으나 이 경우 주문 제작 · 배송 불가</p><p class="y">위 내용을 안내받고 확인했습니다.</p></div><div class="s"><div>${C.sign ? `<img src="${C.signT || C.sign}" alt="서명">` : ''}</div><span>고객 서명<b>${esc(c.name)}</b></span></div></div>
-    <div class="df"><span>Designed for Nature. Built for Living.</span><span>고객센터 평일 10:00~17:00 (점심 12:30~13:30) · showroom.arkain.co.kr</span></div>`;
+    <div class="df"><span>Designed for Nature. Built for Living.</span><span>고객센터 평일 10:00~17:00 (점심 12:30~13:30) · showroom.arkain.co.kr</span></div></div>`;
 }
 function docText() {
   const t = total(), c = C.cust;
@@ -756,7 +775,7 @@ const PKEY = 'arkain.sales.pin.v1', IDLE = 10 * 60 * 1000;
 const hashPin = async p => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('arkain-sales:' + p)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); };
 let pin = '', pinMode = 'unlock', pinNew = '', fails = 0, waitUntil = 0, idleT = null;
 function lock() { $('#lock').hidden = false; pinMode = 'unlock'; pin = ''; dots(); $('#lock-h').textContent = '영업 상담'; $('#lock-p').textContent = '비밀번호 4자리를 눌러 주세요.'; $('#lock-msg').textContent = ''; try { sessionStorage.removeItem('arkain.sales.open'); } catch (e) { } }
-const unlock = () => { $('#lock').hidden = true; try { sessionStorage.setItem('arkain.sales.open', '1'); } catch (e) { } idle(); };
+const unlock = () => { $('#lock').hidden = true; try { sessionStorage.setItem('arkain.sales.open', '1'); } catch (e) { } idle(); checkVer(); };
 const dots = () => $$('#dots i').forEach((d, i) => d.classList.toggle('on', i < pin.length));
 const idle = () => { clearTimeout(idleT); idleT = setTimeout(() => { if ($('#lock').hidden) { lock(); } }, IDLE); };
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if ($('#lock').hidden) idle(); }, { passive: true }));
@@ -797,17 +816,33 @@ function need(s) {      // 그 단계로 가기 전에 빠진 것
 }
 function go(s) {
   const n = s > step ? need(s) : null; if (n) { toast(n[1]); if (n[0] !== step) go(n[0]); return; }
-  step = s; $('#main').classList.toggle('fin', s === 4); $$('.pane').forEach(p => p.hidden = p.id !== 'p' + s);
+  step = s; $('#main').classList.toggle('fin', s === 4); $('#main').classList.remove('spread'); $$('.pane').forEach(p => p.hidden = p.id !== 'p' + s);
   $$('#steps button').forEach(b => { b.classList.toggle('on', +b.dataset.s === s); b.classList.toggle('done', +b.dataset.s < s); });
   if (s === 1) { drawItems(); drawMemos(); } if (s === 2) drawCust(); if (s === 3) { drawAgree(); requestAnimationFrame(sizeSig); }
   if (s === 4) { $('#doc').innerHTML = docHtml(); save(true); toast('확인서를 만들고 이 태블릿에 저장했어요'); drawKakao(); }
-  foot(); window.scrollTo({ top: 0 });
+  foot(); window.scrollTo({ top: 0 }); fitDoc(); fitPane();
 }
 function foot() {
   const t = total(); drawRc(); $('#f-sum').innerHTML = `${C.items.length ? `가구 ${qtyAll()}개` : '담은 가구 없음'} · 최종<b>${won(t.all)}</b>`;
-  $('#back').hidden = step === 1;
+  $('#back').hidden = step === 1; $('#f4').hidden = step !== 4;
   $('#next').textContent = step === 1 ? '다음: 고객 정보' : step === 2 ? '다음: 안내 · 동의' : step === 3 ? '확인서 만들기' : '저장하기';
 }
+// 확인서 보기: 한눈에(가로 화면 = 두 쪽 펼침 · 세로 화면 = 화면에 맞춰 줄임) / A4 그대로. 인쇄는 늘 A4
+const wide4 = matchMedia('(min-width: 861px) and (max-height: 900px)');
+function fitDoc() {
+  if (step !== 4) return; const d = $('#doc'), a4 = !!fitDoc.a4, sp = wide4.matches && !a4; $('#main').classList.toggle('spread', sp);
+  d.style.zoom = ''; $('#view4').hidden = !wide4.matches; $('#view4').textContent = a4 ? '한눈에 보기' : 'A4로 보기';
+  if (sp) { const z = (innerHeight - 76 - $('.foot').offsetHeight - 6) / d.offsetHeight; if (z < 1) d.style.zoom = Math.max(0.8, z).toFixed(3); return; }
+  if (innerWidth < 700 || a4) return;
+  const h = innerHeight - 64 - $('.foot').offsetHeight - 28, z = Math.min(1, d.parentElement.clientWidth / 794, Math.max(0.72, h / d.offsetHeight)); if (z < 1) d.style.zoom = z.toFixed(3);
+}
+// 1 · 2 단계: 조금 넘치면 화면에 맞춰 줄임 (82% 까지, 서명이 있는 3 단계는 줄이지 않음)
+function fitPane() {
+  if (step > 2) return; const d = $('#p' + step); d.style.zoom = ''; if (innerWidth < 700) return;
+  const h = innerHeight - $('.foot').offsetHeight - 8 - d.getBoundingClientRect().top - scrollY, z = h / d.offsetHeight; if (z < 1) d.style.zoom = Math.max(0.82, z).toFixed(3);
+}
+let fitW = innerWidth;      // 태블릿 자판이 올라올 때(높이만 바뀜)는 그대로
+$('#view4').onclick = () => { fitDoc.a4 = !fitDoc.a4; fitDoc(); scrollTo(0, 0); }; addEventListener('resize', () => { if (innerWidth === fitW) return; fitW = innerWidth; fitDoc(); fitPane(); });
 $('#next').onclick = () => step < 4 ? go(step + 1) : save();
 $('#back').onclick = () => go(Math.max(1, step - 1));
 $$('#steps button').forEach(b => b.onclick = () => go(+b.dataset.s));
