@@ -669,11 +669,11 @@
   .res small, .info small { display: block; margin-top: 6px; font-weight: 500; }
   #mat-res.no { color: #8a2020; }
   .btab { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 6px 8px; align-items: baseline; } .btab i { font-style: normal; font-size: 12px; color: var(--sub); text-align: right; } .btab span { font-weight: 700; } .btab em { font-style: normal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; } html.embed body:is([data-line="light"], [data-line="plain"]) #matbox { display: none; }
-  /* v7.5 소식 카드 (대표 12-23): 왼쪽 안내 패널 바로 아래 · 폭은 패널과 같게 · 높이는 폭보다 조금 짧게(250). 광고와 실제 구매 · 후기 소식이 같은 모양으로 번갈아 나옴 */
+  /* v7.5 소식 카드 (대표 12-23): 왼쪽 안내 패널 바로 아래 · 폭은 패널과 같게 · 높이 200 (대표 12-23: 250 → 더 작게). 광고와 실제 구매 · 후기 소식이 같은 모양으로 번갈아 나옴 */
   #news { display: none; }
   html.embed #news { display: block; position: relative; overflow: hidden; border-radius: 18px; background: #2b211b; color: #fff; box-shadow: 0 4px 20px rgba(18,21,25,.06); }
   html.embed #lcol { height: calc(100% - 48px); pointer-events: none; } html.embed #lcol > * { pointer-events: auto; } html.embed #lcol > #quote, html.embed #lcol > .bottom { flex: none; }
-  html.embed #lcol > #news { flex: 0 1 250px; min-height: 0; } html.embed #lcol > #news.off, #news:empty { display: none; }
+  html.embed #lcol > #news { flex: 0 1 200px; min-height: 0; } html.embed #lcol > #news.off, #news:empty { display: none; }
   #news .nw { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 18px 18px 34px; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s .7s; cursor: pointer; text-align: left; border: 0; background: none; color: inherit; font: inherit; width: 100%; }
   #news .nw.on { opacity: 1; visibility: visible; transition: opacity .7s ease; }
   #news .nw img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 50%); }
@@ -685,7 +685,7 @@
   #news .dots { position: absolute; z-index: 2; left: 12px; bottom: 8px; display: flex; } #news .dots button { width: 18px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
   #news .dots button::before { content: ''; width: 6px; height: 6px; border-radius: 9px; background: rgba(255,255,255,.45); transition: width .3s, background .3s; } #news .dots button.on::before { width: 14px; background: #fff; }
   #news :focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-  @media (max-width: 900px) { html.embed .v5sec #news { height: 250px; margin: 26px 0 6px; } }
+  @media (max-width: 900px) { html.embed .v5sec #news { height: 200px; margin: 26px 0 6px; } }
   @media (min-width: 901px) and (max-height: 830px) {      /* 낮은 창: 위 두 칸을 조금 조여 카드 자리를 만듦 */
     html.embed #lcol { gap: 10px; top: 16px; height: calc(100% - 32px); max-height: none; } html.embed #quote { padding: 14px 18px 8px; } #quote .qr { padding: 5px 0; } html.embed #quote .bar { padding: 10px 0 8px; } html.embed #quote .bar .pr { margin-top: 4px; }
     html.embed #lcol .vrow { padding: 8px; gap: 6px; } html.embed #lcol .vrow .views button, html.embed #lcol .vrow .doorbtn, html.embed #lcol .vrow .tb { height: 38px; font-size: 14px; }
@@ -735,7 +735,7 @@
     html.consult body.typing #stage { position: relative; }      /* 글자 넣을 때는 그림을 놓아 줌 (자판이 가림) */
   }
 </style>
-<script src="../config.js?v=12"></script>
+<script src="../config.js?v=13"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>

@@ -20,6 +20,7 @@ window.ARKAIN_SALES = {
 //   그림 문자 · 재촉 문구 · 확인 안 된 숫자는 쓰지 않기 (docs/톤앤매너.md)
 window.ARKAIN_ADS = [
   { ey: '맞춤 제작', t: '놓을 자리에 맞춰 5cm 단위로', s: '5cm마다 15,000원', img: '../img/intro/3.webp', at: '50% 40%', sec: 'size' },
+  { ey: '쉬어 가기', t: '초보 사장의 수족관 타이쿤', s: '도트 미니게임 해 보기', img: '../img/ad/wide_game.png', at: '50% 45%', url: 'game.html' },
   { ey: '아카인 퓨어', t: '나뭇결 그대로, 원목 수조 가구', s: '멀바우 · 고무나무', img: '../img/intro/8.webp', at: '50% 62%', go: ['pure', '멀바우', 600, 450] },
   { ey: '아카인 라이트', t: '작은 수조엔, 가벼운 1단', s: '쇼룸에서 3D로 보기', img: '../img/ad/wide_light1.jpg', at: '50% 40%', go: ['light', '화이트', 300, 300, 1] },
   { ey: '아카인 모노', t: '거실에 놓는 HPL 수조 가구', s: '화이트 · 월넛', img: '../img/intro/2.webp', at: '60% 50%', go: ['mono', '화이트', 600, 450] },

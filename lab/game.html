@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>수족관 타이쿤</title>
+<meta name="claude:search" content="수족관 타이쿤은 골목 가게를 물려받은 초보 사장이 멋진 수족관 사장이 되는 도트 경영 게임이에요. 수조를 놓고 물고기를 기르며 직원 · 홍보 · 납품 · 고객 문의 · 연구를 꾸리고, 분기 시상식과 깜짝 미션, 여러 엔딩을 만나요. Pixel art aquarium shop tycoon and management simulation game in Korean, with chiptune music and saves.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="초보 사장이 멋진 수족관 사장이 되는 아카인 쇼룸 도트 미니게임">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23f2803a' d='M0 2h1v1h1v-1h4v1h1v1h1v1h-1v1h-4v-1h-1v1h-1z'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#17324a">
+<style>
+@font-face{font-family:Galmuri14;src:url(game/Galmuri14.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Galmuri11B;src:url(game/Galmuri11-Bold.woff2) format('woff2');font-display:swap}
+</style>
+<link rel="stylesheet" href="game/game.css?v=1">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="r"><span id="dt"></span><span id="nm"></span><span class="sp"></span><div id="sp" role="group" aria-label="빠르기"><button data-v="0" data-ic="pause" aria-label="멈춤"></button><button data-v="1" data-ic="play" aria-label="보통 빠르기"></button><button data-v="2">×2</button><button data-v="4">×4</button></div></div>
+    <div class="r"><span id="mn"></span><span class="sp"></span><span class="st" title="평판" data-ic="star"><span id="rp"></span></span><span class="st f" title="팔로워" data-ic="heart"><span id="fo"></span></span><span class="st" title="체력" data-ic="bolt" style="width:84px"><span class="bar" id="sta"><i></i></span></span></div>
+    <i id="day"></i>
+  </header>
+  <main id="stage">
+    <canvas id="cv" aria-label="우리 가게"></canvas>
+    <div id="tick" hidden></div>
+    <div id="toast" role="status"></div>
+    <div id="rail"><button class="fab" id="b-feed" data-ic="food">밥 주기</button><button class="fab" id="b-water" data-ic="drop">물 갈기</button><button class="fab" id="b-rest" data-ic="bed">쉬기</button><button class="fab" id="snd"></button></div>
+  </main>
+  <div id="side"><section id="sheet" aria-label="메뉴"></section></div>
+  <button id="goal"></button>
+  <nav id="nav"><button data-go="shop" data-ic="cart">구매</button><button data-go="biz" data-ic="biz">사업</button><button data-go="people" data-ic="man">사람</button><button data-go="lab" data-ic="lab">연구</button><button data-go="log" data-ic="cup">기록</button></nav>
+</div>
+<div id="ti"><canvas aria-label="수족관 타이쿤"></canvas><div class="m"></div></div>
+<div id="ov"></div>
+<script>window.AQ_HOME = 'index.html';</script>
+<script src="game/data.js?v=1"></script>
+<script src="game/sim.js?v=1"></script>
+<script src="game/art.js?v=1"></script>
+<script src="game/audio.js?v=1"></script>
+<script src="game/ui.js?v=1"></script>
+</body>
+</html>
