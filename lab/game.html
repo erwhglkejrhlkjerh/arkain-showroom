@@ -13,20 +13,20 @@
 @font-face{font-family:ui;font-weight:800;src:url(game/ui-800.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Galmuri11B;src:url(game/Galmuri11-Bold.woff2) format('woff2');font-display:swap}
 </style>
-<link rel="stylesheet" href="game/game.css?v=5">
+<link rel="stylesheet" href="game/game.css?v=6">
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="r"><span id="dt"></span><span id="nm"></span><span class="sp"></span><div id="sp" role="group" aria-label="빠르기"><button data-v="0" data-ic="pause" aria-label="멈춤"></button><button data-v="1" data-ic="play" aria-label="보통 빠르기"></button><button data-v="2">×2</button><button data-v="4">×4</button></div></div>
     <div class="r"><span id="mw" data-ic="coin"><span id="mn"></span></span><span class="sp"></span><span class="st" title="평판" data-ic="star"><span id="rp"></span></span><span class="st f" title="팔로워" data-ic="heart"><span id="fo"></span></span><span class="st" title="체력" data-ic="bolt" style="width:84px"><span class="bar" id="sta"><i></i></span></span></div>
-    <i id="day"></i>
+    <div class="r" id="tm"><span id="ph"></span><canvas id="ck" role="img"></canvas><span id="tb"><i></i><u></u></span><span id="tl"></span></div>
   </header>
   <main id="stage">
     <canvas id="cv" aria-label="우리 가게"></canvas>
     <div id="tick" hidden></div>
     <div id="toast" role="status"></div>
-    <div id="rail"><button class="fab" id="b-feed" data-ic="food">밥 주기</button><button class="fab" id="b-water" data-ic="drop">물 갈기</button><button class="fab" id="b-rest" data-ic="bed">쉬기</button><button class="fab" id="snd"></button></div>
+    <div id="rail"><button class="fab" id="b-feed" data-ic="food">밥 주기</button><button class="fab" id="b-water" data-ic="drop">물 갈기</button><button class="fab" id="b-rest">열기</button><button class="fab" id="snd"></button></div>
   </main>
   <div id="side"><section id="sheet" aria-label="메뉴"></section></div>
   <button id="goal"></button>
@@ -35,12 +35,13 @@
 <div id="ti"><canvas aria-label="수족관 타이쿤"></canvas><canvas id="tf" aria-hidden="true"></canvas><div class="m"></div></div>
 <div id="ov"></div>
 <script>window.AQ_HOME = 'index.html';</script>
-<script src="game/data.js?v=5"></script>
-<script src="game/guest.js?v=5"></script>
-<script src="game/sim.js?v=5"></script>
-<script src="game/art.js?v=5"></script>
-<script src="game/fish.js?v=5"></script>
-<script src="game/audio.js?v=5"></script>
-<script src="game/ui.js?v=5"></script>
+<script src="game/data.js?v=6"></script>
+<script src="game/market.js?v=6"></script>
+<script src="game/guest.js?v=6"></script>
+<script src="game/sim.js?v=6"></script>
+<script src="game/art.js?v=6"></script>
+<script src="game/fish.js?v=6"></script>
+<script src="game/audio.js?v=6"></script>
+<script src="game/ui.js?v=6"></script>
 </body>
 </html>

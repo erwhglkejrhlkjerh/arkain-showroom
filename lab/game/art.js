@@ -70,6 +70,18 @@
     ask: ['...oooooo...', '..oOOOOOOo..', '.oOOOWWOOOo.', 'oOOOWOOWOOOo', 'oOOOOOOWOOOo', 'oOOOOOWOOOOo', 'oOOOOWOOOOOo', 'oOOOOWOOOOOo', 'oOOOOOOOOOOo', '.oOOOWOOOOo.', '..oOOOOOOo..', '...oooooo...'],
     spark: ['.....oo.....', '.....YYo....', '....oYYo....', '...oYWWYo...', '.ooYWWWWYoo.', 'oYYWWWWWWYYo', '.ooYWWWWYoo.', '...oYWWYo...', '....oYYo....', '....oYYo....', '.....oo.....', '............'],
     note: ['......ooooo.', '.....oGGGGo.', '.....oGGGGo.', '.....oGooGo.', '.....oGo.oGo', '.....oGo.oGo', '..oooGo.ooGo', '.oGGGGooGGGo', 'oGGGGGoGGGGo', 'oGGGGooGGGo.', '.oooo..ooo..', '............'],
+    g_feed: ['...oooooo...', '..oRRRRRRo..', '..oooooooo..', '.oOOOOOOOOo.', '.oOWWWWWWOo.', '.oOWoOOWWOo.', '.oOWOOOOoOo.', '.oOWoOOWWOo.', '.oOWWWWWWOo.', '.oOOOOOOOOo.', '.oOOOOOOOOo.', '..oooooooo..'],
+    g_cond: ['....oooo....', '....oWWo....', '....oooo....', '...oBBBBo...', '..oBBBBBBo..', '..oWWWWWWo..', '..oWBBBBWo..', '..oWBBBBWo..', '..oWWWWWWo..', '..oBBBBBBo..', '..oBBBBBBo..', '...oooooo...'],
+    g_net: ['..........oo', '.........oTo', '........oTo.', '..oooooooo..', '.oGGGGGGo...', 'oGcGcGcGo...', 'oGGcGcGGo...', 'oGcGcGcGo...', 'oGGcGcGGo...', '.oGcGcGo....', '..oGGGo.....', '...ooo......'],
+    g_sand: ['............', '..oooooooo..', '.oTTTTTTTTo.', '.oTYYYYYYTo.', '.oTYoYYoYTo.', '.oTYYYYYYTo.', '.oTTTTTTTTo.', '.oTyTTyTTTo.', '.oTTTyTTyTo.', '.oTyTTTTTTo.', '.oTTTTyTTTo.', '..oooooooo..'],
+    g_weed: ['..o....o....', '.oGo..oGo.o.', '.oGGo.oGooGo', '..oGGooGoGGo', '...oGGGGGGo.', '.oo.oGGGGo..', 'oGGooGGGo...', '.oGGGGGGo...', '..ooGGGo....', '...oTTTTo...', '...oTTTTo...', '...oooooo...'],
+    g_wood: ['............', '.oo......oo.', 'oTTo...ooTTo', '.oTToooTTTo.', '..oTTTTTTo..', '.ooTTyTTo...', 'oTTTTTTTo...', '.ooTyTTTTo..', '..oTTooTTTo.', '.oTTo..oTTTo', '.oTo....oTTo', '.oo......oo.'],
+    g_heat: ['....oooo....', '....oRRo....', '....oRRo....', '...oooooo...', '...oWWWWo...', '...oWROWo...', '...oWRWWo...', '...oWOWWo...', '...oWWROo...', '...oWROWo...', '...oWWWWo...', '...oooooo...'],
+    g_filt: ['.oooooooooo.', '.oVVVVVVVVo.', '.oVooooooVo.', '.oVoBBBBoVo.', '.oVoBWBBoVo.', '.oVooooooVo.', '.oVVVVVVVVo.', '.oVoVoVoVVo.', '.oVoVoVoVVo.', '.oVoVoVoVVo.', '.oVVVVVVVVo.', '.oooooooooo.'],
+    g_lamp: ['............', 'oooooooooooo', 'oVVVVVVVVVVo', 'oooooooooooo', '.YYYYYYYYYY.', '..YWWWWWWY..', '..Y.WWWW.Y..', '.Y...WW...Y.', '.Y...YY...Y.', 'Y....YY....Y', '............', '............'],
+    g_salt: ['............', '...oooooo...', '..oWWWWWWo..', '.oWWWWWWWWo.', '.oBBBBBBBBo.', '.oBWWBBWWBo.', '.oBBWWWWBBo.', '.oBBBBBBBBo.', '.oWWWWWWWWo.', '.oWWWWWWWWo.', '.oWWWWWWWWo.', '..oooooooo..'],
+    box: ['............', '.oooooooooo.', 'oTTTTooTTTTo', 'oTTTTooTTTTo', 'oooooooooooo', 'oTTTTTTTTTTo', 'oTTTTTTTTTTo', 'oTTTyyyyTTTo', 'oTTTTTTTTTTo', 'oTTTTTTTTTTo', 'oooooooooooo', '............'],
+    clock: ['...oooooo...', '..oWWWWWWo..', '.oWWWoWWWWo.', 'oWWWWoWWWWWo', 'oWWWWoWWWWWo', 'oWWWWoWWWWWo', 'oWWWWooooWWo', 'oWWWWWWWWWWo', 'oWWWWWWWWWWo', '.oWWWWWWWWo.', '..oWWWWWWo..', '...oooooo...'],
     up: ['.....oo.....', '....oGGo....', '...oGGGGo...', '..oGGGGGGo..', '.oGGGGGGGGo.', 'ooooGGGGoooo', '...oGGGGo...', '...oGGGGo...', '...oGGGGo...', '...oooooo...', '............', '............'],
   };
   const IP = { o: OUT, Y: '#ffd34d', y: '#e0a52a', W: '#ffffff', R: '#f0506a', B: '#4fb4f0', b: '#3492cf', O: '#ff9a4a', V: '#8a7be0', T: '#a96f42', S: '#ffd9b8', G: '#63c08a', c: '#a9bfd2' }, ic = {};
