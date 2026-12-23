@@ -76,3 +76,4 @@ input[type=text],textarea{width:100%;min-height:48px;border:1px solid var(--ln);
 @media(min-width:640px) and (max-width:899px) and (max-height:500px){#app{grid-template-columns:minmax(0,1fr) 320px}#hud{padding:4px 10px;gap:4px 12px}#nm,#tl,.st.f{display:none}#nav button{height:46px}.fab{height:42px}#goal{min-height:36px;padding:2px 10px}#goal span{-webkit-line-clamp:1}}
 @media(max-width:374px){#tl{display:none}.st.f{display:none}#rail{gap:5px;grid-template-columns:1fr 1fr .85fr 46px}.fab{font-size:15px;gap:4px;padding:0 3px}.fab .ic{width:20px;height:20px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.qs button>.pic{grid-column:1;grid-row:1/3}
