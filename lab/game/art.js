@@ -63,6 +63,13 @@
     snow: ['.....BB.....', '.B...BB...B.', '..B..BB..B..', '...B.BB.B...', '....BWWB....', 'BBBBWWWWBBBB', 'BBBBWWWWBBBB', '....BWWB....', '...B.BB.B...', '..B..BB..B..', '.B...BB...B.', '.....BB.....'],
     fog: ['............', '............', '..WWWWWWW...', '............', 'cccccccccc..', '............', '..WWWWWWWWWW', '............', 'ccccccccc...', '............', '...WWWWWWW..', '............'],
     dusk: ['............', '............', '.....OO.....', '.O...OO...O.', '..O......O..', '....OOOO....', '...OOYYOO...', '...OYYYYO...', 'OOOOOOOOOOOO', '............', '..OOOOOOOO..', '............'],
+    smile: ['...oooooo...', '..oYYYYYYo..', '.oYYYYYYYYo.', 'oYYoYYYYoYYo', 'oYoYoYYoYoYo', 'oYYYYYYYYYYo', 'oYYYYYYYYYYo', 'oYoYYYYYYoYo', 'oYYoYYYYoYYo', '.oYYooooYYo.', '..oYYYYYYo..', '...oooooo...'],
+    sad: ['...oooooo...', '..oBBBBBBo..', '.oBBBBBBBBo.', 'oBBoBBBBoBBo', 'oBBoBBBBoBBo', 'oBBWBBBBBBBo', 'oBBWBBBBBBBo', 'oBBBBooBBBBo', 'oBBBoBBoBBBo', '.oBBBBBBBBo.', '..oBBBBBBo..', '...oooooo...'],
+    wow: ['...oooooo...', '..oYYYYYYo..', '.oYYYYYYYYo.', 'oYYoYYYYoYYo', 'oYYoYYYYoYYo', 'oYYYYYYYYYYo', 'oYYYYooYYYYo', 'oYYYoRRoYYYo', 'oYYYoRRoYYYo', '.oYYYooYYYo.', '..oYYYYYYo..', '...oooooo...'],
+    sweat: ['...oooooo...', '..oYYYYYYoB.', '.oYYYYYYYoBB', 'oYYYYYYYYoBB', 'oYooYYYooYoo', 'oYYYYYYYYYYo', 'oYYYYYYYYYYo', 'oYYYYooYYYYo', 'oYYYoYYoYYYo', '.oYYYYYYYYo.', '..oYYYYYYo..', '...oooooo...'],
+    ask: ['...oooooo...', '..oOOOOOOo..', '.oOOOWWOOOo.', 'oOOOWOOWOOOo', 'oOOOOOOWOOOo', 'oOOOOOWOOOOo', 'oOOOOWOOOOOo', 'oOOOOWOOOOOo', 'oOOOOOOOOOOo', '.oOOOWOOOOo.', '..oOOOOOOo..', '...oooooo...'],
+    spark: ['.....oo.....', '.....YYo....', '....oYYo....', '...oYWWYo...', '.ooYWWWWYoo.', 'oYYWWWWWWYYo', '.ooYWWWWYoo.', '...oYWWYo...', '....oYYo....', '....oYYo....', '.....oo.....', '............'],
+    note: ['......ooooo.', '.....oGGGGo.', '.....oGGGGo.', '.....oGooGo.', '.....oGo.oGo', '.....oGo.oGo', '..oooGo.ooGo', '.oGGGGooGGGo', 'oGGGGGoGGGGo', 'oGGGGooGGGo.', '.oooo..ooo..', '............'],
     up: ['.....oo.....', '....oGGo....', '...oGGGGo...', '..oGGGGGGo..', '.oGGGGGGGGo.', 'ooooGGGGoooo', '...oGGGGo...', '...oGGGGo...', '...oGGGGo...', '...oooooo...', '............', '............'],
   };
   const IP = { o: OUT, Y: '#ffd34d', y: '#e0a52a', W: '#ffffff', R: '#f0506a', B: '#4fb4f0', b: '#3492cf', O: '#ff9a4a', V: '#8a7be0', T: '#a96f42', S: '#ffd9b8', G: '#63c08a', c: '#a9bfd2' }, ic = {};
