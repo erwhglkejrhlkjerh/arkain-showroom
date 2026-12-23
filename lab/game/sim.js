@@ -12,7 +12,7 @@
 
   S.create = (name, owner, seed) => {
     const g = { v: 1, name: name || '물결', owner: owner || 0, seed: seed || (Date.now() & 0x7fffffff), day: 0, t: 0, money: 1500000, loan: 0, rep: 8, fol: 12, sta: 100, csat: 60, karma: 0, rp: 0, shop: 0,
-      tanks: Array(6).fill(null), deco: [], wall: 'w0', floor: 'f0', walls: ['w0'], floors: ['f0'], staff: [], cand: [], tech: [], res: null, ads: [], offers: [], deals: [], inbox: [], news: null, mission: null, lastM: 0, quest: 0, awards: [], dex: [], rares: {}, sat: {}, seen: [],
+      tanks: Array(D.SHOPS[0].cap).fill(null), deco: [], wall: 'w0', floor: 'f0', walls: ['w0'], floors: ['f0'], staff: [], cand: [], tech: [], res: null, ads: [], offers: [], deals: [], inbox: [], news: null, mission: null, lastM: 0, quest: 0, awards: [], dex: [], rares: {}, sat: {}, seen: [],
       st: { sold: 0, rev: 0, clean: 0, ads: 0, born: 0, cs: 0, b2b: 0, rare: 0, dead: 0, mis: 0, visit: 0 }, q: newQ(), hist: [], rivals: D.RIVALS.map(r => ({ n: r.n, rev: 0 })), charmMax: 0, burn: 0, red: 0, rest: 0, plan: [], plan0: 0, end: null, free: false, buyout: 0, log: [] };
     g.tanks.length = D.SHOPS[0].cap; hire(g); plan(g); return g;
   };
@@ -26,7 +26,7 @@
     let c = D.WALLS.find(w => w.id === g.wall).charm + D.FLOORS.find(w => w.id === g.floor).charm + (has(g, 'eco') ? 10 : 0);
     g.deco.forEach(d => c += D.DECO.find(x => x.id === d).charm);
     const kinds = new Set();
-    g.tanks.forEach(t => { if (!t) return; c += cab(t.cab).charm * .6; if (t.n) { kinds.add(t.sp); c += (t.water > 60 ? 1 : -1.5) * (.5 + size(t.size).cap / 40); } });
+    g.tanks.forEach(t => { if (!t) return; c += cab(t.cab).charm * .5; if (t.n) { kinds.add(t.sp); c += (t.water > 60 ? 1 : -1.5) * (.5 + size(t.size).cap / 40); } });
     c += kinds.size * 1.5 + Object.keys(g.rares).filter(k => g.rares[k] > 0).length * 2;
     c = Math.max(0, Math.round(c)); if (c > g.charmMax) g.charmMax = c; return c;
   };
@@ -51,9 +51,9 @@
   const need = (g, m) => g.money >= m ? null : '돈이 모자라요';
 
   // ---- 사장이 하는 일 (안 되면 이유 글을 돌려줌)
-  S.buyTank = (g, id) => { const z = size(id); if ((z.lv || 0) > g.shop) return '더 큰 매장에서 놓을 수 있어요'; const i = g.tanks.indexOf(null); if (i < 0) return '놓을 자리가 없어요'; const e = need(g, z.cost); if (e) return e; pay(g, z.cost); g.tanks[i] = { size: id, cab: 'rack', sp: null, t: null, n: 0, water: 96, hp: 95, full: 90, pm: 1, br: 0, auto: false, sold: 0 }; S.fx('tank', { i }); return null; };
+  S.buyTank = (g, id) => { const z = size(id); if ((z.lv || 0) > g.shop) return '더 큰 매장에서 놓을 수 있어요'; const i = g.tanks.indexOf(null); if (i < 0) return '놓을 자리가 없어요'; const e = need(g, z.cost); if (e) return e; pay(g, z.cost); g.tanks[i] = { size: id, cab: g.tanks[i ^ 1] ? g.tanks[i ^ 1].cab : 'rack', sp: null, t: null, n: 0, water: 96, hp: 95, full: 90, pm: 1, br: 0, auto: false, sold: 0 }; S.fx('tank', { i }); return null; };
   S.sellTank = (g, i) => { const t = g.tanks[i]; if (t.n) return '물고기가 있는 수조는 치울 수 없어요'; g.money += Math.round((size(t.size).cost + cab(t.cab).cost) * .4); g.tanks[i] = null; };
-  S.setCab = (g, i, id) => { const t = g.tanks[i], c = cab(id); if (t.cab === id) return '이미 쓰고 있어요'; const e = need(g, c.cost); if (e) return e; pay(g, c.cost); t.cab = id; S.fx('tank', { i }); };
+  S.setCab = (g, i, id) => { const t = g.tanks[i], c = cab(id); if (t.cab === id) return '이미 쓰고 있어요'; const e = need(g, c.cost); if (e) return e; pay(g, c.cost); t.cab = id; const m = g.tanks[i ^ 1]; if (m) m.cab = id; S.fx('tank', { i }); };
   S.stock = (g, i, id, n, auto) => { const t = g.tanks[i], s = sp(id); if (!S.open(g, s)) return '아직 들일 수 없어요'; if (t.n && t.sp !== id) return '다른 물고기가 살고 있어요'; const fresh = t.sp !== id; t.sp = id; t.t = s.t; n = Math.min(n, S.room(t)); const c = Math.round(S.unit(g, s) * n * (auto ? 1.1 : 1)); if (n < 1) { return '자리가 가득 찼어요'; } if (g.money < c) { if (fresh && !t.n) t.sp = t.t = null; return '돈이 모자라요'; }
     pay(g, c); if (fresh || !t.n) { t.br = 0; t.hp = 92; t.full = 80; t.water = Math.max(t.water, 70); } else t.hp = (t.hp * t.n + 90 * n) / (t.n + n); t.n += n; if (!g.dex.includes(id)) { g.dex.push(id); S.fx('dex', { id }); } S.fx('stock', { i, n }); return null; };
   S.clean = (g, i, free) => { const t = g.tanks[i]; if (!free) { if (g.sta < 6) return '너무 지쳤어요. 조금 쉬어요'; g.sta -= 5; } t.water = Math.min(100, t.water + 55); g.st.clean++; S.fx('clean', { i, free }); return null; };

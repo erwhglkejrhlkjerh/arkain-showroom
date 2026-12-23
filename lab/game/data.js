@@ -36,8 +36,8 @@
     { id: 'mono', n: '모노', cost: 380000, charm: 6, c: ['#f7f6f2', '#cfcac0'], d: '선이 얇고 단정한 HPL 하부장.' },
   ];
   D.SHOPS = [
-    { n: '골목 가게', cols: 3, rows: 2, rent: 200000, cap: 5, staff: 1, cost: 0 }, { n: '상가 1층', cols: 3, rows: 3, rent: 650000, cap: 9, staff: 3, cost: 6000000, rep: 22 },
-    { n: '대로변 매장', cols: 4, rows: 3, rent: 2200000, cap: 12, staff: 5, cost: 26000000, rep: 42 }, { n: '플래그십', cols: 5, rows: 4, rent: 6500000, cap: 20, staff: 8, cost: 95000000, rep: 62 },
+    { n: '골목 가게', cols: 3, rows: 2, rent: 200000, cap: 6, staff: 1, cost: 0 }, { n: '상가 1층', cols: 3, rows: 3, rent: 650000, cap: 10, staff: 3, cost: 6000000, rep: 22 },
+    { n: '대로변 매장', cols: 4, rows: 3, rent: 2200000, cap: 15, staff: 5, cost: 26000000, rep: 42 }, { n: '플래그십', cols: 5, rows: 4, rent: 6500000, cap: 20, staff: 8, cost: 95000000, rep: 62 },
   ];
   D.DECO = [
     { id: 'plant', n: '큰 화분', cost: 60000, charm: 2 }, { id: 'bench', n: '원목 벤치', cost: 120000, charm: 3 }, { id: 'sign', n: '네온 간판', cost: 260000, charm: 5, vis: .05 }, { id: 'rug', n: '물결 러그', cost: 180000, charm: 3 },
