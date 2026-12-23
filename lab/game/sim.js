@@ -14,7 +14,7 @@
   S.create = (name, owner, seed) => {
     const g = { v: 1, name: name || '물결', owner: owner || 0, seed: seed || (Date.now() & 0x7fffffff), day: 0, t: 0, money: 1500000, loan: 0, rep: 8, fol: 12, sta: 100, csat: 60, karma: 0, rp: 0, shop: 0,
       tanks: Array(D.SHOPS[0].cap).fill(null), deco: [], wall: 'w0', floor: 'f0', walls: ['w0'], floors: ['f0'], staff: [], cand: [], tech: [], res: null, ads: [], offers: [], deals: [], inbox: [], news: null, mission: null, lastM: 0, quest: 0, awards: [], dex: [], rares: {}, sat: {}, seen: [],
-      st: { sold: 0, rev: 0, clean: 0, ads: 0, born: 0, cs: 0, b2b: 0, rare: 0, dead: 0, mis: 0, visit: 0, days: 0, goods: 0 }, q: newQ(), hist: [], rivals: D.RIVALS.map(r => ({ n: r.n, rev: 0 })), charmMax: 0, burn: 0, red: 0, rest: 0, plan: [], plan0: 0, end: null, free: false, buyout: 0, log: [], hid: {}, hidAsk: {}, hidQ: 0, share: null, phase: 'prep', eco: 0, mk: null, sup: {}, hot: null, shelf: [null, null, null], sl: 0, td: null, sale: 0, mq: null };
+      st: { sold: 0, rev: 0, clean: 0, ads: 0, born: 0, cs: 0, b2b: 0, rare: 0, dead: 0, mis: 0, visit: 0, days: 0, goods: 0 }, q: newQ(), hist: [], rivals: D.RIVALS.map(r => ({ n: r.n, rev: 0 })), charmMax: 0, burn: 0, red: 0, rest: 0, plan: [], plan0: 0, end: null, free: false, buyout: 0, log: [], hid: {}, hidAsk: {}, hidQ: 0, share: null, phase: 'prep', eco: 0, mk: null, sup: {}, hot: null, shelf: [null, null, null], sl: 0, td: null, sale: 0, mq: null, stars: 0, boxN: 0, unl: [], nets: [] };
     g.tanks.length = D.SHOPS[0].cap; hire(g); S.market(g); g.td = newTd(); return g;
   };
   S.date = g => { const y = Math.floor(g.day / YEAR), q = Math.floor(g.day % YEAR / Q); return { y: y + 1, q, qi: Math.floor(g.day / Q), d: Math.floor(g.day % Q / 3) + 1, s: ['봄', '여름', '가을', '겨울'][q] }; };
@@ -182,7 +182,17 @@
   S.meet = (g, id, k) => { const h = D.HIDDEN.find(h => h.id === id), a = h.a[k], [w, v] = (a[3] || '').split(':'), e = { ...a[2] }; g.hidQ = 0; if (w === 'later') { g.hidAsk[id] = g.day + 15; return { a, e }; } g.hid[id] = g.day;
     if (w === 'alba') g.staff.push({ n: h.n, role: v, trait: 'new', lv: 1, xp: 0, look: 0, guest: id }); if (w === 'invest') { e.m = Math.max(3000000, Math.round((g.hist.length ? g.hist[g.hist.length - 1].rev : 0) * .45 / 100000) * 100000); g.share = { left: 4, r: .06 }; }
     S.apply(g, e); if (w === 'alba') S.fx('hire', {}); return { a, e }; };
-  S.quest = g => { const q = D.QUESTS[g.quest]; if (q && q.ok(g)) { g.quest++; S.apply(g, q.win); S.fx('quest', { q }); return true; } return false; };
+  // 목표: 해내면 화면에 「보상 받기」가 켜지고, 누르면 S.claim 으로 받음 (S.quest 는 예전 호출을 위해 남겨 둠)
+  S.quest = () => false; S.questOk = g => { const q = D.QUESTS[g.quest]; return !!(q && q.ok(g)); };
+  // 하루 별점 3칸: 흑자 · 놓친 손님 · 깨끗한 물. 별 10개마다 선물 상자
+  // 오늘 목표 금액 = 지난 사흘 평균 순이익 (첫날은 0 = 흑자면 됨)
+  S.wonK = m => (m >= 1e5 ? Math.floor(m / 1e4).toLocaleString() + '만' : m.toLocaleString()) + '원'; S.target = g => { const l = g.nets.slice(-3); if (!l.length) return 0; const a = Math.max(0, l.reduce((p, q) => p + q, 0) / l.length), u = a >= 1e6 ? 1e5 : a >= 1e5 ? 1e4 : 1e3; return Math.floor(a / u) * u; };
+  S.BOX = 10; S.rate = (g, r) => [[r.net > 0 && r.net >= S.target(g), S.target(g) ? S.wonK(S.target(g)) + ' 벌기' : '돈 벌기'], [r.sold > 0 && r.miss <= 2, '손님 놓치지 않기'], [g.tanks.some(t => t && t.sp) && g.tanks.every(t => !t || !t.sp || t.water >= 60 && t.hp >= 60), '깨끗한 물']];
+  S.box = g => { const k = 1 + g.shop * 1.6, l = [{ m: Math.round(60000 * k / 10000) * 10000 }, { m: Math.round(120000 * k / 10000) * 10000 }, { rp: 5 }, { s: 45 }, { f: Math.round(60 * k) }, { r: 1 }], e = l[ri(g, 0, l.length - 1)]; g.boxN++; S.apply(g, e); return e; };
+  // 메뉴는 처음부터 다 보이지 않고 하나씩 열림 (목표 번호 또는 날짜 g.day, 3 = 영업일 하루)
+  S.UNL = { biz: g => g.quest >= 3 || g.day >= 6 || g.money < 0, goods: g => g.quest >= 3 || g.day >= 9, people: g => g.inbox.length > 0 || g.quest >= 9 || g.day >= 12 || g.staff.length > 0, deco: g => g.quest >= 5 || g.day >= 12, move: g => g.quest >= 6 || g.day >= 12, lab: g => g.quest >= 8 || g.day >= 18 };
+  S.unlock = g => Object.keys(S.UNL).filter(k => !g.unl.includes(k) && S.UNL[k](g)).map(k => (g.unl.push(k), k));
+  S.claim = g => { const q = D.QUESTS[g.quest]; if (q && q.ok(g)) { g.quest++; S.apply(g, q.win); S.fx('quest', { q }); return true; } return false; };
   S.bars = qi => ({ breed: 20 + qi * 22, charm: Math.round(30 + Math.min(200, qi * 14)), life: 90 + qi * 52, biz: 2 + Math.floor(qi / 4), cs: 86 });
   function quarter(g) {
     const qi = g.day / Q - 1, q = g.q, tax = Math.max(0, Math.round((q.rev - q.cost) * .1 / 1000) * 1000); g.money -= tax; let cut = 0; if (g.share && g.share.left > 0) { cut = Math.round(q.rev * g.share.r / 1000) * 1000; g.money -= cut; if (--g.share.left <= 0) g.share = null; }
@@ -200,6 +210,6 @@
   S.openShop = g => { if (g.phase !== 'prep') return '이미 열었어요'; g.phase = 'open'; g.t = 0; g.sale = 0; plan(g); S.fx('open', {}); return null; };
   S.tick = (g, dt) => { if (g.end || g.phase !== 'open') return; g.t += dt; while (g.plan.length && g.plan[0] <= g.t) { g.plan.shift(); S.fx('visit', S.visit(g)); } if (g.mq && g.t > .35 && g.t < .85) { const m = D.MISSIONS.find(m => m.id === g.mq); g.mq = null; if (m && g.tanks.some(t => t && t.n)) S.fx('mission', { m }); } if (g.t >= 1) { g.t = 1; g.phase = 'close'; g.st.days++; S.fx('closed', {}); } };
   S.report = g => { const d = g.td, f = Object.entries(d.fish), k = Object.entries(d.goods), sum = (l, i) => l.reduce((a, x) => a + x[1][i], 0), cogs = Math.round(sum(f, 2) + sum(k, 2)), fix = g.day < MON ? 0 : Math.round(S.fixed(g) / 5); return { fish: f.sort((a, b) => b[1][1] - a[1][1]), goods: k.sort((a, b) => b[1][1] - a[1][1]), fm: sum(f, 1), gm: sum(k, 1), set: d.set, etc: d.rev - sum(f, 1) - sum(k, 1) - d.set, rev: d.rev, cogs, fix, net: d.rev - cogs - fix, visit: d.visit, miss: d.miss, sold: d.sold, buy: d.buy }; };
-  S.next = g => { g.t = 0; g.sale = 0; g.plan = []; g.mq = null; const r0 = g.td.rev; for (let i = 0; i < 3 && !g.end; i++) endDay(g); const etc = g.td.rev - r0; g.rest = 0; g.phase = 'prep'; g.td = newTd(); g.td.rev = etc; S.market(g); if (g.tanks.some(t => t && t.auto && t.sp && S.room(t))) { const e = S.fillAll(g, false, t => t.auto); if (e) S.fx('autofail', { r: e }); } if (!g.end) S.fx('morning', {}); };
+  S.next = g => { g.nets = [...g.nets, S.report(g).net].slice(-3); g.t = 0; g.sale = 0; g.plan = []; g.mq = null; const r0 = g.td.rev; for (let i = 0; i < 3 && !g.end; i++) endDay(g); const etc = g.td.rev - r0; g.rest = 0; g.phase = 'prep'; g.td = newTd(); g.td.rev = etc; S.market(g); if (g.tanks.some(t => t && t.auto && t.sp && S.room(t))) { const e = S.fillAll(g, false, t => t.auto); if (e) S.fx('autofail', { r: e }); } if (!g.end) S.fx('morning', {}); };
   R.AQS = S;
 })(typeof window === 'undefined' ? globalThis : window);

@@ -121,10 +121,10 @@
     { id: 'rush', kind: 'goal', n: '깜짝 특가의 날', d: '이틀 동안 매출 목표를 채워 보세요.', days: 6, goal: 'rev', v: 1.6, win: { m: 250000, r: 2 }, lose: {} },
   ];
   D.QUESTS = [
-    { n: '첫 수조 놓기', d: '구매에서 수조를 놓아 보세요.', ok: g => g.tanks.filter(Boolean).length >= 1, win: { m: 100000 } }, { n: '첫 물고기 들이기', d: '도매시장에서 값을 비교해 물고기를 들이세요.', ok: g => g.tanks.some(t => t && t.n > 0), win: { m: 80000 } },
-    { n: '첫 영업', d: '「가게 열기」를 누르고 하루 장사를 마쳐 보세요.', ok: g => g.st.days >= 1, win: { m: 80000 } }, { n: '용품 진열', d: '구매 › 용품에서 뒤쪽 진열장을 채워 보세요.', ok: g => g.shelf.some(Boolean), win: { m: 60000 } },
+    { n: '첫 수조 놓기', d: '여기를 눌러 수조를 놓아 보세요.', ok: g => g.tanks.filter(Boolean).length >= 1, win: { m: 100000 } }, { n: '첫 물고기 들이기', d: '시장에서 물고기를 골라 들여요.', ok: g => g.tanks.some(t => t && t.n > 0), win: { m: 80000 } },
+    { n: '첫 영업', d: '가게를 열고 하루 장사를 해 보세요.', ok: g => g.st.days >= 1, win: { m: 80000 } }, { n: '용품 진열', d: '뒤쪽 진열장에 용품을 놓아 보세요.', ok: g => g.shelf.some(Boolean), win: { m: 60000 } },
     { n: '첫 손님', d: '물고기를 5마리 팔아 보세요.', ok: g => g.st.sold >= 5, win: { m: 80000, r: 1 } }, { n: '물 갈기', d: '환수를 두 번 해 보세요.', ok: g => g.st.clean >= 2, win: { m: 60000, s: 20 } },
-    { n: '받침대 바꾸기', d: '철제 선반을 아카인 받침대로 바꿔 보세요.', ok: g => g.tanks.some(t => t && t.cab !== 'rack'), win: { m: 100000, r: 1 } }, { n: '첫 홍보', d: '사업에서 홍보를 한 번 해 보세요.', ok: g => g.st.ads >= 1, win: { m: 80000 } },
+    { n: '받침대 바꾸기', d: '철제 선반을 아카인 받침대로 바꿔 보세요.', ok: g => g.tanks.some(t => t && t.cab !== 'rack'), win: { m: 100000, r: 1 } }, { n: '첫 홍보', d: '홍보하면 손님이 바로 늘어요.', ok: g => g.st.ads >= 1, win: { m: 80000 } },
     { n: '새 생명', d: '번식에 성공해 보세요.', ok: g => g.st.born >= 1, win: { rp: 6, r: 1 } }, { n: '혼자선 힘들어', d: '직원을 한 명 뽑아 보세요.', ok: g => g.staff.length >= 1, win: { m: 200000 } },
     { n: '문의 해결사', d: '문의에 4번 답해 보세요.', ok: g => g.st.cs >= 4, win: { r: 2 } }, { n: '첫 납품', d: '납품 계약을 하나 끝내 보세요.', ok: g => g.st.b2b >= 1, win: { m: 200000, r: 1 } },
     { n: '가게 넓히기', d: '상가 1층으로 옮겨 보세요.', ok: g => g.shop >= 1, win: { m: 500000, r: 2 } }, { n: '연구하는 사장', d: '연구를 3개 끝내 보세요.', ok: g => g.tech.length >= 3, win: { rp: 10 } },
@@ -132,6 +132,8 @@
     { n: '바다를 열다', d: '해수어를 들여 보세요.', ok: g => g.tanks.some(t => t && t.n > 0 && t.t === 'm'), win: { m: 600000, r: 2 } }, { n: '큰길로', d: '대로변 매장으로 옮겨 보세요.', ok: g => g.shop >= 2, win: { m: 1500000, r: 3 } },
     { n: '도감 모으기', d: '물고기 12종을 키워 보세요.', ok: g => g.dex.length >= 12, win: { rp: 25 } }, { n: '팔로워 1만', d: '팔로워 1만 명을 모아 보세요.', ok: g => g.fol >= 10000, win: { m: 1500000 } }, { n: '플래그십', d: '가장 큰 매장을 열어 보세요.', ok: g => g.shop >= 3, win: { m: 4000000, r: 4 } }, { n: '업계 1위', d: '분기 매출 1위를 해 보세요.', ok: g => g.awards.some(a => a.id === 'top'), win: { m: 5000000 } },
   ];
+  // 목표 진행 [지금, 목표] · 눌렀을 때 바로 갈 곳
+  [[null, 'shop:tank'], [null, 'shop:market'], [null, 'open'], [null, 'shop:goods'], [g => [g.st.sold, 5], 'open'], [g => [g.st.clean, 2], 'water'], [null, 'tank'], [null, 'biz:ad'], [null, 'tank'], [null, 'people:hire'], [g => [g.st.cs, 4], 'people:cs'], [null, 'biz:b2b'], [g => [Math.round(g.rep), D.SHOPS[1].rep], 'shop:move'], [g => [g.tech.length, 3], 'lab:tech'], [null, 'log:rank'], [null, 'lab:dex'], [null, 'shop:market'], [g => [Math.round(g.rep), D.SHOPS[2].rep], 'shop:move'], [g => [g.dex.length, 12], 'lab:dex'], [g => [g.fol, 10000], 'biz:ad'], [g => [Math.round(g.rep), D.SHOPS[3].rep], 'shop:move'], [null, 'log:rank']].forEach(([p, go], i) => { D.QUESTS[i].p = p; D.QUESTS[i].go = go; });
   D.RIVALS = [{ n: '바다왕 아쿠아', b: 6200000, g: 1.17 }, { n: '블루리프 수족관', b: 3300000, g: 1.18 }, { n: '물방울 마트', b: 1400000, g: 1.17 }];
   D.AWARDS = [
     { id: 'top', n: '업계 매출 1위', by: '전국 수족관 협회', c: '#f2c14e', prize: 3000000, r: 4 }, { id: 'breed', n: '브리딩 부문 1위', by: '물살이 연구소 지원사업', c: '#8f7ae0', prize: 1500000, r: 3, rp: 20 }, { id: 'cs', n: '고객 감동상', by: '동네 상인회', c: '#e97b9a', prize: 700000, r: 3 },
