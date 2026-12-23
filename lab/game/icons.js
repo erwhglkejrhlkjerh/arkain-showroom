@@ -1,0 +1,25 @@
+/* 단추 · 위쪽 표시에 쓰는 카툰 아이콘 (직접 그린 벡터, 타이틀 글씨와 같은 남색 테두리). 없는 이름은 art.js 도트 아이콘을 그대로 씀 */
+(R => {
+  const N = '#0c2340', g = (s, w) => `<g stroke="${N}" stroke-width="${w || 3}" stroke-linejoin="round" stroke-linecap="round">${s}</g>`, hi = (d, o) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="${o || .9}"/>`, p = (d, f, x) => `<path d="${d}" fill="${f}" ${x || ''}/>`;
+  const SPK = p('M6 18h8l11-9v30l-11-9H6z', '#f4fbff'), V = {
+    cart: g(p('M4 9h6l5 21h22l5-16H13', '#ff9a2e') + '<path d="M22 15v14M31 15v14M14 22h26" fill="none" stroke-width="2.4"/><circle cx="18" cy="39" r="3.6" fill="#ffd52e"/><circle cx="34" cy="39" r="3.6" fill="#ffd52e"/>') + hi('M17 17.5h19', .6),
+    biz: g(p('M17 13V8h14v5', 'none', 'stroke-width="4"') + '<rect x="5" y="13" width="38" height="27" rx="6" fill="#d98a45"/>' + p('M5 25q19 8 38 0', 'none') + '<rect x="20" y="23" width="8" height="9" rx="2.5" fill="#ffd52e"/>') + hi('M10 18h11'),
+    man: g(p('M7 43c0-11 7-15 17-15s17 4 17 15z', '#2aa9e8') + '<circle cx="24" cy="18" r="11.5" fill="#ffd9b8"/>' + p('M12 18C11 7 19 4 25 4c8 0 13 6 11 14-3-1-5-3-6-6-4 4-11 5-18 6z', '#7a3f28')) + `<circle cx="20" cy="20" r="1.7" fill="${N}"/><circle cx="29" cy="20" r="1.7" fill="${N}"/>` + hi('M17 9q3-2 6-2', .7),
+    lab: g(p('M18 5h12M20 6v13L8 37c-2 4 0 7 4 7h24c4 0 6-3 4-7L28 19V6', '#e9fbff')) + p('M14.5 30h19l5 8c1 2.5-.2 4-2.5 4H12c-2.3 0-3.5-1.5-2.5-4z', '#35c98a') + `<circle cx="20" cy="36" r="2.4" fill="#d6ffe9"/><circle cx="28" cy="33.5" r="1.8" fill="#d6ffe9"/>` + hi('M23.5 10v8', .9),
+    cup: g(p('M13 10H5c0 9 3 13 10 13M35 10h8c0 9-3 13-10 13', 'none', 'stroke-width="3.6"') + p('M21 27h6v8h-6z', '#ff9d0a') + p('M12 5h24v11c0 9-5 14-12 14S12 25 12 16z', '#ffd52e') + '<rect x="14" y="34" width="20" height="9" rx="3" fill="#c9742f"/>') + hi('M17 10v7q0 4 2 6'),
+    food: g('<rect x="9" y="13" width="30" height="31" rx="6" fill="#fff4d6"/><rect x="7" y="5" width="34" height="11" rx="4" fill="#ff7a1f"/>') + `<path d="M9 21h30v15H9z" fill="#2aa9e8"/>` + p('M15 28.500c4-6 12-6 15 0-3 6-11 6-15 0z M29 28.500l6-4v8z', '#ffb52e', `stroke="${N}" stroke-width="2" stroke-linejoin="round"`) + '<circle cx="20" cy="27.5" r="1.4" fill="#0c2340"/>' + hi('M13 9h12'),
+    drop: g(p('M24 4C31 14 39 21 39 30a15 14.5 0 0 1-30 0C9 21 17 14 24 4z', '#29b6f0')) + p('M12 32a12.5 11 0 0 0 24.5 0c-6 5-18 5-24.5 0z', '#0f83d1') + hi('M16 28q1-6 5-10.5'),
+    home: g('<rect x="8" y="20" width="32" height="23" rx="3" fill="#fff4d6"/>' + p('M17 43V29h11v14z', '#c9742f') + '<rect x="31" y="28" width="6" height="7" rx="1.5" fill="#29b6f0"/>' + p('M7 7h34l4 12c0 3-2 5-5 5s-4-2-5-4c-1 2-3 4-5.5 4S25 22 24 20c-1 2-3 4-5.5 4S14 22 13 20c-1 2-2 4-5 4s-5-2-5-5z', '#f4fbff')) + p('M9 8.500h6l-2 11q-2 3-5 3-3.5 0-3.5-3zM21 8.500h6.500l1.5 11q-2 3-5 0-3 3-5 0zM33.5 8.500H40l3.5 11q0 3-3.5 3-3 0-5-3z', '#ff5d4d'),
+    coin: g('<circle cx="24" cy="25.5" r="18.5" fill="#e07b0c"/><circle cx="24" cy="23" r="18.5" fill="#ffd52e"/>') + '<circle cx="24" cy="23" r="12.5" fill="#ffc01f" stroke="#d9780f" stroke-width="2"/>' + p('M15.5 23c4-6.5 11.5-6.5 14.5 0-3 6.5-10.5 6.5-14.5 0zM29 23l5-4v8z', '#d9780f') + hi('M11 17q3-6 9-7.5'),
+    star: g(p('M24 4l6 12.5 13.5 1.8-9.9 9.5 2.5 13.500L24 34.700l-12.1 6.6 2.5-13.5-9.9-9.500L18 16.500z', '#ffd52e', 'stroke-width="3.4"')) + hi('M20.5 19.500l-6 1', .95),
+    heart: g(p('M24 42C10 32 4 25 4 17 4 10 9 6 14.5 6c4 0 7.5 2 9.5 6 2-4 5.5-6 9.5-6C39 6 44 10 44 17c0 8-6 15-20 25z', '#ff5272')) + hi('M10.5 18q0-5 5-6'),
+    bolt: g(p('M28 3L9 27h12l-4 18 21-26H25z', '#ffd52e')) + hi('M23.5 12l-6 8.5'),
+    bell: g('<circle cx="24" cy="40" r="4.5" fill="#e07b0c"/>' + p('M24 5c9 0 13 6 13 15 0 7 2 10 5 13v4H6v-4c3-3 5-6 5-13C11 11 15 5 24 5z', '#ffd52e')) + hi('M17 16q1-5 5-6'),
+    sound: g(SPK + '<path d="M31 17q5 7 0 14M37 12q9 12 0 24" fill="none" stroke-width="7"/>') + '<path d="M31 17q5 7 0 14M37 12q9 12 0 24" fill="none" stroke="#ffd52e" stroke-width="3.2" stroke-linecap="round"/>',
+    mute: g(SPK + '<path d="M32 18l11 12M43 18L32 30" fill="none" stroke-width="8"/>') + '<path d="M32 18l11 12M43 18L32 30" fill="none" stroke="#ff5d4d" stroke-width="4" stroke-linecap="round"/>',
+    play: p('M15 9.500c0-2.5 2-3.5 4-2.300l20 13.800c2 1.5 2 4.5 0 6L19 40.800c-2 1.2-4 .200-4-2.300z', '#fff'), pause: '<rect x="10" y="8" width="10.5" height="32" rx="3.5" fill="#fff"/><rect x="27.5" y="8" width="10.5" height="32" rx="3.5" fill="#fff"/>',
+    file: g(p('M5 12c0-3 2-4 4-4h10l4 5h16c3 0 4 2 4 4v19c0 3-2 4-4 4H9c-3 0-4-2-4-4z', '#ffb52e') + p('M5 21h38v15c0 3-2 4-4 4H9c-3 0-4-2-4-4z', '#ffd52e')) + hi('M10 26h10'),
+    film: g('<rect x="4" y="9" width="40" height="30" rx="5" fill="#fff4d6"/><rect x="10" y="14" width="28" height="20" rx="2" fill="#29b6f0"/>') + p('M11.5 32.500l8-9 6 6 4-3.5 7 6.500z', '#35c98a') + '<circle cx="31" cy="20" r="3" fill="#ffd52e"/>',
+  };
+  R.AQI = {}; Object.keys(V).forEach(k => { R.AQI[k] = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${V[k]}</svg>`); });
+})(window);
