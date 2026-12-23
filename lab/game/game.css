@@ -151,3 +151,5 @@ input[type=text],textarea{width:100%;min-height:48px;border:1px solid var(--ln);
 @media not all and (min-width:900px){@media not all and (min-width:640px) and (max-height:500px){#side{top:98px;transition:bottom .2s}.rd #side{bottom:calc(139px + env(safe-area-inset-bottom))}}}
 @media(max-width:374px){.fab{font-size:18px}.fab .ic{width:27px;height:27px}#mn{font-size:22px}.st{padding:0 8px 0 5px}#sta{width:36px}#ck{width:76px;height:26px}#goal b{font-size:17px}.eff b{font-size:19px}}
 @media(min-width:640px) and (max-width:899px) and (max-height:500px){#nm,#tl{display:none}#goal{min-height:44px;padding:3px 10px}}
+#ti .lk2{display:flex;justify-content:center;gap:8px}#ti .vr{margin:0;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 3px #0009}#ti .vr b{font-family:var(--jf);font-weight:400;background:#f4503f;border-radius:9px;padding:2px 8px 3px;margin-right:4px}.fbk{display:grid;place-items:center;text-decoration:none}
+@media(max-height:680px){#ti a{padding:5px 14px!important;font-size:15px}#ti #lg{width:min(95vw,600px,calc((100dvh - 356px)*1.25))}}
