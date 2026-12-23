@@ -56,10 +56,19 @@
     home: ['.....oo.....', '....oRRo....', '...oRRRRo...', '..oRRRRRRo..', '.oRRRRRRRRo.', 'oRRRRRRRRRRo', 'ooWWWWWWWWoo', '.oWWooWBBWo.', '.oWWTToBBWo.', '.oWWTToWWWo.', '.oWWTToWWWo.', '.oooooooooo.'],
     lock: ['............', '...oooooo...', '..oGGooGGo..', '..oGo..oGo..', '..oGo..oGo..', '.oooooooooo.', '.oYYYYYYYYo.', '.oYYYooYYYo.', '.oYYYooYYYo.', '.oYYYYYYYYo.', '.oooooooooo.', '............'],
     bell: ['.....oo.....', '....oYYo....', '...oYYYYo...', '..oYWYYYYo..', '..oYWYYYYo..', '..oYWYYYYo..', '..oYYYYYYo..', '.oYYYYYYYYo.', 'oYYYYYYYYYYo', 'oooooooooooo', '....oTTo....', '.....oo.....'],
+    sun: ['.....YY.....', '.Y...YY...Y.', '..Y......Y..', '....YYYY....', '...YYYYYY...', 'YY.YYWYYY.YY', 'YY.YYYYYY.YY', '...YYYYYY...', '....YYYY....', '..Y......Y..', '.Y...YY...Y.', '.....YY.....'],
+    cloud: ['............', '............', '.....WWW....', '....WWWWW...', '..WWWWWWWW..', '.WWWWWWWWWW.', 'WWWWWWWWWWWW', 'WWWWWWWWWWWW', '.cccccccccc.', '............', '............', '............'],
+    rain: ['.....WWW....', '....WWWWW...', '..WWWWWWWW..', '.WWWWWWWWWW.', 'WWWWWWWWWWWW', '.cccccccccc.', '............', '..B...B...B.', '.B...B...B..', '............', '...B...B....', '..B...B.....'],
+    storm: ['.....ccc....', '....ccccc...', '..cccccccc..', '.cccccccccc.', 'cccccccccccc', '.....YY.....', '....YY......', '...YYYYY....', '.B...YY...B.', 'B...YY...B..', '...YY.......', '...Y........'],
+    snow: ['.....BB.....', '.B...BB...B.', '..B..BB..B..', '...B.BB.B...', '....BWWB....', 'BBBBWWWWBBBB', 'BBBBWWWWBBBB', '....BWWB....', '...B.BB.B...', '..B..BB..B..', '.B...BB...B.', '.....BB.....'],
+    fog: ['............', '............', '..WWWWWWW...', '............', 'cccccccccc..', '............', '..WWWWWWWWWW', '............', 'ccccccccc...', '............', '...WWWWWWW..', '............'],
+    dusk: ['............', '............', '.....OO.....', '.O...OO...O.', '..O......O..', '....OOOO....', '...OOYYOO...', '...OYYYYO...', 'OOOOOOOOOOOO', '............', '..OOOOOOOO..', '............'],
     up: ['.....oo.....', '....oGGo....', '...oGGGGo...', '..oGGGGGGo..', '.oGGGGGGGGo.', 'ooooGGGGoooo', '...oGGGGo...', '...oGGGGo...', '...oGGGGo...', '...oooooo...', '............', '............'],
   };
-  const IP = { o: OUT, Y: '#ffd34d', y: '#e0a52a', W: '#ffffff', R: '#f0506a', B: '#4fb4f0', b: '#3492cf', O: '#ff9a4a', V: '#8a7be0', T: '#a96f42', S: '#ffd9b8', G: '#63c08a' }, ic = {};
-  A.icon = n => ic[n] || (ic[n] = map(I[n], IP).toDataURL());
+  const IP = { o: OUT, Y: '#ffd34d', y: '#e0a52a', W: '#ffffff', R: '#f0506a', B: '#4fb4f0', b: '#3492cf', O: '#ff9a4a', V: '#8a7be0', T: '#a96f42', S: '#ffd9b8', G: '#63c08a', c: '#a9bfd2' }, ic = {};
+  const LT = ['cart', 'lock', 'sound', 'mute', 'cup', 'gear', 'home', 'lab', 'biz', 'man', 'pause', 'play']; // 어두운 메뉴에서는 테두리를 밝게
+  A.iconL = n => ic['l' + n] || (ic['l' + n] = map(I[n], LT.includes(n) ? { ...IP, o: n === 'cup' ? '#c98a1f' : n === 'lock' ? '#f3e3b4' : n === 'cart' ? '#ffd9b0' : n === 'pause' || n === 'play' ? '#00000000' : '#dbe7f2' } : IP));
+  A.icon = n => ic[n] || (ic[n] = A.iconL(n).toDataURL());
   A.iconC = n => ic['c' + n] || (ic['c' + n] = map(I[n], IP));
   A.icons = Object.keys(I);
 

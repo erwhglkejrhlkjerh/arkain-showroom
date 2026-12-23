@@ -9,16 +9,17 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23f2803a' d='M0 2h1v1h1v-1h4v1h1v1h1v1h-1v1h-4v-1h-1v1h-1z'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#17324a">
 <style>
-@font-face{font-family:Galmuri14;src:url(game/Galmuri14.woff2) format('woff2');font-display:swap}
+@font-face{font-family:ui;font-weight:600;src:url(game/ui-600.woff2) format('woff2');font-display:swap}
+@font-face{font-family:ui;font-weight:800;src:url(game/ui-800.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Galmuri11B;src:url(game/Galmuri11-Bold.woff2) format('woff2');font-display:swap}
 </style>
-<link rel="stylesheet" href="game/game.css?v=2">
+<link rel="stylesheet" href="game/game.css?v=3">
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="r"><span id="dt"></span><span id="nm"></span><span class="sp"></span><div id="sp" role="group" aria-label="빠르기"><button data-v="0" data-ic="pause" aria-label="멈춤"></button><button data-v="1" data-ic="play" aria-label="보통 빠르기"></button><button data-v="2">×2</button><button data-v="4">×4</button></div></div>
-    <div class="r"><span id="mn"></span><span class="sp"></span><span class="st" title="평판" data-ic="star"><span id="rp"></span></span><span class="st f" title="팔로워" data-ic="heart"><span id="fo"></span></span><span class="st" title="체력" data-ic="bolt" style="width:84px"><span class="bar" id="sta"><i></i></span></span></div>
+    <div class="r"><span id="mw" data-ic="coin"><span id="mn"></span></span><span class="sp"></span><span class="st" title="평판" data-ic="star"><span id="rp"></span></span><span class="st f" title="팔로워" data-ic="heart"><span id="fo"></span></span><span class="st" title="체력" data-ic="bolt" style="width:84px"><span class="bar" id="sta"><i></i></span></span></div>
     <i id="day"></i>
   </header>
   <main id="stage">
@@ -34,10 +35,10 @@
 <div id="ti"><canvas aria-label="수족관 타이쿤"></canvas><div class="m"></div></div>
 <div id="ov"></div>
 <script>window.AQ_HOME = 'index.html';</script>
-<script src="game/data.js?v=2"></script>
-<script src="game/sim.js?v=2"></script>
-<script src="game/art.js?v=2"></script>
-<script src="game/audio.js?v=2"></script>
-<script src="game/ui.js?v=2"></script>
+<script src="game/data.js?v=3"></script>
+<script src="game/sim.js?v=3"></script>
+<script src="game/art.js?v=3"></script>
+<script src="game/audio.js?v=3"></script>
+<script src="game/ui.js?v=3"></script>
 </body>
 </html>
