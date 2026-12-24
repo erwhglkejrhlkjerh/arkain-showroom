@@ -153,3 +153,16 @@ input[type=text],textarea{width:100%;min-height:48px;border:1px solid var(--ln);
 @media(min-width:640px) and (max-width:899px) and (max-height:500px){#nm,#tl{display:none}#goal{min-height:44px;padding:3px 10px}}
 #ti .lk2{display:flex;justify-content:center;gap:8px}#ti .vr{margin:0;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 3px #0009}#ti .vr b{font-family:var(--jf);font-weight:400;background:#f4503f;border-radius:9px;padding:2px 8px 3px;margin-right:4px}.fbk{display:grid;place-items:center;text-decoration:none}
 @media(max-height:680px){#ti a{padding:5px 14px!important;font-size:15px}#ti #lg{width:min(95vw,600px,calc((100dvh - 356px)*1.25))}}
+
+/* v10.1 매장 그림 위 모서리 단추: 쇼룸으로 · 저장 */
+#cor{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;z-index:4;pointer-events:none}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:5px;height:44px;padding:0 13px 2px 9px;border:2.5px solid var(--nv);border-radius:15px;background:linear-gradient(#5d8fbd,#3f709f 50%,#30608e);box-shadow:inset 0 2px 0 #a3c8e6,inset 0 -3px 0 #1c426a,0 3px 0 #050d18;color:#fff;font-family:var(--jf);font-weight:400;font-size:17px;white-space:nowrap;text-shadow:0 2px 0 var(--nv)}
+.pill[hidden]{display:none}.pill .ic{width:25px;height:25px}#b-save{margin-left:auto}
+.pill.ok{background:linear-gradient(#6fe0a8,#35c98a 50%,#1f9d68);box-shadow:inset 0 2px 0 #d6ffe9,inset 0 -3px 0 #12724a,0 3px 0 #050d18}
+.pill.no{background:linear-gradient(#ff9077,#f4503f 60%,#dd3a2e);box-shadow:inset 0 2px 0 #ffd2c6,inset 0 -3px 0 #a82318,0 3px 0 #050d18}
+.pill:active{transform:translateY(2px)}.pill:focus-visible{outline-offset:2px}
+#tick{top:60px}#toast{top:100px}
+.svd{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0 0;font-size:15px;font-weight:800;color:#8ff0c2}.svd.no{color:#ff9dab}.svd .ic{width:20px;height:20px}
+.md h3 .ic{width:26px;height:26px;vertical-align:-6px}
+@media(max-height:500px){.pill{height:38px;font-size:15px}#tick{top:50px}#toast{top:86px}}
+.vr.ina{justify-self:center;background:#0a1c2ee6;border-radius:12px;padding:6px 14px;line-height:1.45;text-shadow:none}
