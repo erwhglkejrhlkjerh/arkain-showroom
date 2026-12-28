@@ -49,6 +49,7 @@
   #stage { position: relative; background: radial-gradient(120% 90% at 50% 35%, #fbfbfa 0%, var(--bg) 70%, #ebebe8 100%); overflow: hidden; }
   #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   .labels { position: absolute; inset: 0; pointer-events: none; }
+  .labels span.in { color: #8a4b22; }      /* v7.8 안쪽 치수 = 갈색 (바깥 = 검정) */
   .labels span { position: absolute; transform: translate(-50%, -50%); font-size: 12px; font-weight: 700; background: #fff; padding: 2px 7px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.12); white-space: nowrap; }
   .tools { position: absolute; top: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px; }
   .tools button { border: 0; background: #fff; border-radius: 999px; padding: 9px 14px; font-size: 13px; font-weight: 700; box-shadow: 0 1px 6px rgba(0,0,0,.1); cursor: pointer; text-align: left; }
@@ -640,7 +641,7 @@
   html.embed #lcol > .bottom { position: static; padding: 0; background: none; display: block; }
   html.embed #lcol .vrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; border-radius: 18px; box-shadow: 0 4px 20px rgba(18,21,25,.06); border: 1px solid var(--line); }
   html.embed #lcol .vrow .views { grid-column: 1 / -1; display: flex; } html.embed #lcol .vrow .views button { flex: 1; padding: 0 4px; }
-  html.embed #lcol .vrow .sep { display: none; } html.embed #lcol .vrow .doorbtn, html.embed #lcol .vrow .tb { width: 100%; padding: 0 6px; }
+  html.embed #lcol .vrow .sep { display: none; } html.embed body[data-inner="on"] #lcol .vrow #t-pip { grid-column: 1 / -1; } html.embed #lcol .vrow .doorbtn, html.embed #lcol .vrow .tb { width: 100%; padding: 0 6px; }
   html.embed #quote .bar { all: unset; display: block; padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
   html.embed #quote .bar .nm b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
   html.embed #quote .bar .nm small { display: none; }      /* 아래 줄과 같은 내용이라 뺌 */
@@ -655,6 +656,7 @@
   #quote .qh b { font-size: 14px; letter-spacing: .08em; font-weight: 700; } #quote .qh span { font-size: 10.5px; letter-spacing: .18em; color: var(--sub); }
   #quote .qr { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dotted #d9d4cc; }
   #quote .qr span { color: var(--sub); flex: none; } #quote .qr b { font-weight: 600; text-align: right; }
+  #quote .qr .in-size { color: inherit; }
   #quote .qr.t { border-bottom: 0; padding-top: 10px; } #quote .qr.t b { font-size: 17px; font-weight: 800; }
   #quote .qn { font-size: 10.5px; color: var(--sub); margin-top: 4px; }
   html.embed #pip { left: auto; right: 24px; }
@@ -764,6 +766,7 @@
     <div class="note">크기와 색을 이해하기 위한 그림이며, 실제 모습과는 다릅니다.</div>
     <div class="tools">
       <button id="t-dim" aria-pressed="true">📏 치수</button>
+      <button id="t-dimin" aria-pressed="false">↔ 안쪽 치수</button>
       <button id="t-man" aria-pressed="true" title="성인 남성과 크기 비교">🧍 사람</button>
       <button id="t-pip" aria-pressed="false">🔍 단면</button>
       <button id="t-real" aria-pressed="false">📷 실물</button>
@@ -1135,7 +1138,7 @@ const plugText = () => {
   return back.concat(S.plug.left ? ['왼쪽 옆판'] : [], S.plug.right ? ['오른쪽 옆판'] : []).join(', ') || '없음 (모두 뚫림)';
 };
 const EMBED = document.documentElement.classList.contains('embed');      // v5: 라인 페이지 안 (한 흐름)
-const S = { step: 0, line: 'mono', tier: 1, W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, people: true, stature: 173, reqs: [], reqVal: {}, plug: { left: false, right: false, hole: {} }, hose: true, items: [{ kind: 'fs', name: '소형 여과기', type: 'filter', w: 19, d: 19, h: 37, hose: '12/16' }], shelf: '0', pip: null, tanks: [], bg: (() => { try { const q = new URLSearchParams(location.search).get('bg'); if (['3d', '2d', 'off'].includes(q)) return q; return { '3d': '3d', '2d': '2d', off: 'off' }[localStorage.getItem('sr_bg')] || (innerWidth <= 900 ? '2d' : '3d'); } catch (e) { return innerWidth <= 900 ? '2d' : '3d'; } })() };      // 기본: PC 3D · 휴대폰 2D (대표 2026-12-09)
+const S = { step: 0, line: 'mono', tier: 1, W: 600, D: 450, H: 750, fin: '화이트', door: false, dim: true, dimIn: false, people: true, stature: 173, reqs: [], reqVal: {}, plug: { left: false, right: false, hole: {} }, hose: true, items: [{ kind: 'fs', name: '소형 여과기', type: 'filter', w: 19, d: 19, h: 37, hose: '12/16' }], shelf: '0', pip: null, tanks: [], bg: (() => { try { const q = new URLSearchParams(location.search).get('bg'); if (['3d', '2d', 'off'].includes(q)) return q; return { '3d': '3d', '2d': '2d', off: 'off' }[localStorage.getItem('sr_bg')] || (innerWidth <= 900 ? '2d' : '3d'); } catch (e) { return innerWidth <= 900 ? '2d' : '3d'; } })() };      // 기본: PC 3D · 휴대폰 2D (대표 2026-12-09)
 window.ARKAIN_CHAT_CTX = () => ({ line: S.line, fin: S.fin, w: S.W, d: S.D, h: S.H, tier: S.tier });      // AI 상담 위젯(chat.js)이 보고 있는 제품을 읽는 곳 — 읽기만 한다
 const BEST = { line: 'mono', fin: '화이트', W: 600, D: 450 };      // 사용자: 판매 자료가 생기기 전까진 % 없이 BEST 만
 const isBest = () => S.line === BEST.line && S.fin === BEST.fin && S.W === BEST.W && S.D === BEST.D && S.H === 750;
@@ -1393,6 +1396,7 @@ function lightCuts(lv) {
 }
 function applySize(snap) {
   if (!curBase) return;
+  curBase.lh = S.lh || 0;      // 지금 그림에 들어간 높이 올리기
   const b = isPlain() ? plainPre(cur.W, cur.D) : isRack() ? [0, cur.W, cur.D] : baseOf(cur.W, cur.D), ext = curBase.ext, W0 = ext[0], H0 = ext[1], D0 = ext[2];      // 라이트는 늘리지 않음 (표준 크기 그대로)
   const W1 = W0 + (cur.W - b[1]), D1 = D0 + (cur.D - b[2]), H1 = H0 + (isRack() ? (S.lh || 0) * Math.max(1, S.tier || 1) : cur.H - 750);
   const lv = isRack() ? [...new Set(parts.filter(q => /바닥판|플레인 상판/.test(q.role)).map(q => Math.round(q.bb0.max.y)))].sort((a, b) => a - b) : [];      // 라이트 높이 = 바닥판은 그대로, 칸마다 기둥을 늘려 안쪽 높이를 올림
@@ -1562,7 +1566,7 @@ function showFit() {
   if (!geoBox) return;
   const B = bays(), r = $('#fit-res'), cm = v => (v / 10).toFixed(1), hr = $('#hose-res'); hr.hidden = true;
   if (!B.length) { r.className = 'res no'; r.innerHTML = '<b>안쪽 칸을 찾지 못했습니다.</b>'; return; }
-  $('#bays').innerHTML = '<div class="btab"><b>안쪽 공간</b><i>가로</i><i>깊이</i><i>높이</i>' + B.map((x, i) => `<span>칸 ${i + 1}</span><em>${cm(x.w)}</em><em>${cm(x.d)}</em><em>${cm(x.h)}</em>`).join('') + '</div><small>단위 cm · 문 안쪽 기준</small>';
+  $('#bays').innerHTML = '<div class="btab"><b>안쪽 공간</b><i>가로</i><i>깊이</i><i>높이</i>' + B.map((x, i) => `<span>칸 ${i + 1}</span><em>${cm(x.w)}</em><em>${cm(x.d)}</em><em>${cm(x.h)}</em>`).join('') + '</div><small>단위 cm · 문 안쪽 기준 (그림의 안쪽 치수는 0.5cm 단위로 내림)</small>';
   // 직접 옮긴 것은 그 자리에 두고(다른 것의 장애물), 나머지는 큰 것부터 / 키 큰 것부터 두 가지로 놓아 보고 더 많이 들어가는 쪽
   const moved = S.items.filter(it => it.x !== undefined), spots = new Map(moved.map(it => [it, spotOf(B, it, moved)]));
   const withMoved = bs => bs.map((bay, bi) => ({ ...bay, obs: bay.obs.concat([...spots.values()].filter(q => q.bi === bi).map(q => ({ r: '물건', b: q.box }))) }));
@@ -1921,7 +1925,7 @@ function drawDims() {
   if (!geoBox) return;
   if (people.visible) { const s = document.createElement('span'); s.textContent = `${S.stature}cm`; labels.appendChild(s); dimPts.push([new THREE.Vector3(standHead[0], standTop + 110, standHead[1]), s]); }
   if (hoseInfo && S.step === 3) for (const [pt, txt] of hoseInfo.tips) { const s = document.createElement('span'); s.textContent = txt; labels.appendChild(s); dimPts.push([pt, s]); }
-  if (!S.dim) return;
+  if (!S.dim) { drawInner(); return; }
   const b = geoBox, o = 60, th = Math.max(0, ...S.tanks.map(t => t.h)), M = new THREE.LineBasicMaterial({ color: 0x111111 });      // 수조가 있으면 위 치수선을 수조 위로
   const seg = (a, c, txt) => { dimGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, c]), M)); const s = document.createElement('span'); s.textContent = txt; labels.appendChild(s); dimPts.push([a.clone().add(c).multiplyScalar(0.5), s]); };
   const gcm = v => (Math.round(v) / 10).toFixed(1).replace(/\.0$/, ''), E = isRack() ? rackExt(curBase) : curBase.ext, LW = isRack() ? gcm(E[0]) : S.W / 10, LH = isRack() ? gcm(E[1] + (S.lh || 0) * (S.tier || 1)) : S.H / 10, LD = isRack() ? gcm(E[2]) : S.D / 10;      // 라이트는 바깥 치수 (아래 막대 · 요약과 같은 값)
@@ -1929,10 +1933,71 @@ function drawDims() {
   seg(new THREE.Vector3(b.max.x + o, 0, b.max.z), new THREE.Vector3(b.max.x + o, b.max.y, b.max.z), `높이 ${LH}cm`);
   seg(new THREE.Vector3(b.max.x + o, b.max.y + o + th, b.min.z), new THREE.Vector3(b.max.x + o, b.max.y + o + th, b.max.z), `세로 ${LD}cm`);
   const gap = doorGap(); if (gap != null && innerWidth > 900) seg(new THREE.Vector3(b.min.x - o / 2, 0, b.max.z), new THREE.Vector3(b.min.x - o / 2, gap, b.max.z), `바닥~문 ${(gap / 10).toFixed(1)}cm`);
+  drawInner();
+}
+// v7.8 안쪽 치수 — 칸마다 실제로 쓸 수 있는 가로 · 세로 · 높이. 숫자를 따로 적어 두지 않고 그려진 부재 자리에서 계산하므로 크기 · 선반을 바꿔도 맞음
+//  높이 = 아래 판 윗면 → 바로 위에서 가장 낮은 부재(에이프런 · 앞 가로대) 아랫면
+//  모든 값은 0.5cm 로 내림 — 공개용 3D 가 5mm 눈금이라 실제보다 크게 적지 않게 (원본 도면 모노 · 퓨어 14개와 대조: 도면보다 커도 0.5mm 이내). 플레인 높이는 도면 값(clear), 3D 와 5mm 안에서 같을 때만
+//  모노 · 퓨어 칸은 「안쪽 공간」 표(bays)와 같은 칸
+//  라이트는 원본 도면 숫자가 확인될 때까지 뺌 — 다시 켜려면 아래 목록에서 'light' 만 지우면 됨 (단추 · 구성표 · 설명이 함께 나옴)
+const INNER_OFF = ['light'], innerOk = () => !INNER_OFF.includes(S.line);
+function innerBays() {
+  if (!geoBox || !curBase || !innerOk()) return [];
+  const dn = v => Math.floor((v + 0.2) / 5) * 5;
+  if (!isRack()) return bays().map(b => {
+    const low = o => /^(보조선반|툴거치대)$/.test(o.r), hs = []; let y = b.y0;
+    for (const o of b.obs.filter(o => o.r === '선반').sort((a, c) => a.b.min.y - c.b.min.y)) { hs.push([y, o.b.min.y]); y = o.b.max.y; }
+    hs.push([y, Math.min(...b.obs.filter(o => o.r !== '선반' && !low(o) && o.b.min.y > y).map(o => o.b.min.y), geoBox.max.y)]);
+    // 뒤쪽 보조선반 · 문 안쪽 툴거치대는 그 밑이 더 낮으므로 칸(선반 사이)마다 따로 적음
+    const under = hs.flatMap(([a, c]) => ['보조선반', '툴거치대'].map(r => b.obs.filter(o => o.r === r && o.b.min.y > a + 1 && o.b.min.y < c - 1).sort((p, q) => p.b.min.y - q.b.min.y)[0]).filter(Boolean)
+      .map(o => ({ r: o.r, y0: a, y1: o.b.min.y, v: dn(o.b.min.y - a), x: (Math.max(o.b.min.x, b.x0) + Math.min(o.b.max.x, b.x1)) / 2, z: Math.min(o.b.max.z, b.z1) - 5 })));
+    return { ...b, w: dn(b.w), d: dn(b.d), hs: hs.map(([a, c]) => ({ y0: a, y1: c, v: dn(c - a) })), under };
+  });
+  const side = parts.filter(q => /측판|다리/.test(q.role)).map(BB), rest = parts.filter(q => !/측판|다리/.test(q.role)), lv = rest.filter(q => /바닥판|플레인 상판/.test(q.role)).map(BB).sort((a, c) => a.max.y - c.max.y);
+  const x0 = Math.max(...side.filter(b => b.max.x < 0).map(b => b.max.x)), x1 = Math.min(...side.filter(b => b.min.x > 0).map(b => b.min.x)), out = [];
+  for (let k = 0; k + 1 < lv.length; k++) {
+    const y0 = lv[k].max.y, z1 = lv[k].max.z, z0 = Math.max(lv[k].min.z, ...rest.filter(q => /뒤 에이프런/.test(q.role) && BB(q).max.y > y0 + 1 && BB(q).min.y < lv[k + 1].min.y).map(q => BB(q).max.z));      // 라이트는 뒤 에이프런 앞까지
+    const y1 = Math.min(...rest.map(BB).filter(b => b.min.y > y0 + 1 && b.max.x > x0 + 0.5 && b.min.x < x1 - 0.5 && b.max.z > z0 + 0.5 && b.min.z < z1 - 0.5).map(b => b.min.y));
+    const up = S.lh || 0, g = y1 - y0 - (curBase.lh || 0), dw = (curBase.m.clear || [])[k], v = (Math.abs(dw - g) <= 5 ? dw : g) + up;
+    out.push({ x0, x1, z0, z1, y0, w: dn(x1 - x0 + S.W - cur.W), d: dn(z1 - z0 + S.D - cur.D), hs: [{ y0, y1, v: dn(v) }] });      // 크기가 바뀌는 중에도 고른 크기 기준
+  }
+  const d = Math.min(...out.map(b => b.d)), h = Math.min(...out.map(b => b.hs[0].v)); out.forEach(b => { b.d = d; b.hs[0].v = h; });      // 위 · 아래 칸은 같은 설계 → 눈금 때문에 다르면 작은 값
+  return out;
+}
+const icm = v => (v / 10).toFixed(1).replace(/\.0$/, '');
+const innerText = () => { const B = isRack() ? innerBays() : []; return B.length ? `가로 ${icm(B[0].w)} × 깊이 ${icm(B[0].d)} × 높이 ${icm(B[0].hs[0].v)}cm` : ''; };
+function drawInner() {
+  document.querySelectorAll('.in-size').forEach(e => { e.textContent = innerText(); });
+  if (!S.dimIn || !innerOk() || !geoBox || !isRack() && !S.door || view === 'back') return;
+  const B = innerBays(), M = new THREE.LineBasicMaterial({ color: 0x8a4b22, depthTest: false }), T = 14;
+  const seg = (a, c, tick, txt) => {      // 양 끝에 짧은 금 = 어디부터 어디까지인지
+    const g = new THREE.BufferGeometry().setFromPoints([a, c, ...[a, c].flatMap(p => [p.clone().sub(tick), p.clone().add(tick)])]), l = new THREE.LineSegments(g, M); l.renderOrder = 9; dimGroup.add(l);
+    const s = document.createElement('span'); s.className = 'in'; s.textContent = txt; labels.appendChild(s); dimPts.push([a.clone().add(c).multiplyScalar(0.5), s]); };
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), tx = V(T, 0, 0), ty = V(0, T, 0);
+  const few = stage.clientWidth < 600, near = (a, c) => Math.abs(a - c) < 3, twin = (a, c) => near(a.w, c.w) && a.hs.length === c.hs.length && a.hs.every((h, k) => near(h.v, c.hs[k].v));
+  B.forEach((b, i) => {
+    if (few && !isRack() && i && twin(b, B[i - 1])) return;      // 휴대폰: 옆 칸과 똑같으면 한 칸만
+    const same = k => i > 0 && icm(b[k]) === icm(B[i - 1][k]);      // 옆 · 아래 칸과 같은 값은 한 번만
+    const hx = b.x0 + (b.x1 - b.x0) * 0.22, z = b.z1 - 4;
+    b.hs.forEach(h => seg(V(hx, h.y0, z), V(hx, h.y1, z), tx, `안쪽 높이 ${icm(h.v)}cm`));
+    (b.under || []).forEach(u => seg(V(u.x, u.y0, u.z), V(u.x, u.y1, u.z), tx, `${u.r} 아래 ${icm(u.v)}cm`));
+    if (!(isRack() && same('w'))) seg(V(b.x0, b.y0 + 6, z), V(b.x1, b.y0 + 6, z), ty, `안쪽 가로 ${icm(b.w)}cm`);
+    const dx = isRack() ? b.x1 - 12 : b.x0 + 12; if (!same('d')) seg(V(dx, b.y0 + 6, b.z0), V(dx, b.y0 + 6, b.z1), ty, `안쪽 세로 ${icm(b.d)}cm`);
+  });
 }
 function placeLabels() {
-  const w = stage.clientWidth, h = stage.clientHeight;
-  for (const [p, s] of dimPts) { const v = p.clone().multiplyScalar(0.001).project(cam); s.style.left = ((v.x + 1) / 2 * w) + 'px'; s.style.top = ((1 - v.y) / 2 * h) + 'px'; s.style.display = v.z < 1 ? '' : 'none'; }
+  const w = stage.clientWidth, h = stage.clientHeight, rects = [];
+  for (const [p, s] of dimPts) {
+    const v = p.clone().multiplyScalar(0.001).project(cam); s.style.display = v.z < 1 ? '' : 'none'; if (v.z >= 1) continue;
+    const lw = s.lw ??= s.offsetWidth, lh = s.lh ??= s.offsetHeight, edge = (q, a, b) => q < a && q > a - 40 ? a : q > b && q < b + 40 ? b : q;      // 살짝 잘리는 글자는 화면 안으로
+    const x = edge((v.x + 1) / 2 * w, lw / 2 + 4, w - lw / 2 - 4), y = freeY(rects, x, edge((1 - v.y) / 2 * h, lh / 2 + 4, h - lh / 2 - 4), lw, lh);
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+  }
+}
+// v7.8 글자끼리 겹치면 나중 것을 위 · 아래로 조금 비켜 놓음 (안 겹치면 자리 그대로)
+function freeY(rects, x, y, w, h) {
+  const hit = q => rects.find(r => Math.abs(r[0] - x) < (r[2] + w) / 2 + 2 && Math.abs(r[1] - q) < (r[3] + h) / 2 + 1), go = dir => { let q = y, r, n = 0; while ((r = hit(q)) && n++ < 12) q = r[1] + dir * ((r[3] + h) / 2 + 1.5); return q; };
+  const up = go(-1), dn = go(1), q = Math.abs(up - y) < Math.abs(dn - y) && up >= Math.min(y, h / 2 + 2) ? up : dn; rects.push([x, q, w, h]); return q;
 }
 
 // 시점
@@ -1940,22 +2005,24 @@ let view = 'angle';
 function setView(v, instant) {
   view = v; document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (!geoBox) return;
-  if (S.people || people.visible) drawDims();      // 안쪽 보기에서는 사람을 숨김
+  if (S.people || people.visible || S.dimIn) drawDims();      // 안쪽 보기에서는 사람을 숨김
   const W = (geoBox.max.x - geoBox.min.x) / 1000, H = (geoBox.max.y + Math.max(0, ...S.tanks.map(t => t.h), S.step === 3 && S.hose && v !== 'inside' && hoseInfo ? hoseInfo.tankH : 0)) / 1000, D = (geoBox.max.z - geoBox.min.z) / 1000;
   const mob = stage.clientWidth < 600, c = new THREE.Vector3(0, H * (v === 'inside' ? 0.3 : 0.36) - (mob ? 0.06 : 0.04), 0); let r = Math.max(W * 1.05, H * 1.25, D) * (mob ? 3.9 : 3.3);      // 아래 정보 막대에 가리지 않게 제품을 조금 위로
   if (showPeople()) {      // 사람까지 한 화면에: 폭 = 선 사람 ~ 앉은 사람, 높이 = 선 키
     const left = (standMan.position.x - 420) / 1000, right = (sitMan.position.x + 330) / 1000, tall = Math.max(H, S.stature / 100 + 0.15);
     c.set((left + right) / 2 + (stage.clientWidth >= 760 ? (right - left) * 0.12 : 0), tall * (mob ? 0.37 : 0.43), 0); r = Math.max((right - left) * (mob ? 1.2 : 0.72), tall * 1.05) * (mob ? 5.1 : 3.0);      // 휴대폰은 아래 막대에 다리가 가리지 않게 작게·위로
   }
+  if (S.dimIn && isRack()) r *= mob ? 0.68 : 0.82;      // v7.8 칸 안 글자가 읽히게 조금 가까이
   const dir = { front: [0, 0.12, 1], angle: [0.75, 0.42, 1], side: [1, 0.15, 0.08], rside: [1, 0.2, 0.25], lside: [-1, 0.2, 0.25], back: [0.25, 0.2, -1], top: [0.001, 1, 0.3], inside: [0.15, 0.25, 1] }[v];
-  const to = new THREE.Vector3(...dir).normalize().multiplyScalar(v === 'inside' && !mob ? r * 0.8 : r).add(c);
+  const to = new THREE.Vector3(...dir).normalize().multiplyScalar(v === 'inside' && !mob && !(S.dimIn && W > 0.8) ? r * 0.8 : r).add(c);
   if (v === 'inside' && !S.door) toggleDoor(true);
   if (instant) { cam.position.copy(to); ctl.target.copy(c); return; }
   const from = cam.position.clone(), f0 = ctl.target.clone(), t0 = performance.now();
   (function go(now) { const k = Math.min(1, (now - t0) / 650), e = 1 - Math.pow(1 - k, 3); cam.position.lerpVectors(from, to, e); ctl.target.lerpVectors(f0, c, e); if (k < 1) requestAnimationFrame(go); })(t0);
 }
 let doorAng = 0;
-function toggleDoor(on) { S.door = on ?? !S.door; $('#t-door').setAttribute('aria-pressed', S.door); $('#t-door').textContent = S.door ? '문 닫기' : '문 열기'; }
+function setDimIn(on) { S.dimIn = on; $('#t-dimin').setAttribute('aria-pressed', on); drawDims(); }
+function toggleDoor(on) { S.door = on ?? !S.door; if (!S.door && S.dimIn && !isRack()) { setDimIn(false); if (view === 'inside') setView('angle'); }      /* 문을 닫으면 안쪽 치수도 끔 */ $('#t-door').setAttribute('aria-pressed', S.door); $('#t-door').textContent = S.door ? '문 닫기' : '문 열기'; }
 function resize() {
   const host = renderer.domElement.parentElement || stage, w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false);
   const low = document.querySelector('#stage > .bottom'), k = innerWidth > 900 && low ? Math.round(low.offsetHeight * 0.75) : 0;
@@ -2024,7 +2091,7 @@ function layoutMode() {
 layoutMode();
 addEventListener('resize', () => { layoutMode(); drawPage(); resize(); });
 // 안쪽 공간 단계에선 문을 열고, 다른 단계로 가면 닫음 (선반을 고른 크기 단계는 열린 채로)
-function stepDoor() { if (S.pip === false) S.pip = null; if (S.step === 3) { toggleDoor(true); setView('inside'); } else if (S.step === 1 && SHELF_N[S.shelf]) toggleDoor(true); else { toggleDoor(false); if (view === 'inside') setView('angle'); } }
+function stepDoor() { if (S.pip === false) S.pip = null; if (S.step === 3) { toggleDoor(true); setView('inside'); } else if (S.step === 1 && SHELF_N[S.shelf] || S.dimIn && !isRack()) toggleDoor(true); else { toggleDoor(false); if (view === 'inside') setView('angle'); } }
 function opt(el, items, pick) {
   el.innerHTML = items.map((x, i) => `<button class="opt${x.on ? ' on' : ''}" data-i="${i}"><span><b>${x.n}</b>${x.d ? `<small>${x.d}</small>` : ''}</span>${x.dp ? `<span class="dp">${x.dp}</span>` : ''}${x.c ? `<span class="sw" style="background:${x.c}"></span>` : ''}</button>`).join('');
   el.querySelectorAll('.opt').forEach(b => b.onclick = () => { pick(items[+b.dataset.i]); draw(); });
@@ -2035,6 +2102,7 @@ function draw() {
   fixShelf();
   if (!stepList().includes(S.step)) S.step = S.step > 1 ? 4 : 1;
   document.body.dataset.line = S.line;
+  document.body.dataset.inner = innerOk() ? 'on' : 'off'; $('#t-dimin').style.display = innerOk() ? '' : 'none'; if (EMBED) $('#t-dim').textContent = innerOk() ? '바깥 치수' : '치수'; if (S.dimIn && !innerOk()) setDimIn(false);
   const L = LINES[S.line], P = PRICES ? priceOf() : null, m = curModel(), LT = isRack(), LS = LT && !!rackStore() && (!isPlain() || plainStd() && !S.lh), ext = m ? rackExt(m).map(v => (v / 10).toFixed(1).replace(/\.0$/, '')) : null;
   const BEST_T = '<span class="best">BEST</span>';
   ORDER = P ? orderOf(P) : null;
@@ -2062,8 +2130,8 @@ function draw() {
   $('#rd').max = maxD(); if (!isRack() && S.D > maxD()) S.D = maxD();
   { const wide = S.line === 'pure' && S.W > 1050; $('#rd').min = wide ? 450 : 300; if (wide && S.D !== 450) S.D = 450; }
   for (const [k, id] of [['W', 'w'], ['D', 'd'], ['H', 'h']]) { $('#r' + id).value = S[k]; $('#l' + id).textContent = (S[k] / 10) + ' cm'; }
-  if (m && isPlain()) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 칸 안쪽 높이 <b>${+((m.clear[0] + (S.lh || 0)) / 10).toFixed(1)}cm</b>${S.tier === 2 ? ' (위 · 아래 칸 같음)' : ''}.<br><small>수조 위로 손이 들어갈 자리 ${S.tier === 2 || S.W > 900 ? 15 : 18}cm 를 비우면, 높이 ${Math.floor((m.clear[0] + (S.lh || 0) - (S.tier === 2 || S.W > 900 ? 150 : 180)) / 50) * 5}cm 수조까지 알맞아요.<br>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${+(+ext[1] + (S.lh || 0) * S.tier / 10).toFixed(1)}cm</small>`;
-  else if (m && LT) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 높이 35cm 까지 올릴 수 있어요${S.tier === 2 ? ' (위 · 아래 칸 모두)' : ''}.<br><small>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) * (S.tier || 1) / 10).toFixed(1) : ext[1]}cm</small>`;
+  if (m && isPlain()) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 칸 안쪽 높이 <b>${+((m.clear[0] + (S.lh || 0)) / 10).toFixed(1)}cm</b>${S.tier === 2 ? ' (위 · 아래 칸 같음)' : ''}.<br><small>수조 위로 손이 들어갈 자리 ${S.tier === 2 || S.W > 900 ? 15 : 18}cm 를 비우면, 높이 ${Math.floor((m.clear[0] + (S.lh || 0) - (S.tier === 2 || S.W > 900 ? 150 : 180)) / 50) * 5}cm 수조까지 알맞아요.<br>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${+(+ext[1] + (S.lh || 0) * S.tier / 10).toFixed(1)}cm<br>안쪽 크기: <span class="in-size">${innerText()}</span> (아래 판 윗면부터 위 에이프런 아랫면까지)</small>`;
+  else if (m && LT) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 높이 35cm 까지 올릴 수 있어요${S.tier === 2 ? ' (위 · 아래 칸 모두)' : ''}.<br><small>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) * (S.tier || 1) / 10).toFixed(1) : ext[1]}cm${innerOk() ? `<br>안쪽 크기: <span class="in-size">${innerText()}</span> (아래 판 윗면부터 앞 가로대 아랫면까지)` : ''}</small>`;
   else if (m) { const st = structText(m); $('#i-struct').innerHTML = `이 폭은 <b>문 ${st.doors}개</b>${st.mids ? ` · <b>가운데 칸막이 ${st.mids}개</b>` : ''}로 만듭니다.` + (S.line === 'pure' && S.W > 1050 ? '<br><small>폭 105cm 가 넘는 퓨어는 깊이 45cm 로 만들어요.</small>' : ''); }
   if (parts.length && !LT && !EMBED) $('#i-struct').insertAdjacentHTML('beforeend', `<br><b>${doorGapText()}</b>`);      // v5: 문 아래 높이는 '바닥 매트' 한 곳에서
   const ch = $('#cheap');
@@ -2122,6 +2190,7 @@ function draw() {
     ...addList.map(([n, v]) => [`${n} (추가상품)`, `${v > 0 ? '+' : '−'}${won(Math.abs(v))}`]),
     ['합계', P ? `${won(P.sale)}${P.std ? '' : ' (예상가)'}` : '상담'], ['배송비', P ? won(P.ship) : '']];
   if (LT) rows.splice(0, rows.length, ['라인', `${L.name} (HPL)`], ['단', `${S.tier}단`], ['올릴 수조', `가로 ${S.W / 10} × 깊이 ${S.D / 10}cm${isPlain() ? (plainStd() ? '' : ' (맞춤)') : ' · 높이 35cm 까지'}`], ['바깥 크기', ext ? `가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) * (S.tier || 1) / 10).toFixed(1) : ext[1]}cm` : ''], ['색', S.fin], ['가격', LS ? '네이버 스토어 가격 기준' : '상담 때 안내']);
+  if (LT && innerText()) rows.splice(rows.findIndex(r => r[0] === '색'), 0, ['안쪽 크기', `<span class="in-size">${innerText()}</span>`]);
   if (LT && S.lh) rows.splice(rows.findIndex(r => r[0] === '색'), 0, ['안쪽 높이', `칸마다 +${S.lh / 10}cm (상담 때 확정)`]);
   if (reqText()) rows.splice(LT ? rows.length : rows.findIndex(r => r[0] === '올릴 수조') + 1, 0, ['요청', escH(reqText())]);
   $('#sum').innerHTML = rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
@@ -2281,6 +2350,12 @@ $('#t-real').onclick = () => { realOn = !realOn; $('#t-real').setAttribute('aria
 $('#t-bg').onclick = () => { S.bg = { '3d': '2d', '2d': 'off', off: '3d' }[S.bg]; applyBg(); toast(S.bg === '3d' ? '배경: 3D 거실' : S.bg === '2d' ? '배경: 2D 그림 (가벼움)' : '배경 끔 — 가구만 보기'); };
 applyBg();
 $('#t-dim').onclick = () => { S.dim = !S.dim; $('#t-dim').setAttribute('aria-pressed', S.dim); drawDims(); };
+// v7.8 안쪽 치수: 문이 있는 가구는 문을 열고 안쪽을 봄. 끄면 그 단계의 원래 모습으로
+let dimPrev = null;
+$('#t-dimin').onclick = () => { const on = !S.dimIn;
+  if (on) { dimPrev = { door: S.door, view, step: S.step }; setDimIn(true); if (!isRack()) toggleDoor(true); setView(isRack() ? view : 'inside'); return; }
+  setDimIn(false); if (isRack()) { setView(view); return; }
+  if (dimPrev && dimPrev.step === S.step) { toggleDoor(dimPrev.door); setView(dimPrev.view); } else { stepDoor(); if (view === 'inside' && S.step !== 3) setView('angle'); } };
 if (innerWidth <= 900) { S.people = false; $('#t-man').setAttribute('aria-pressed', false); }
 $('#t-man').onclick = () => { S.people = !S.people; $('#t-man').setAttribute('aria-pressed', S.people); if (S.people && view === 'inside') view = 'angle'; drawDims(); setView(view); };
 document.querySelectorAll('#views button').forEach(b => b.onclick = () => setView(b.dataset.v));
@@ -2498,7 +2573,7 @@ $('#logo').onclick = () => { location.href = './'; };      // 로고 = 쇼룸 �
 fetch('../best.json?v=5').then(r => r.json()).then(j => { BESTDATA = j; if (!$('#mb').hidden) drawBest(); }).catch(() => {});
 drawAds();
 
-window.__sr = { showFit: () => showFit(), S, cam, ctl, renderer, applyBg: () => applyBg(), INTRO, endIntro, bays: () => bays(), parts: () => parts.map(q => ({ r: q.role, b: q.mesh.geometry.boundingBox })) };      // 점검용
+window.__sr = { showFit: () => showFit(), S, cam, ctl, renderer, applyBg: () => applyBg(), INTRO, endIntro, bays: () => bays(), inner: () => innerBays(), parts: () => parts.map(q => ({ r: q.role, b: q.mesh.geometry.boundingBox })) };      // 점검용
 // ---------- v5 한 페이지 흐름 (?embed=1, 12-10 2차): 오른쪽 7칸을 내리면 칸마다 그림이 따라 바뀜. 위 = 이름 · 가격, 왼쪽 = 견적서(오른쪽 요약과 같음), 아래 = 리모컨 ----------
 let matMesh = null, matKey = '';
 function drawMat() {      // 바닥 매트: 가구 앞에 깔고, 문 아래 높이와 비교
@@ -2516,10 +2591,10 @@ function drawMat() {      // 바닥 매트: 가구 앞에 깔고, 문 아래 높
 if (EMBED) {
   S.bg = 'off'; applyBg(); S.people = false; S.dim = false; S.mat = 0;      // 처음엔 제품만 (치수 · 사람 · 단면 꺼짐)
   $('#t-man').setAttribute('aria-pressed', false); $('#t-dim').setAttribute('aria-pressed', false);
-  $('#t-dim').textContent = '치수'; $('#t-man').textContent = '사람과 비교'; $('#t-pip').textContent = '단면 확대';
+  $('#t-dim').textContent = '바깥 치수'; $('#t-dimin').textContent = '안쪽 치수'; $('#t-man').textContent = '사람과 비교'; $('#t-pip').textContent = '단면 확대';
   ctl.enableZoom = false;      // 휠 = 페이지 스크롤
   if (S.step < 1) S.step = 1;
-  const TB = ['#t-dim', '#t-man', '#t-pip'].map(q => $(q)); TB.forEach(b => b.classList.add('tb'));
+  const TB = ['#t-dim', '#t-dimin', '#t-man', '#t-pip'].map(q => $(q)); TB.forEach(b => b.classList.add('tb'));
   const sep = document.createElement('i'); sep.className = 'sep';
   const topbar = document.createElement('div'); topbar.id = 'topbar'; $('#stage').append(topbar);
   const lcol = document.createElement('div'); lcol.id = 'lcol'; $('#stage').append(lcol);
