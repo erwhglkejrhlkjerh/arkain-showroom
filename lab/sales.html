@@ -418,7 +418,7 @@
 <script src="../config.js?v=11"></script>
 <script>
 // ============ 버전 (v7.3): 브라우저가 기억한 예전 화면이면 스스로 새로 고침 — 올릴 때마다 VER 을 바꿀 것 ============
-const VER = '7.4'; document.getElementById('ver').textContent = 'v' + VER;
+const VER = '7.9'; document.getElementById('ver').textContent = 'v' + VER;
 async function checkVer() {      // 작성 중인 상담은 이 기기에 저장돼 있어 새로 고쳐도 남음
   try { const t = await (await fetch(location.pathname, { cache: 'no-cache' })).text(), m = t.match(/const VER = '([\d.]+)'/);
     if (m && m[1] !== VER && sessionStorage.getItem('arkain.sales.ver') !== m[1]) { sessionStorage.setItem('arkain.sales.ver', m[1]); location.reload(); } } catch (e) { }
@@ -568,7 +568,7 @@ function drawStd() {
 }
 const closeStd = () => { $('#std').hidden = true; document.body.style.overflow = ''; };
 $('#add-std').onclick = async () => {
-  if (!STD) try { const [a, b] = await Promise.all([fetch('std.json?v=1').then(r => r.json()), fetch('../prices.json?v=5').then(r => r.json())]); STD = { items: a.items, prices: b.lines }; } catch (e) { return toast('기본 모델을 불러오지 못했어요 — 인터넷 연결을 확인해 주세요'); }
+  if (!STD) try { const [a, b] = await Promise.all([fetch('std.json?v=2').then(r => r.json()), fetch('../prices.json?v=5').then(r => r.json())]); STD = { items: a.items, prices: b.lines }; } catch (e) { return toast('기본 모델을 불러오지 못했어요 — 인터넷 연결을 확인해 주세요'); }
   $('#std').hidden = false; document.body.style.overflow = 'hidden'; drawStd();
 };
 $$('#std-line button').forEach(b => b.onclick = () => { stdL = b.dataset.l; drawStd(); }); $('#std-x').onclick = closeStd;

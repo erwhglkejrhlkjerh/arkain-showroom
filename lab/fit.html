@@ -937,6 +937,7 @@ const LIGHT_PRE = [['2020', 200, 200], ['3030', 300, 300], ['3535', 350, 350], [
 const LIGHT_STORE = { 1: '12843621780', 2: '13685196354' };
 const PLAIN_STORE = (window.ARKAIN_LINKS || {}).plain || {};      // 플레인 스토어 상품 번호 (config.js, 비어 있으면 상담으로)
 const isLight = () => S.line === 'light', isPlain = () => S.line === 'plain', isRack = () => isLight() || isPlain(), isHPL = () => LINES[S.line].mat === 'HPL';
+const tankMax = () => S.line === 'light' && S.W === 200 && S.D === 200 ? 30 : 35;      // v7.9 라이트 2020 = 30cm 높이 수조 기준 (안쪽 높이 45cm), 나머지 35cm (50cm)
 const lightPre = (W, D) => LIGHT_PRE.filter(x => S.tier === 1 || x[0] !== '2020').sort((a, b) => (Math.abs(a[1] - W) + Math.abs(a[2] - D)) - (Math.abs(b[1] - W) + Math.abs(b[2] - D)))[0];
 // 플레인 바탕 = 구조가 같은(폭 55cm 미만 다리 75 · 90cm 까지 다리 95 · 그 위는 보강대 100 + 가운데 2개, v6.5) 표준 크기 중 가장 가까운 것
 const plainGrp = W => W < 550 ? 0 : W <= 900 ? 1 : 2;
@@ -2131,7 +2132,7 @@ function draw() {
   { const wide = S.line === 'pure' && S.W > 1050; $('#rd').min = wide ? 450 : 300; if (wide && S.D !== 450) S.D = 450; }
   for (const [k, id] of [['W', 'w'], ['D', 'd'], ['H', 'h']]) { $('#r' + id).value = S[k]; $('#l' + id).textContent = (S[k] / 10) + ' cm'; }
   if (m && isPlain()) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 칸 안쪽 높이 <b>${+((m.clear[0] + (S.lh || 0)) / 10).toFixed(1)}cm</b>${S.tier === 2 ? ' (위 · 아래 칸 같음)' : ''}.<br><small>수조 위로 손이 들어갈 자리 ${S.tier === 2 || S.W > 900 ? 15 : 18}cm 를 비우면, 높이 ${Math.floor((m.clear[0] + (S.lh || 0) - (S.tier === 2 || S.W > 900 ? 150 : 180)) / 50) * 5}cm 수조까지 알맞아요.<br>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${+(+ext[1] + (S.lh || 0) * S.tier / 10).toFixed(1)}cm<br>안쪽 크기: <span class="in-size">${innerText()}</span> (아래 판 윗면부터 위 에이프런 아랫면까지)</small>`;
-  else if (m && LT) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 높이 35cm 까지 올릴 수 있어요${S.tier === 2 ? ' (위 · 아래 칸 모두)' : ''}.<br><small>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) * (S.tier || 1) / 10).toFixed(1) : ext[1]}cm${innerOk() ? `<br>안쪽 크기: <span class="in-size">${innerText()}</span> (아래 판 윗면부터 앞 가로대 아랫면까지)` : ''}</small>`;
+  else if (m && LT) $('#i-struct').innerHTML = `수조 <b>${S.W / 10}×${S.D / 10}cm</b> · 높이 ${tankMax()}cm 까지 올릴 수 있어요${S.tier === 2 ? ' (위 · 아래 칸 모두)' : ''}.<br><small>바깥 크기: 가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) * (S.tier || 1) / 10).toFixed(1) : ext[1]}cm${innerOk() ? `<br>안쪽 크기: <span class="in-size">${innerText()}</span> (아래 판 윗면부터 앞 가로대 아랫면까지)` : ''}</small>`;
   else if (m) { const st = structText(m); $('#i-struct').innerHTML = `이 폭은 <b>문 ${st.doors}개</b>${st.mids ? ` · <b>가운데 칸막이 ${st.mids}개</b>` : ''}로 만듭니다.` + (S.line === 'pure' && S.W > 1050 ? '<br><small>폭 105cm 가 넘는 퓨어는 깊이 45cm 로 만들어요.</small>' : ''); }
   if (parts.length && !LT && !EMBED) $('#i-struct').insertAdjacentHTML('beforeend', `<br><b>${doorGapText()}</b>`);      // v5: 문 아래 높이는 '바닥 매트' 한 곳에서
   const ch = $('#cheap');
@@ -2189,7 +2190,7 @@ function draw() {
     ['본품 정가', P ? won(P.base.price) : ''], ['본품 할인가', P ? `${won(P.base.sale)} (${P.off}% 할인)` : '상담'],
     ...addList.map(([n, v]) => [`${n} (추가상품)`, `${v > 0 ? '+' : '−'}${won(Math.abs(v))}`]),
     ['합계', P ? `${won(P.sale)}${P.std ? '' : ' (예상가)'}` : '상담'], ['배송비', P ? won(P.ship) : '']];
-  if (LT) rows.splice(0, rows.length, ['라인', `${L.name} (HPL)`], ['단', `${S.tier}단`], ['올릴 수조', `가로 ${S.W / 10} × 깊이 ${S.D / 10}cm${isPlain() ? (plainStd() ? '' : ' (맞춤)') : ' · 높이 35cm 까지'}`], ['바깥 크기', ext ? `가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) * (S.tier || 1) / 10).toFixed(1) : ext[1]}cm` : ''], ['색', S.fin], ['가격', LS ? '네이버 스토어 가격 기준' : '상담 때 안내']);
+  if (LT) rows.splice(0, rows.length, ['라인', `${L.name} (HPL)`], ['단', `${S.tier}단`], ['올릴 수조', `가로 ${S.W / 10} × 깊이 ${S.D / 10}cm${isPlain() ? (plainStd() ? '' : ' (맞춤)') : ` · 높이 ${tankMax()}cm 까지`}`], ['바깥 크기', ext ? `가로 ${ext[0]} × 깊이 ${ext[2]} × 높이 ${LT ? +(+ext[1] + (S.lh || 0) * (S.tier || 1) / 10).toFixed(1) : ext[1]}cm` : ''], ['색', S.fin], ['가격', LS ? '네이버 스토어 가격 기준' : '상담 때 안내']);
   if (LT && innerText()) rows.splice(rows.findIndex(r => r[0] === '색'), 0, ['안쪽 크기', `<span class="in-size">${innerText()}</span>`]);
   if (LT && S.lh) rows.splice(rows.findIndex(r => r[0] === '색'), 0, ['안쪽 높이', `칸마다 +${S.lh / 10}cm (상담 때 확정)`]);
   if (reqText()) rows.splice(LT ? rows.length : rows.findIndex(r => r[0] === '올릴 수조') + 1, 0, ['요청', escH(reqText())]);
@@ -2246,7 +2247,7 @@ function closeMat() { $('#mat').hidden = true; document.body.style.overflow = ''
 function summaryText() {
   const L = LINES[S.line], P = PRICES ? priceOf() : null, req = $('#req').value.trim();
   if (isRack()) { const e = curModel() ? rackExt(curModel()).map(v => (v / 10).toFixed(1).replace(/\.0$/, '')) : ['?', '?', '?'];
-    return `[아카인 쇼룸 상담 요청]\n${lightName()} (HPL)\n올릴 수조: 가로 ${S.W / 10} × 깊이 ${S.D / 10}cm${isPlain() ? (plainStd() ? '' : ' (맞춤)') : ' (높이 35cm 까지)'}\n바깥 크기: 가로 ${e[0]} × 깊이 ${e[2]} × 높이 ${+(+e[1] + (S.lh || 0) * S.tier / 10).toFixed(1)}cm${S.lh ? ` (칸마다 +${S.lh / 10}cm)` : ''}\n색: ${S.fin}\n가격: ${rackStore() ? '네이버 스토어 가격 기준' : '상담 때 안내'}\n${reqText() ? `요청: ${reqText()}\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`; }
+    return `[아카인 쇼룸 상담 요청]\n${lightName()} (HPL)\n올릴 수조: 가로 ${S.W / 10} × 깊이 ${S.D / 10}cm${isPlain() ? (plainStd() ? '' : ' (맞춤)') : ` (높이 ${tankMax()}cm 까지)`}\n바깥 크기: 가로 ${e[0]} × 깊이 ${e[2]} × 높이 ${+(+e[1] + (S.lh || 0) * S.tier / 10).toFixed(1)}cm${S.lh ? ` (칸마다 +${S.lh / 10}cm)` : ''}\n색: ${S.fin}\n가격: ${rackStore() ? '네이버 스토어 가격 기준' : '상담 때 안내'}\n${reqText() ? `요청: ${reqText()}\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`; }
   return `[아카인 쇼룸 상담 요청]\n${L.name} ${codeOf()} (${L.mat})\n크기: 가로 ${S.W / 10} × 세로 ${S.D / 10} × 높이 ${S.H / 10} cm${P && !P.std ? ` (맞춤, ${P.baseName} 기준 ${P.sizeD >= 0 ? '+' : '−'}${won(Math.abs(P.sizeD))})` : ''}\n색: ${S.fin}\n선반: ${shelfText()}\n구멍 막기: ${plugText()}\n${P ? `가격: 합계 ${won(P.sale)} = 본품 할인가 ${won(P.base.sale)} (정가 ${won(P.base.price)}, ${P.off}% 할인)${P.sizeD ? ` ${P.sizeD > 0 ? '+' : '−'} 사이즈 조절 ${won(Math.abs(P.sizeD))}` : ''}${P.shelfD ? ` + 선반 ${won(P.shelfD)}` : ''}${P.std ? '' : ' · 맞춤 예상가'} · 배송비 ${won(P.ship)}\n` : ''}안에 넣을 것: ${itemsText()}\n${S.tanks.length ? `올릴 수조: ${S.tanks.map(t => `${t.w / 10}×${t.d / 10}×${t.h / 10}`).join(', ')} cm (위치는 구성 보기 그림)\n` : ''}${reqText() ? `요청: ${reqText()}\n` : ''}${req ? `추가 요청사항: ${req}\n` : ''}구성 보기: ${shareUrl()}`;
 }
 // ---------- 제작 확인서: 주문 전에 고객이 모양·치수·옵션을 한 장으로 확인 ----------
@@ -2745,7 +2746,7 @@ window.ARKAIN_PICK = () => { const P = PRICES && !isRack() ? priceOf() : null;
 buildTanks();
 cam.position.set(2, 1.4, 3); ctl.target.set(0, 0.35, 0);
 resize(); draw();
-Promise.all([fetch('../models_public.json?v=6').then(r => r.json()), fetch('../prices.json?v=5').then(r => r.json())]).then(([m, p]) => {
+Promise.all([fetch('../models_public.json?v=7').then(r => r.json()), fetch('../prices.json?v=5').then(r => r.json())]).then(([m, p]) => {
   MODELS = m; PRICES = p; $('#loading').remove(); lastKey = ''; loop(); draw();
   requestAnimationFrame(() => { setView('angle', true); if (LINKED) stepDoor(); });
 }).catch(e => { console.error(e); const l = $('#loading'); if (l) l.textContent = '불러오지 못했습니다. 새로고침해 주세요.'; });
