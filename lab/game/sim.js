@@ -14,15 +14,15 @@
   S.create = (name, owner, seed) => {
     const g = { v: 1, name: name || '물결', owner: owner || 0, seed: seed || (Date.now() & 0x7fffffff), day: 0, t: 0, money: 1500000, loan: 0, rep: 8, fol: 12, sta: 100, csat: 60, karma: 0, rp: 0, shop: 0,
       tanks: Array(D.SHOPS[0].cap).fill(null), deco: [], wall: 'w0', floor: 'f0', walls: ['w0'], floors: ['f0'], staff: [], cand: [], tech: [], res: null, ads: [], offers: [], deals: [], inbox: [], news: null, mission: null, lastM: 0, quest: 0, awards: [], dex: [], rares: {}, sat: {}, seen: [],
-      st: { sold: 0, rev: 0, clean: 0, ads: 0, born: 0, cs: 0, b2b: 0, rare: 0, dead: 0, mis: 0, visit: 0, days: 0, goods: 0 }, q: newQ(), hist: [], rivals: D.RIVALS.map(r => ({ n: r.n, rev: 0 })), charmMax: 0, burn: 0, red: 0, rest: 0, plan: [], plan0: 0, end: null, free: false, buyout: 0, log: [], hid: {}, hidAsk: {}, hidQ: 0, share: null, phase: 'prep', eco: 0, mk: null, sup: {}, hot: null, shelf: [null, null, null], sl: 0, td: null, sale: 0, mq: null, stars: 0, boxN: 0, unl: [], nets: [] };
-    g.tanks.length = D.SHOPS[0].cap; hire(g); S.market(g); g.td = newTd(); return g;
+      st: { sold: 0, rev: 0, clean: 0, ads: 0, born: 0, cs: 0, b2b: 0, rare: 0, dead: 0, mis: 0, visit: 0, days: 0, goods: 0, dm: 0, ask: 0, duo: 0, want: 0, nego: 0, perf: 0 }, q: newQ(), hist: [], rivals: D.RIVALS.map(r => ({ n: r.n, rev: 0 })), charmMax: 0, burn: 0, red: 0, rest: 0, plan: [], plan0: 0, end: null, free: false, buyout: 0, log: [], hid: {}, hidAsk: {}, hidQ: 0, share: null, phase: 'prep', eco: 0, mk: null, sup: {}, hot: null, shelf: [null, null, null], sl: 0, td: null, sale: 0, mq: null, stars: 0, boxN: 0, unl: ['goods'], nets: [], th: 'beg', nx: '', want: [], pick: -1, askN: 0, askSeen: [], dm: null, ach: {}, av: { rev: 0, sold: 0, goods: 0 }, tut: 0 };
+    g.tanks.length = D.SHOPS[0].cap; hire(g); S.market(g); g.td = newTd(); g.nx = rollTh(g); S.daily(g); return g;
   };
   S.date = g => { const y = Math.floor(g.day / YEAR), q = Math.floor(g.day % YEAR / Q); return { y: y + 1, q, qi: Math.floor(g.day / Q), d: Math.floor(g.day % Q / 3) + 1, s: ['봄', '여름', '가을', '겨울'][q] }; };
   S.load = t => t && t.sp ? t.n * sp(t.sp).sp / size(t.size).cap : 0;
   S.room = t => t && t.sp ? Math.max(0, Math.floor((size(t.size).cap - t.n * sp(t.sp).sp) / sp(t.sp).sp + 1e-6)) : 0;
   // ---- 시세: tr 도매 흐름(어종마다) · of 오늘 들어온 물건 [배율, 건강, 남은 수] · neg 오늘 흥정한 할인. 영업일 하루 = 안쪽 날짜 3
-  const newTd = () => ({ rev: 0, fish: {}, goods: {}, buy: 0, visit: 0, miss: 0, sold: 0, set: 0, etc: 0 }), r2 = v => v < 3000 ? Math.round(v / 10) * 10 : v < 100000 ? Math.round(v / 100) * 100 : Math.round(v / 1000) * 1000;
-  S.supOpen = (g, s) => !s.rep || g.rep >= s.rep; S.good = id => D.GOODS.find(x => x.id === id); S.goodOpen = (g, x) => (!x.rep || g.rep >= x.rep) && (!x.tech || has(g, x.tech));
+  const newTd = () => ({ rev: 0, fish: {}, goods: {}, buy: 0, visit: 0, miss: 0, sold: 0, set: 0, etc: 0, ask: 0, askOk: 0, askMiss: 0, duo: 0, want: 0, clean: 0, feed: 0, ads: 0, shelf: 0, buzz: 0, dmM: 0 }), r2 = v => v < 3000 ? Math.round(v / 10) * 10 : v < 100000 ? Math.round(v / 100) * 100 : Math.round(v / 1000) * 1000;
+  S.newTd = newTd; S.supOpen = (g, s) => !s.rep || g.rep >= s.rep; S.good = id => D.GOODS.find(x => x.id === id); S.goodOpen = (g, x) => (!x.rep || g.rep >= x.rep) && (!x.tech || has(g, x.tech));
   S.loy = (g, id) => { const v = g.sup[id] || 0; return D.LOY.filter(l => v >= l[0]).pop(); };
   S.ecoName = g => D.ECO.find(e => g.eco < e[0])[1];
   S.market = g => {
@@ -70,7 +70,7 @@
   // ---- 사장이 하는 일 (안 되면 이유 글을 돌려줌)
   const OPEN = '영업 중이에요. 저녁 정산 뒤 아침에 할 수 있어요';
   S.buyTank = (g, id) => { const z = size(id); if ((z.lv || 0) > g.shop) return '더 큰 매장에서 놓을 수 있어요'; const i = g.tanks.indexOf(null); if (i < 0) return '놓을 자리가 없어요'; const e = need(g, z.cost); if (e) return e; pay(g, z.cost); g.tanks[i] = { size: id, cab: g.tanks[i ^ 1] ? g.tanks[i ^ 1].cab : 'rack', col: g.tanks[i ^ 1] && g.tanks[i ^ 1].col || 0, sp: null, t: null, n: 0, water: 96, hp: 95, full: 90, pm: 1, br: 0, auto: false, sold: 0 }; S.fx('tank', { i }); return null; };
-  S.sellTank = (g, i) => { const t = g.tanks[i]; if (t.n) return '물고기가 있는 수조는 치울 수 없어요'; g.money += Math.round((size(t.size).cost + cab(t.cab).cost) * .4); g.tanks[i] = null; };
+  S.sellTank = (g, i) => { const t = g.tanks[i]; if (t.n) return '물고기가 있는 수조는 치울 수 없어요'; g.money += Math.round((size(t.size).cost + cab(t.cab).cost) * .4); g.tanks[i] = null; if (g.pick === i) g.pick = -1; };
   S.setCab = (g, i, id) => { const t = g.tanks[i], c = S.cabCost(g, id); if (t.cab === id) return '이미 쓰고 있어요'; const e = need(g, c); if (e) return e; pay(g, c); t.cab = id; t.col = 0; const m = g.tanks[i ^ 1]; if (m) { m.cab = id; m.col = 0; } S.fx('tank', { i }); };
   S.setCol = (g, i) => { const t = g.tanks[i], m = g.tanks[i ^ 1]; t.col = t.col ? 0 : 1; if (m) m.col = t.col; S.fx('tank', { i }); }; // 색 바꾸기 = 무료
   // 물고기 들이기: 아침 준비 때만. u = 도매처 (없으면 가장 싼 곳부터 차례로)
@@ -80,15 +80,15 @@
     if (!got) return back('돈이 모자라요'); if (fresh) { t.br = 0; t.full = 80; t.water = Math.max(t.water, 70); } if (!g.dex.includes(id)) { g.dex.push(id); S.fx('dex', { id }); } S.fx('stock', { i, n: got }); return null; };
   // 모두 채우기: 물고기 종류가 정해진 수조를 가장 싼 곳에서 가득. dry = 얼마인지만
   S.fillAll = (g, dry, only) => { let n = 0, c = 0; if (dry) { const L = {}; g.tanks.forEach(t => { if (!t || !t.sp || only && !only(t)) return; let k = S.room(t); for (const q of S.quotes(g, t.sp)) { const key = q.u + t.sp, left = L[key] == null ? q.left : L[key], m = Math.min(k, left); L[key] = left - m; n += m; c += m * q.pr; k -= m; } }); return { n, c }; } if (g.phase !== 'prep') return OPEN; const b = g.money, f = g.tanks.reduce((a, t) => a + (t ? t.n : 0), 0); let e = null; g.tanks.forEach((t, i) => { if (t && t.sp && S.room(t) && (!only || only(t))) e = S.stock(g, i, t.sp, 99, null, only ? 1.05 : 1) || e; }); n = g.tanks.reduce((a, t) => a + (t ? t.n : 0), 0) - f; return n ? null : e || '채울 곳이 없어요'; };
-  S.nego = (g, u, k) => { g.mk.neg[u] = Math.round(k * 12) / 100; S.fx('nego', { u, k: g.mk.neg[u] }); };
+  S.nego = (g, u, k) => { g.mk.neg[u] = Math.round(k * 12) / 100; if (k > .8) g.st.nego++; S.fx('nego', { u, k: g.mk.neg[u] }); };
   // 용품: 진열장 한 칸 = 한 가지, 12개까지
   S.goodCost = (g, id) => r2(S.good(id).cost * g.mk.gd[id]); S.goodPrice = (g, q) => r2(S.good(q.id).price * q.pm * (g.sale ? .8 : 1));
   S.putGood = (g, k, id) => { if (g.phase !== 'prep') return OPEN; const x = S.good(id), o = g.shelf[k]; if (!S.goodOpen(g, x)) return '아직 들일 수 없어요'; if (o && o.id !== id && o.n) return '이 칸에 다른 용품이 남아 있어요'; const have = o && o.id === id ? o.n : 0, p = S.goodCost(g, id), n = Math.min(D.SLOT - have, Math.floor(g.money / p)); if (D.SLOT <= have) return '이 칸은 가득 찼어요'; if (n < 1) return '돈이 모자라요'; pay(g, p * n); g.td.buy += p * n; g.shelf[k] = { id, n: have + n, pm: o && o.id === id ? o.pm : 1, uc: ((o && o.id === id ? o.uc * have : 0) + p * n) / (have + n) }; S.fx('good', { k }); return null; };
   S.fillGoods = (g, dry) => { let c = 0, n = 0; g.shelf.forEach((o, k) => { if (!o || o.n >= D.SLOT) return; const p = S.goodCost(g, o.id); if (dry) { n += D.SLOT - o.n; c += p * (D.SLOT - o.n); } else if (!S.putGood(g, k, o.id)) n++; }); return dry ? { n, c } : n ? null : '채울 용품이 없어요'; };
   S.moreShelf = g => { const z = D.SHELF[g.sl + 1]; if (!z) return '가장 넓은 진열장이에요'; if (z[2] > g.shop) return '더 큰 매장에서 넓힐 수 있어요'; const e = need(g, z[1]); if (e) return e; pay(g, z[1]); g.sl++; while (g.shelf.length < z[0]) g.shelf.push(null); S.fx('good', {}); return null; };
-  S.clean = (g, i, free) => { const t = g.tanks[i]; if (!free) { if (g.sta < 6) return '너무 지쳤어요. 조금 쉬어요'; g.sta -= 5; } t.water = Math.min(100, t.water + 55); g.st.clean++; S.fx('clean', { i, free }); return null; };
+  S.clean = (g, i, free) => { const t = g.tanks[i]; if (!free) { if (g.sta < 6) return '너무 지쳤어요. 조금 쉬어요'; g.sta -= 5; } t.water = Math.min(100, t.water + 55); g.st.clean++; if (!free) g.td.clean++; S.fx('clean', { i, free }); return null; };
   S.cleanAll = g => { const l = g.tanks.map((t, i) => [t, i]).filter(x => x[0] && x[0].water < 80).sort((a, b) => a[0].water - b[0].water); if (!l.length) return '물이 모두 깨끗해요'; let e = null, c = 0; for (const [, i] of l) { e = S.clean(g, i); if (e) break; c++; } return c ? null : e; };
-  S.feed = g => { const l = g.tanks.filter(t => t && t.n); if (!l.length) return '아직 물고기가 없어요'; if (l.every(t => t.full > 85)) return '다들 배가 불러요'; if (g.sta < 4) return '너무 지쳤어요. 조금 쉬어요'; g.sta -= 3; pay(g, S.feedCost(g)); l.forEach(t => { t.full = 100; }); S.fx('feed', {}); return null; };
+  S.feed = g => { const l = g.tanks.filter(t => t && t.n); if (!l.length) return '아직 물고기가 없어요'; if (l.every(t => t.full > 85)) return '다들 배가 불러요'; if (g.sta < 4) return '너무 지쳤어요. 조금 쉬어요'; g.sta -= 3; g.td.feed++; pay(g, S.feedCost(g)); l.forEach(t => { t.full = 100; }); S.fx('feed', {}); return null; };
   S.feedCost = g => Math.round(g.tanks.reduce((a, t) => a + (t && t.sp ? t.n * sp(t.sp).cost * .012 + 100 : 0), 0) * (has(g, 'feed') ? .7 : 1));
   S.doRest = g => { if (g.phase !== 'prep') return '영업 중에는 쉴 수 없어요'; g.rest = 3; g.plan0 = 0; S.fx('rest', {}); S.next(g); return null; };
   S.startSale = g => { if (g.phase !== 'open') return '영업 중에만 할 수 있어요'; if (g.sale) return '이미 하고 있어요'; if (g.t < .6) return '오후 4시부터 할 수 있어요'; g.sale = 1; const n = Math.round(g.plan0 * .25) + 1; for (let i = 0; i < n; i++) g.plan.push(g.t + .02 + rnd(g) * Math.max(.02, .84 - g.t)); g.plan.sort((a, b) => a - b); S.fx('sale0', {}); return null; };
@@ -102,7 +102,7 @@
   S.train = (g, i) => { const s = g.staff[i]; if (s.lv >= 5) return '최고 레벨이에요'; const c = 150000 * s.lv, e = need(g, c); if (e) return e; pay(g, c); s.xp += 40; lvl(s); };
   const lvl = s => { while (s.lv < 5 && s.xp >= s.lv * 60) { s.xp -= s.lv * 60; s.lv++; S.fx('level', { s }); } };
   S.research = (g, id) => { const t = D.TECH.find(x => x.id === id); if (has(g, id)) return '이미 끝낸 연구예요'; if (t.need && !has(g, t.need)) return '먼저 「' + D.TECH.find(x => x.id === t.need).n + '」 연구가 필요해요'; if (g.rp < t.rp) return '연구점수가 모자라요'; g.rp -= t.rp; g.tech.push(id); S.fx('tech', { t }); };
-  S.ad = (g, id) => { const a = D.ADS.find(x => x.id === id); if (a.need && g.rep < a.need) return '평판 ' + a.need + ' 부터 할 수 있어요'; if (g.ads.some(x => x.id === id)) return '지금 하고 있어요'; if (g.sta < a.st) return '너무 지쳤어요. 조금 쉬어요'; const e = need(g, a.cost); if (e) return e; pay(g, a.cost); g.sta -= a.st; g.st.ads++; g.ads.push({ id, left: a.days }); let f = 0; if (a.fol) { f = ri(g, a.fol[0], a.fol[1]); const big = rnd(g) < .08; if (big) f *= 6; f = Math.round(f * (1 + S.charm(g) / 80)); g.fol += f; S.fx('viral', { f, big }); } if (a.rep) rep(g, a.rep); S.fx('ad', { a }); return null; };
+  S.ad = (g, id) => { const a = D.ADS.find(x => x.id === id); if (a.need && g.rep < a.need) return '평판 ' + a.need + ' 부터 할 수 있어요'; if (g.ads.some(x => x.id === id)) return '지금 하고 있어요'; if (g.sta < a.st) return '너무 지쳤어요. 조금 쉬어요'; const e = need(g, a.cost); if (e) return e; pay(g, a.cost); g.sta -= a.st; g.st.ads++; g.td.ads++; g.ads.push({ id, left: a.days }); let f = 0; if (a.fol) { f = ri(g, a.fol[0], a.fol[1]); const big = rnd(g) < .08; if (big) f *= 6; f = Math.round(f * (1 + S.charm(g) / 80)); g.fol += f; S.fx('viral', { f, big }); } if (a.rep) rep(g, a.rep); S.fx('ad', { a }); return null; };
   S.borrow = (g, m) => { if (g.loan + m > S.loanMax(g)) return '더 빌릴 수 없어요'; g.loan += m; g.money += m; };
   S.repay = (g, m) => { m = Math.min(m, g.loan); if (!m) return '갚을 돈이 없어요'; if (g.money < m) return '돈이 모자라요'; g.loan -= m; g.money -= m; };
   S.answer = (g, i, k) => { const q = g.inbox[i], a = D.CS[q.i].a[k]; g.inbox.splice(i, 1); S.apply(g, a[2]); g.st.cs++; g.q.cs++; return a; };
@@ -120,21 +120,77 @@
   S.guess = g => Math.round(2.25 * Math.min(44, S.base(g) * [1, 1.25, 1.55, 1.9][g.shop] * Math.pow(S.vis(g), .8) + g.ads.reduce((a, x) => a + D.ADS.find(q => q.id === x.id).vis, 0) * S.ADK) * (1 + g.eco * .12) * (g.tired ? .5 : 1));
   const sell = (g, m, k, id, n, c) => { earn(g, m); if (k === 'set') { g.td.set += m; return; } const o = g.td[k][id] || (g.td[k][id] = [0, 0, 0]); o[0] += n; o[1] += m; o[2] += c; };
   // 용품: 물고기를 산 손님이 더 잘 삼
-  function goods(g, t, buy) { const l = []; g.shelf.forEach((o, k) => { if (!o || !o.n) return; const x = S.good(o.id); let w = x.dem * Math.pow(o.pm * (g.sale ? .8 : 1), -1.8) * (x.season ? x.season[S.date(g).q] : 1); if (x.rel) w *= t && x.rel.includes(t) ? 1.6 : .5; l.push([k, w]); }); if (!l.length) return null; const sum = l.reduce((a, x) => a + x[1], 0); if (rnd(g) > Math.min(.8, sum * (buy ? .021 : .011) * (1 + S.staffK(g, 'sell') * .03))) return null; let r = rnd(g) * sum, k = l[0][0]; for (const x of l) { r -= x[1]; if (r <= 0) { k = x[0]; break; } } const o = g.shelf[k], n = Math.min(o.n, S.good(o.id).price < 10000 && rnd(g) < .3 ? 2 : 1), m = S.goodPrice(g, o) * n; o.n -= n; g.st.goods += n; sell(g, m, 'goods', o.id, n, o.uc * n); return { k, id: o.id, n, m }; }
+  function goods(g, t, buy) { const l = []; g.shelf.forEach((o, k) => { if (!o || !o.n) return; const x = S.good(o.id); let w = x.dem * Math.pow(o.pm * (g.sale ? .8 : 1), -1.8) * (x.season ? x.season[S.date(g).q] : 1) * (thG(g, o.id) ? 1.8 : 1); if (x.rel) w *= t && x.rel.includes(t) ? 1.6 : .5; l.push([k, w]); }); if (!l.length) return null; const sum = l.reduce((a, x) => a + x[1], 0); if (rnd(g) > Math.min(.8, sum * (buy ? .021 : .011) * (1 + S.staffK(g, 'sell') * .03))) return null; let r = rnd(g) * sum, k = l[0][0]; for (const x of l) { r -= x[1]; if (r <= 0) { k = x[0]; break; } } const o = g.shelf[k], n = S.good(o.id).price < 10000 && rnd(g) < .3 ? 2 : 1; return sellGood(g, k, n); }
   S.visit = g => {
     g.q.visit++; g.st.visit++; g.td.visit++;
     const rich = g.news && D.NEWS[g.news.i].rich, l = [], off = g.sale ? .8 : 1;
-    g.tanks.forEach((t, i) => { if (t && t.n >= 1 && !t.hold) { const s = sp(t.sp), x = t.pm * off; let w = s.dem * (g.hot && g.hot.sp === s.id ? 2.2 : 1) * Math.pow(x, -1.6) * (.4 + t.hp / 160) * (.5 + t.water / 200); if (s.price > 40000) w *= (.25 + g.rep / 110) * (rich ? 1.9 : 1); if (s.price > 300000) w *= .3; if (s.price >= 40000 && hs(g, 30)) w *= 1.25; w /= 1 + (g.sat[s.id] || 0); l.push([i, w]); } });
+    g.tanks.forEach((t, i) => { if (t && t.n >= 1 && !t.hold) { const s = sp(t.sp), x = t.pm * off; let w = s.dem * (g.hot && g.hot.sp === s.id ? 2.2 : 1) * (thF(g, s) ? 1.7 : 1) * (g.pick === i ? 1.9 : 1) * Math.pow(x, -1.6) * (.4 + t.hp / 160) * (.5 + t.water / 200); if (s.price > 40000) w *= (.25 + g.rep / 110) * (rich ? 1.9 : 1); if (s.price > 300000) w *= .3; if (s.price >= 40000 && hs(g, 30)) w *= 1.25; w /= 1 + (g.sat[s.id] || 0); l.push([i, w]); } });
     if (!l.length) { g.csat = clamp(g.csat - .15, 0, 100); g.td.miss++; return { i: -1, mood: 'sad', good: goods(g, null, false) }; }
     let r = rnd(g) * l.reduce((a, x) => a + x[1], 0), i = l[0][0]; for (const x of l) { r -= x[1]; if (r <= 0) { i = x[0]; break; } }
     const t = g.tanks[i], s = sp(t.sp), k = S.staffK(g, 'sell'), x = t.pm * off;
     let p = (.36 + g.rep * .0028 + Math.min(.16, S.charm(g) * .0016) + Math.min(.16, k * .035) + g.eco * .03) * Math.pow(x, -1.7) * (.35 + .65 * Math.min(t.hp, t.water + 10) / 100); if (g.day < 9) p = Math.max(p, .7 * Math.pow(x, -1.7));
-    if (s.price >= 40000 && hs(g, 30)) p *= 1.1; p /= 1 + (g.sat[s.id] || 0) * .2; if (rnd(g) > p) { const gd = goods(g, t.t, false); if (t.water < 35) { rep(g, -.1); g.csat = clamp(g.csat - .3, 0, 100); return { i, mood: 'bad', good: gd }; } return { i, mood: 'look', good: gd }; }
-    const n = Math.min(t.n, ri(g, s.qty[0], s.qty[1])), m = S.priceOf(g, t) * n; let ex = 0; t.n -= n; t.sold += n; g.sat[s.id] = (g.sat[s.id] || 0) + (s.price > 100000 ? 1.1 : s.price > 40000 ? .5 : .16) * 4.6 / s.dem;
+    if (s.price >= 40000 && hs(g, 30)) p *= 1.1; p *= S.pull(g, i, s); p /= 1 + (g.sat[s.id] || 0) * .2; if (rnd(g) > p) { const gd = goods(g, t.t, false); if (t.water < 35) { rep(g, -.1); g.csat = clamp(g.csat - .3, 0, 100); return { i, mood: 'bad', good: gd }; } return { i, mood: 'look', good: gd }; }
+    return { ...sellFish(g, i, ri(g, s.qty[0], s.qty[1])), good: goods(g, t.t, true) };
+  };
+  // 수조 i 에서 n 마리 팔기 (손님이 스스로 · 상담 · 예약 모두 여기)
+  function sellFish(g, i, n, mul) {
+    const t = g.tanks[i], s = sp(t.sp); n = Math.min(t.n, n); const m = r2(S.priceOf(g, t) * (mul || 1)) * n; let ex = 0; t.n -= n; t.sold += n; g.sat[s.id] = (g.sat[s.id] || 0) + (s.price > 100000 ? 1.1 : s.price > 40000 ? .5 : .16) * 4.6 / s.dem;
     const cb = cab(t.cab); let set = false; if (cb.cost && rnd(g) < (.02 + g.rep * .0003) * (hs(g, 29) ? 1.6 : 1)) { set = true; ex = Math.round((size(t.size).cost + cb.cost) * .32 / 1000) * 1000; sell(g, ex, 'set'); }
     sell(g, m, 'fish', s.id, n, (t.uc || s.cost) * n); g.st.sold += n; g.q.sold += n; g.td.sold += n; const good = t.hp > 75 && t.pm <= 1.2; rep(g, good ? .042 : -.02); g.csat = clamp(g.csat + (good ? .035 : t.pm > 1.35 ? -.12 : -.05), 0, 100); if (rnd(g) < .06) g.fol += ri(g, 1, 4);
-    if (!t.n) S.fx('empty', { i }); return { i, mood: 'buy', n, m: m + ex, set, good: goods(g, t.t, true) };
-  };
+    if (!t.n) S.fx('empty', { i }); return { i, mood: 'buy', n, m: m + ex, set };
+  }
+  function sellGood(g, k, n) { const o = g.shelf[k]; n = Math.min(o.n, n); const m = S.goodPrice(g, o) * n; o.n -= n; g.st.goods += n; sell(g, m, 'goods', o.id, n, o.uc * n); return { k, id: o.id, n, m }; }
+
+  // ---- 오늘의 손님(테마) · 추천 팻말 · 입소문 (v11)
+  const theme = id => D.THEME.find(x => x.id === id), thF = (g, s) => { const t = theme(g.th); return !!(t && t.fish(s)); }, thG = (g, id) => { const t = theme(g.th); return !!(t && t.goods.includes(id)); };
+  S.theme = theme; S.thF = thF; S.thG = thG;
+  function rollTh(g) { if (rnd(g) < .15) return ''; const l = D.THEME.filter(t => t.id !== g.th && (!t.rep || g.rep >= t.rep) && (!t.tech || has(g, t.tech))); return pick(g, l).id; }
+  S.pull = (g, i, s) => (thF(g, s) ? 1.16 : 1) * (g.pick === i ? thF(g, s) || g.hot && g.hot.sp === s.id ? 1.22 : 1.06 : 1) * (1 + .04 * g.td.buzz);
+  S.setPick = (g, i) => { g.pick = g.pick === i ? -1 : i; S.fx('tank', { i }); return null; };
+  // 도매시장 · 용품에 붙는 표시 [글, 색]. 앞의 것이 더 중요
+  S.tags = (g, id) => { const s = sp(id), l = [], w = g.want.filter(w => w.k === 'fish' && w.id === id), tr = g.mk.tr[id], q = S.quotes(g, id)[0]; if (w.length) l.push(['예약 ' + w.reduce((a, x) => a + x.n, 0) + '마리', 'p']); if (q && q.sale) l.push(['특가', 'r']); if (thF(g, s)) l.push(['오늘 찾아요', 'g']); if (g.hot && g.hot.sp === id) l.push(['인기', 'y']); if ((g.sat[id] || 0) > .9) l.push(['많이 팔림', '']); else if (tr <= .84) l.push(['쌀 때', 'b']); else if (tr >= 1.24) l.push(['비쌀 때', '']); if (!l.length && !g.dex.includes(id)) l.push(['처음 봐요', '']); return l.slice(0, 2); };
+  S.gtags = (g, id) => { const x = S.good(id), l = []; if (g.want.some(w => w.k === 'goods' && w.id === id)) l.push(['예약', 'p']); if (thG(g, id)) l.push(['오늘 찾아요', 'g']); if (x.season && x.season[S.date(g).q] > 1.1) l.push(['제철', 'y']); if (g.mk.gd[id] <= .88) l.push(['쌀 때', 'b']); return l.slice(0, 2); };
+  // 이 물고기 · 용품이 정답인 손님들 (들일 때 보여 주는 힌트)
+  S.whoFor = (g, k, id) => D.ASK.filter(a => k === 'fish' ? a.fish && a.fish(sp(id)) : a.good && a.good.includes(id)).map(a => a.w);
+
+  // ---- 손님 상담: 금색 말풍선 손님을 누르면 부탁을 듣고 가게에 있는 것 중에서 권함
+  const inStock = g => [...new Set(g.tanks.filter(t => t && t.n && !t.hold).map(t => t.sp))].map(id => ({ k: 'fish', id })).concat(g.shelf.filter(o => o && o.n).map(o => ({ k: 'goods', id: o.id })).filter((o, i, a) => a.findIndex(x => x.id === o.id) === i));
+  const fits = (a, o) => o.k === 'fish' ? !!a.fish && a.fish(sp(o.id)) : !!a.good && a.good.includes(o.id);
+  const shuf = (g, l) => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd(g) * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  const canGet = (g, a) => a.fish ? D.SPECIES.filter(s => S.open(g, s) && a.fish(s) && g.tanks.some(t => t && s.sp <= size(t.size).cap)) : D.GOODS.filter(x => a.good.includes(x.id) && S.goodOpen(g, x));
+  S.askMake = g => { const st = inStock(g), l = D.ASK.filter(a => canGet(g, a).length && !g.askSeen.includes(a.id)), yes = l.filter(a => st.some(o => fits(a, o))), no = l.filter(a => !yes.includes(a)), full = g.want.length >= 3; let from = yes.length && (full || !no.length || rnd(g) < .76) ? yes : full ? [] : no; if (!from.length) return null;
+    // 오늘의 손님과 어울리는 부탁이 조금 더 자주
+    const th = theme(g.th), w = from.map(a => th && (a.fish ? D.SPECIES.some(s => S.open(g, s) && a.fish(s) && th.fish(s)) : a.good.some(x => th.goods.includes(x))) ? 1.6 : 1); let z = rnd(g) * w.reduce((a, b) => a + b, 0), a = from[0]; for (let i = 0; i < from.length; i++) { z -= w[i]; if (z <= 0) { a = from[i]; break; } }
+    g.askSeen.push(a.id); if (g.askSeen.length > 7) g.askSeen.shift(); const right = st.filter(o => fits(a, o)), rt = right.length ? [pick(g, right)] : [], opts = shuf(g, rt.concat(shuf(g, st.filter(o => !fits(a, o))).slice(0, 3 - rt.length))); g.td.ask++; return { id: a.id, opts, right: rt }; };
+  // 기다리는 사이 팔렸을 수 있으니, 누를 때 재고를 다시 봄
+  S.askFresh = (g, q) => { const a = D.ASK.find(x => x.id === q.id), st = inStock(g), on = o => st.some(x => x.k === o.k && x.id === o.id); q.opts = q.opts.filter(on); q.right = q.right.filter(on); if (!q.right.length) { const o = st.find(o => fits(a, o)); if (o) { q.right = [o]; if (!q.opts.some(x => x.id === o.id)) q.opts = shuf(g, [o, ...q.opts].slice(0, 3)); } } return q; };
+  const met = g => { g.q.visit++; g.st.visit++; g.td.visit++; };
+  // o = 권한 것 {k, id} · null = 「들여놓을게요」 예약. 돌려줌 { ok, r 판매, want, t 글, next 함께 권할 부탁 }
+  S.askDo = (g, q, o) => { const a = D.ASK.find(x => x.id === q.id); met(g); const right = o && fits(a, o);
+    if (!o) { if (q.right.length) { g.csat = clamp(g.csat - .2, 0, 100); return { ok: false, t: '“저기 있는 것 같은데… 다음에 올게요.”', why: '가게에 있던 것 · ' + nameOf(q.right[0]) }; }
+      const l = canGet(g, a).sort((x, y) => x.cost - y.cost), x = a.fish ? l[Math.floor(rnd(g) * Math.min(3, l.length))] : l[0], w = { k: a.fish ? 'fish' : 'goods', id: x.id, n: a.fish ? Math.max(1, x.qty[1]) : 1, left: 3, who: pick(g, D.GUESTS) }; g.want.push(w); g.td.askOk++; g.st.ask++; rep(g, .08); return { ok: true, want: w, t: `“${x.n}, 들어오면 꼭 사러 올게요!”` }; }
+    if (!right) { g.csat = clamp(g.csat - .3, 0, 100); return { ok: false, t: '“음… 조금 더 생각해 볼게요.”', why: a.why }; }
+    g.td.askOk++; g.st.ask++; g.td.buzz = Math.min(5, g.td.buzz + 1); rep(g, .16); g.csat = clamp(g.csat + .5, 0, 100); let r;
+    if (o.k === 'fish') { const i = g.tanks.map((t, i) => [t, i]).filter(([t]) => t && t.sp === o.id && t.n && !t.hold).sort((x, y) => y[0].n - x[0].n)[0]; if (!i) return { ok: false, t: '“앗, 방금 다 팔렸네요.”' }; const s = sp(o.id); r = sellFish(g, i[1], s.qty[1] + (s.qty[1] > 2 ? 1 : 0)); }
+    else { const k = g.shelf.findIndex(x => x && x.id === o.id && x.n); if (k < 0) return { ok: false, t: '“앗, 방금 다 팔렸네요.”' }; r = { i: -1, mood: 'look', m: 0, good: sellGood(g, k, S.good(o.id).price < 7000 ? 2 : 1) }; }
+    // 함께 권하기: 진열장에 맞는 용품이 있을 때만 한 번 더 물어봄
+    let next = null; const sl = g.shelf.filter(x => x && x.n && x.id !== o.id), nx = shuf(g, D.ASK.filter(x => x.x && x.id !== a.id && sl.some(z => x.good.includes(z.id)) && (o.k === 'fish' || true))); if (sl.length > 1 && nx.length) { const n = nx[0], rg = pick(g, sl.filter(z => n.good.includes(z.id))); next = { q: n.id, id: rg.id, opts: shuf(g, [rg].concat(shuf(g, sl.filter(z => !n.good.includes(z.id))).slice(0, 2))).map(z => z.id) }; }
+    return { ok: true, r, t: a.ok, next }; };
+  S.askNext = (g, n, id) => { const a = D.ASK.find(x => x.id === n.q); if (!id) return { ok: false, t: '“네, 그럼 안녕히 계세요!”' }; if (!a.good.includes(id)) return { ok: false, t: '“음, 그건 괜찮아요.”', why: a.why }; const k = g.shelf.findIndex(x => x && x.id === id && x.n); if (k < 0) return { ok: false, t: '“앗, 다 팔렸네요.”' }; const r = sellGood(g, k, 1); g.td.duo++; g.st.duo++; rep(g, .05); return { ok: true, good: r, t: a.ok }; };
+  const nameOf = o => o.k === 'fish' ? sp(o.id).n : S.good(o.id).n; S.nameOf = nameOf;
+  // 기다리다 만 손님: 판매원이 있으면 대신 상담, 없으면 보통 손님처럼 구경
+  S.askSkip = (g, q) => { S.askFresh(g, q); const k = S.staffK(g, 'sell'); if (k && q.right.length && rnd(g) < Math.min(.9, .45 + k * .12)) { const r = S.askDo(g, q, q.right[0]); if (r.ok) return { ...r.r, staff: true }; } g.td.askMiss++; return S.visit(g); };
+  // 예약 손님: 물건이 들어온 날 와서 15% 더 내고 사 감
+  function wantCome(g) { const i = g.want.findIndex(w => w.k === 'fish' ? g.tanks.some(t => t && t.sp === w.id && t.n) : g.shelf.some(o => o && o.id === w.id && o.n)); if (i < 0) return; const w = g.want.splice(i, 1)[0]; met(g); g.td.want++; g.st.want++; rep(g, .3); g.csat = clamp(g.csat + .8, 0, 100); let r; if (w.k === 'fish') r = sellFish(g, g.tanks.map((t, i) => [t, i]).filter(([t]) => t && t.sp === w.id && t.n).sort((a, b) => b[0].n - a[0].n)[0][1], w.n, 1.15); else { const k = g.shelf.findIndex(o => o && o.id === w.id && o.n); r = { i: -1, mood: 'look', good: sellGood(g, k, w.n) }; } S.fx('visit', { ...r, want: w }); }
+
+  // ---- 데일리 미션 · 도전과제
+  S.dmPay = (g, k) => { const R0 = g.av.rev, v = (7000 + Math.min(R0, 1e6) * .02 + Math.max(0, R0 - 1e6) * .006) * k, u = v < 1e5 ? 1000 : 10000; return Math.round(v / u) * u; };
+  S.daily = g => { const l = [], first = g.st.days < 1 && g.day < 3, add = d => l.push({ id: d.id, need: d.need(g), m: S.dmPay(g, d.k), got: 0 }); if (first) ['shelf', 'sell', 'ask'].forEach(id => add(D.DAILY.find(d => d.id === id))); else ['a', 'b', 'c'].forEach(k => { const c = D.DAILY.filter(d => d.g === k && d.can(g)), o = c.filter(d => !(g.dm && g.dm.l.some(x => x.id === d.id))), f = o.length ? o : c; if (f.length) add(k === 'c' && f.some(d => d.id === 'want') && rnd(g) < .6 ? f.find(d => d.id === 'want') : pick(g, f)); }); g.dm = { l, all: 0, th: g.th }; };
+  S.dmDef = m => D.DAILY.find(d => d.id === m.id); S.dmNow = (g, m) => Math.min(m.need, S.dmDef(m).now(g)); S.dmOk = (g, m) => S.dmNow(g, m) >= m.need; S.dmReady = g => g.dm ? g.dm.l.filter(m => !m.got && S.dmOk(g, m)).length : 0;
+  S.dmClaim = (g, i) => { const m = g.dm && g.dm.l[i]; if (!m || m.got || !S.dmOk(g, m)) return null; m.got = 1; g.money += m.m; g.td.dmM += m.m; g.st.dm++; let all = false; if (!g.dm.all && g.dm.l.every(x => x.got)) { g.dm.all = 1; all = true; g.stars++; } return { m: m.m, all }; };
+  S.dmEnd = g => { let m = 0, n = 0, all = false; (g.dm ? g.dm.l : []).forEach((_, i) => { const r = S.dmClaim(g, i); if (r) { m += r.m; n++; all = all || r.all; } }); return { m, n, all }; };
+  S.achList = () => D.ACH; S.achT = (g, id) => g.ach[id] || 0; S.achOk = (g, id) => { const a = D.ACH.find(x => x.id === id), t = S.achT(g, id); return t < a.lv.length && a.v(g) >= a.lv[t]; }; S.achN = g => D.ACH.filter(a => S.achOk(g, a.id)).length;
+  S.achGet = (g, id) => { if (!S.achOk(g, id)) return null; const t = S.achT(g, id), e = D.ACHWIN[t]; g.ach[id] = t + 1; S.apply(g, e); return e; };
 
   // ---- 하루 끝
   function endDay(g) {
@@ -190,7 +246,7 @@
   S.BOX = 10; S.rate = (g, r) => [[r.net > 0 && r.net >= S.target(g), S.target(g) ? S.wonK(S.target(g)) + ' 벌기' : '돈 벌기'], [r.sold > 0 && r.miss <= 2, '손님 놓치지 않기'], [g.tanks.some(t => t && t.sp) && g.tanks.every(t => !t || !t.sp || t.water >= 60 && t.hp >= 60), '깨끗한 물']];
   S.box = g => { const k = 1 + g.shop * 1.6, l = [{ m: Math.round(60000 * k / 10000) * 10000 }, { m: Math.round(120000 * k / 10000) * 10000 }, { rp: 5 }, { s: 45 }, { f: Math.round(60 * k) }, { r: 1 }], e = l[ri(g, 0, l.length - 1)]; g.boxN++; S.apply(g, e); return e; };
   // 메뉴는 처음부터 다 보이지 않고 하나씩 열림 (목표 번호 또는 날짜 g.day, 3 = 영업일 하루)
-  S.UNL = { biz: g => g.quest >= 3 || g.day >= 6 || g.money < 0, goods: g => g.quest >= 3 || g.day >= 9, people: g => g.inbox.length > 0 || g.quest >= 9 || g.day >= 12 || g.staff.length > 0, deco: g => g.quest >= 5 || g.day >= 12, move: g => g.quest >= 6 || g.day >= 12, lab: g => g.quest >= 8 || g.day >= 18 };
+  S.UNL = { biz: g => g.quest >= 3 || g.day >= 6 || g.money < 0, goods: () => true, people: g => g.inbox.length > 0 || g.quest >= 9 || g.day >= 12 || g.staff.length > 0, deco: g => g.quest >= 5 || g.day >= 12, move: g => g.quest >= 6 || g.day >= 12, lab: g => g.quest >= 8 || g.day >= 18 };
   S.unlock = g => Object.keys(S.UNL).filter(k => !g.unl.includes(k) && S.UNL[k](g)).map(k => (g.unl.push(k), k));
   S.claim = g => { const q = D.QUESTS[g.quest]; if (q && q.ok(g)) { g.quest++; S.apply(g, q.win); S.fx('quest', { q }); return true; } return false; };
   S.bars = qi => ({ breed: 20 + qi * 22, charm: Math.round(30 + Math.min(200, qi * 14)), life: 90 + qi * 52, biz: 2 + Math.floor(qi / 4), cs: 86 });
@@ -207,9 +263,9 @@
   S.pickEnd = g => { const l = D.ENDINGS.filter(e => e.sc).map(e => [e.id, e.sc(g)]).filter(x => x[1] >= 1).sort((a, b) => b[1] - a[1]); return l.length ? l[0][0] : 'plain'; };
   S.finish = (g, id) => { g.end = id; S.fx('ending', { e: D.ENDINGS.find(e => e.id === id) }); };
   // 하루: prep(아침 준비 · 들이기) → openShop → open(영업, t 0~1 = 10시~20시) → close(정산 기다림) → next → 다음 날 prep
-  S.openShop = g => { if (g.phase !== 'prep') return '이미 열었어요'; g.phase = 'open'; g.t = 0; g.sale = 0; plan(g); S.fx('open', {}); return null; };
-  S.tick = (g, dt) => { if (g.end || g.phase !== 'open') return; g.t += dt; while (g.plan.length && g.plan[0] <= g.t) { g.plan.shift(); S.fx('visit', S.visit(g)); } if (g.mq && g.t > .35 && g.t < .85) { const m = D.MISSIONS.find(m => m.id === g.mq); g.mq = null; if (m && g.tanks.some(t => t && t.n)) S.fx('mission', { m }); } if (g.t >= 1) { g.t = 1; g.phase = 'close'; g.st.days++; S.fx('closed', {}); } };
+  S.openShop = g => { if (g.phase !== 'prep') return '이미 열었어요'; g.phase = 'open'; g.t = 0; g.sale = 0; plan(g); { const n = g.plan.length; g.askN = n ? Math.min(n, 5, Math.max(2, Math.round(n * .3))) : 0; } S.fx('open', {}); return null; };
+  S.tick = (g, dt) => { if (g.end || g.phase !== 'open') return; g.t += dt; while (g.plan.length && g.plan[0] <= g.t) { const left = g.plan.length; g.plan.shift(); let q = null; if (g.askN > 0 && rnd(g) < g.askN / left) { g.askN--; q = S.askMake(g); } if (q) S.fx('ask', { q }); else S.fx('visit', S.visit(g)); } if (g.want.length && g.t > .1 + g.td.want * .09 && g.t < .8) wantCome(g); if (g.mq && g.t > .35 && g.t < .85) { const m = D.MISSIONS.find(m => m.id === g.mq); g.mq = null; if (m && g.tanks.some(t => t && t.n)) S.fx('mission', { m }); } if (g.t >= 1) { g.t = 1; g.phase = 'close'; g.st.days++; S.fx('closed', {}); } };
   S.report = g => { const d = g.td, f = Object.entries(d.fish), k = Object.entries(d.goods), sum = (l, i) => l.reduce((a, x) => a + x[1][i], 0), cogs = Math.round(sum(f, 2) + sum(k, 2)), fix = g.day < MON ? 0 : Math.round(S.fixed(g) / 5); return { fish: f.sort((a, b) => b[1][1] - a[1][1]), goods: k.sort((a, b) => b[1][1] - a[1][1]), fm: sum(f, 1), gm: sum(k, 1), set: d.set, etc: d.rev - sum(f, 1) - sum(k, 1) - d.set, rev: d.rev, cogs, fix, net: d.rev - cogs - fix, visit: d.visit, miss: d.miss, sold: d.sold, buy: d.buy }; };
-  S.next = g => { g.nets = [...g.nets, S.report(g).net].slice(-3); g.t = 0; g.sale = 0; g.plan = []; g.mq = null; const r0 = g.td.rev; for (let i = 0; i < 3 && !g.end; i++) endDay(g); const etc = g.td.rev - r0; g.rest = 0; g.phase = 'prep'; g.td = newTd(); g.td.rev = etc; S.market(g); if (g.tanks.some(t => t && t.auto && t.sp && S.room(t))) { const e = S.fillAll(g, false, t => t.auto); if (e) S.fx('autofail', { r: e }); } if (!g.end) S.fx('morning', {}); };
+  S.next = g => { const R0 = S.report(g); g.nets = [...g.nets, R0.net].slice(-3); if (!g.rest) { const k = g.st.days < 2 ? 1 : .4, a = g.av, gd = Object.values(g.td.goods).reduce((p, v) => p + v[0], 0); a.rev += (R0.rev - a.rev) * k; a.sold += (R0.sold - a.sold) * k; a.goods += (gd - a.goods) * k; } g.t = 0; g.sale = 0; g.plan = []; g.mq = null; const r0 = g.td.rev; for (let i = 0; i < 3 && !g.end; i++) endDay(g); const etc = g.td.rev - r0; g.rest = 0; g.phase = 'prep'; g.td = newTd(); g.td.rev = etc; g.th = g.nx; S.market(g); g.nx = rollTh(g); g.want = g.want.filter(w => { if (--w.left > 0) return true; g.csat = clamp(g.csat - 1, 0, 100); S.fx('wantLate', { w }); return false; }); S.daily(g); if (g.tanks.some(t => t && t.auto && t.sp && S.room(t))) { const e = S.fillAll(g, false, t => t.auto); if (e) S.fx('autofail', { r: e }); } if (!g.end) S.fx('morning', {}); };
   R.AQS = S;
 })(typeof window === 'undefined' ? globalThis : window);

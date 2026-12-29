@@ -14,7 +14,7 @@
 @font-face{font-family:Jua;src:url(game/jua-ko.woff2) format('woff2');unicode-range:U+AC00-D7A3,U+3130-318F;font-display:swap}
 @font-face{font-family:Jua;src:url(game/jua-la.woff2) format('woff2');unicode-range:U+0020-00FF,U+2013-2026;font-display:swap}
 </style>
-<link rel="stylesheet" href="game/game.css?v=14">
+<link rel="stylesheet" href="game/game.css?v=15">
 </head>
 <body>
 <div id="app">
@@ -25,7 +25,7 @@
   <main id="stage">
     <canvas id="cv" aria-label="우리 가게"></canvas>
     <div id="tick" hidden></div>
-    <div id="cor"><button id="b-home" class="pill" data-ic="exit" hidden>쇼룸으로</button><button id="b-save" class="pill" data-ic="disk"><span id="svt">저장</span></button></div>
+    <div id="cor"><button id="b-home" class="pill" data-ic="exit" hidden>쇼룸으로</button><button id="b-dm" class="pill" data-ic="list" hidden><span id="dmt">미션</span></button><button id="b-save" class="pill" data-ic="disk"><span id="svt">저장</span></button></div>
     <div id="toast" role="status"></div>
     <div id="rail"><button class="fab" id="b-feed" data-ic="food" aria-label="밥 주기">밥</button><button class="fab" id="b-water" data-ic="drop" aria-label="물 갈기">물</button><button class="fab" id="b-rest">가게 열기</button></div>
   </main>
@@ -35,15 +35,16 @@
 </div>
 <div id="ti"><canvas aria-label="수족관 타이쿤"></canvas><canvas id="tf" aria-hidden="true"></canvas><img id="lg" src="game/title.webp" width="1200" height="950" alt="아카인 쇼룸 미니게임 수족관 타이쿤"><div class="m"></div></div>
 <div id="ov"></div>
-<script>const VER = '10.1'; window.AQ_VER = VER; window.AQ_HOME = 'index.html';</script>
-<script src="game/data.js?v=14"></script>
-<script src="game/market.js?v=14"></script>
-<script src="game/guest.js?v=14"></script>
-<script src="game/sim.js?v=14"></script>
-<script src="game/icons.js?v=14"></script>
-<script src="game/art.js?v=14"></script>
-<script src="game/fish.js?v=14"></script>
-<script src="game/audio.js?v=14"></script>
-<script src="game/ui.js?v=14"></script>
+<script>const VER = '11.0'; window.AQ_VER = VER; window.AQ_HOME = 'index.html';</script>
+<script src="game/data.js?v=15"></script>
+<script src="game/market.js?v=15"></script>
+<script src="game/guest.js?v=15"></script>
+<script src="game/play.js?v=15"></script>
+<script src="game/sim.js?v=15"></script>
+<script src="game/icons.js?v=15"></script>
+<script src="game/art.js?v=15"></script>
+<script src="game/fish.js?v=15"></script>
+<script src="game/audio.js?v=15"></script>
+<script src="game/ui.js?v=15"></script>
 </body>
 </html>
